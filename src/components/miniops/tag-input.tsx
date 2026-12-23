@@ -1,5 +1,5 @@
 import { useId, useState, type KeyboardEvent } from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 // Mirrors the API: tasks/models.py MAX_TAGS / MAX_TAG_LENGTH.
@@ -18,7 +18,7 @@ export function TagList({ tags, className }: { tags: string[]; className?: strin
       {tags.map((t) => (
         <span
           key={t}
-          className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-medium leading-4 text-primary"
+          className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium leading-4 text-secondary-foreground"
         >
           {t}
         </span>
@@ -68,11 +68,11 @@ export function TagInput({
 
   return (
     <div className="relative">
-      <div className="flex min-h-11 flex-wrap items-center gap-1.5 rounded-[10px] bg-card px-2 py-1.5 shadow-[0_0_0_1px_var(--input)] focus-within:shadow-[0_0_0_1px_var(--primary),0_0_0_4px_color-mix(in_oklab,var(--primary)_14%,transparent)] sm:min-h-10">
+      <div className="flex min-h-control flex-wrap items-center gap-1.5 rounded-xl border border-input bg-card px-2.5 py-1 focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/15">
         {value.map((t) => (
           <span
             key={t}
-            className="inline-flex items-center gap-1 rounded-full bg-primary-soft py-0.5 pl-2 pr-1 text-xs font-medium text-primary"
+            className="inline-flex items-center gap-1 rounded-full bg-secondary py-0.5 pl-2 pr-1 text-xs font-medium text-secondary-foreground"
           >
             {t}
             <button
@@ -103,7 +103,7 @@ export function TagInput({
           aria-expanded={focused && matches.length > 0}
           aria-controls={listId}
           autoComplete="off"
-          className="h-7 min-w-24 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground/70"
+          className="h-7 min-w-24 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground"
         />
       </div>
       {focused && matches.length > 0 && (
@@ -121,7 +121,7 @@ export function TagInput({
                   e.preventDefault();
                   add(s);
                 }}
-                className="w-full rounded-lg px-2.5 py-2 text-left text-sm hover:bg-primary-soft"
+                className="w-full rounded-lg px-2.5 py-2 text-left text-sm hover:bg-secondary"
               >
                 {s}
               </button>

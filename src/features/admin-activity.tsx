@@ -1,7 +1,7 @@
 import { useListState } from "@/hooks/use-list-state";
 import { useState, type FormEvent } from "react";
 import {
-  Activity as ActivityIcon,
+  ActivityIcon,
   Building2,
   CircleDollarSign,
   Clock3,
@@ -9,7 +9,7 @@ import {
   Mail,
   ShieldCheck,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,35 +37,35 @@ const activity = [
     "Atlas Client Portal reached 92% of its budget.",
     "18 minutes ago",
     CircleDollarSign,
-    "text-warning",
+    "text-muted-foreground",
   ],
   [
     "Time entry added",
     "Jordan Lee logged 4.5 hours to Acme Website Redesign.",
     "1 hour ago",
     Clock3,
-    "text-primary",
+    "text-muted-foreground",
   ],
   [
     "Task completed",
     "Maya Chen completed Homepage design concepts.",
     "3 hours ago",
     ActivityIcon,
-    "text-positive",
+    "text-muted-foreground",
   ],
   [
     "Expense added",
     "Adobe Creative Cloud · $120 agency overhead.",
     "Yesterday",
     CreditCard,
-    "text-destructive",
+    "text-muted-foreground",
   ],
   [
     "Team invitation sent",
     "An invitation was sent to Taylor Reed.",
     "Yesterday",
     Mail,
-    "text-primary",
+    "text-muted-foreground",
   ],
   [
     "Project updated",
@@ -100,17 +100,17 @@ export function ActivityPage() {
           </SelectContent>
         </Select>
       </div>
-      <div className="max-w-4xl divide-y border-y">
+      <div className="max-w-4xl divide-y rounded-3xl bg-card px-6">
         {rows.map(([title, detail, time, Icon, tone]) => (
           <div
             className="grid grid-cols-[auto_minmax(0,1fr)] gap-4 py-5 sm:grid-cols-[auto_minmax(0,1fr)_auto]"
             key={title}
           >
-            <span className="grid size-9 place-items-center rounded-md bg-secondary">
-              <Icon className={`size-4 ${tone}`} />
+            <span className="grid size-11 place-items-center rounded-2xl bg-secondary">
+              <Icon className={`size-5 ${tone}`} />
             </span>
             <span className="min-w-0">
-              <b className="block text-sm">{title}</b>
+              <b className="block text-base">{title}</b>
               <p className="mt-1 text-sm text-muted-foreground">{detail}</p>
             </span>
             <small className="col-start-2 text-muted-foreground sm:col-start-auto">{time}</small>
@@ -146,7 +146,7 @@ export function AdminPage() {
         description="Manage workspace access, organizations, plans, and subscriptions."
       />
       <Tabs defaultValue="users">
-        <TabsList className="mb-6 h-auto max-w-full flex-wrap justify-start">
+        <TabsList>
           <TabsTrigger value="users">
             <Users /> Users
           </TabsTrigger>
@@ -163,12 +163,12 @@ export function AdminPage() {
         <TabsContent value="users">
           <form
             onSubmit={invite}
-            className="mb-6 grid gap-3 rounded-md border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_150px_auto] sm:items-end"
+            className="mb-4 grid gap-3 rounded-3xl bg-card p-5 sm:grid-cols-[minmax(0,1fr)_150px_auto] sm:items-end"
           >
             <label className="text-sm">
               <span className="font-medium">Invite by email</span>
               <div className="relative mt-1.5">
-                <Mail className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+                <Mail className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   type="email"
                   required

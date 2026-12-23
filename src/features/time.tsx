@@ -1,13 +1,14 @@
 import { useListState } from "@/hooks/use-list-state";
 import { Fragment, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Clock3, List, Pencil, Plus, Search, Trash2, Users } from "lucide-react";
+import { Clock3, List, Pencil, Plus, Search, Trash2, Users } from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { Segmented } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
@@ -45,6 +46,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Metric, MobileCard, MobileField, PageHeader } from "@/components/miniops/core";
+import { UserAvatar } from "@/components/miniops/header";
 import { Section } from "@/components/miniops/forms";
 import { SearchableSelect } from "@/components/miniops/select-search";
 import {
@@ -53,6 +55,7 @@ import {
   TimeInput,
   formatDisplayDate,
   formatTime,
+  thisWeek,
   toIso,
   type IsoRange,
 } from "@/components/miniops/date-time";
@@ -66,18 +69,6 @@ const OVERHEAD = "__overhead__";
 
 const sumHours = (items: TimeItem[]) => items.reduce((s, e) => s + e.hours, 0);
 const sumCost = (items: TimeItem[]) => items.reduce((s, e) => s + (e.cost ?? 0), 0);
-
-/** Monday–Sunday of the current week, as ISO dates. */
-function thisWeek(): IsoRange {
-  const now = new Date();
-  const monday = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate() - ((now.getDay() + 6) % 7),
-  );
-  const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
-  return { from: toIso(monday), to: toIso(sunday) };
-}
 
 export function TimePage() {
   const { timeList, timeState, members, projects, can, authStatus } = useMiniOps();
@@ -134,12 +125,12 @@ export function TimePage() {
       return <ErrorState what="time" message={timeState.error} onRetry={timeState.retry} />;
     if (timeList.length === 0)
       return (
-        <div className="rounded-2xl bg-card p-12 text-center shadow-card">
-          <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary-soft text-primary">
-            <Clock3 className="size-6" />
+        <div className="rounded-3xl bg-card p-12 text-center">
+          <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
+            <Clock3 className="size-7" />
           </span>
-          <h2 className="mt-4 font-display text-lg font-semibold">No time logged yet</h2>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
+          <h2 className="mt-5 text-2xl font-bold tracking-tight">No time logged yet</h2>
+          <p className="mx-auto mt-2 max-w-md text-base text-muted-foreground">
             Log hours against projects and tasks to see where effort — and cost — goes.
           </p>
           {canLog && (
@@ -154,8 +145,8 @@ export function TimePage() {
     return (
       <>
         <div className="mb-6 metric-grid">
-          <Metric label="Hours this week" value={fmtHours(sumHours(weekEntries))} />
-          <Metric label="Billable this week" value={fmtHours(weekBillable)} tone="profit" />
+          <Metric tone="lead" label="Hours this week" value={fmtHours(sumHours(weekEntries))} />
+          <Metric label="Billable this week" value={fmtHours(weekBillable)} />
           <Metric
             label="Non-billable"
             value={fmtHours(sumHours(weekEntries.filter((e) => !e.billable)))}
@@ -163,32 +154,23 @@ export function TimePage() {
           <Metric
             label="Utilization"
             value={capacity ? `${Math.round((weekBillable / capacity) * 1000) / 10}%` : "—"}
-            {...(capacity ? { hint: `Billable hours of ${capacity}h weekly capacity` } : {})}
+            {...(capacity ? { hint: `of ${capacity}h capacity` } : {})}
           />
-          {showMoney && (
-            <Metric label="Cost this week" value={money(sumCost(weekEntries))} tone="cost" />
-          )}
+          {showMoney && <Metric label="Cost this week" value={money(sumCost(weekEntries))} />}
         </div>
         <div className="toolbar justify-between">
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant={view === "entries" ? "secondary" : "ghost"}
-              onClick={() => setView("entries")}
-              aria-pressed={view === "entries"}
-            >
-              <List /> Entries
-            </Button>
-            <Button
-              variant={view === "people" ? "secondary" : "ghost"}
-              onClick={() => setView("people")}
-              aria-pressed={view === "people"}
-            >
-              <Users /> By person
-            </Button>
-          </div>
+          <Segmented
+            label="View"
+            value={view}
+            onChange={setView}
+            options={[
+              { value: "entries", label: "Entries", icon: <List /> },
+              { value: "people", label: "By person", icon: <Users /> },
+            ]}
+          />
           <div className="flex flex-wrap gap-2">
             <div className="relative">
-              <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 className="w-52 pl-9"
                 value={q}
@@ -242,7 +224,7 @@ export function TimePage() {
           </div>
         </div>
         {rows.length === 0 ? (
-          <div className="rounded-2xl bg-card p-10 text-center shadow-card">
+          <div className="rounded-3xl bg-card p-10 text-center">
             <p className="font-medium">No time entries match these filters.</p>
             <Button variant="link" onClick={clear}>
               Clear filters
@@ -292,7 +274,6 @@ export function EntriesTable({
     for (const e of rows) map.set(e.date, [...(map.get(e.date) ?? []), e]);
     return [...map.entries()].sort((a, b) => b[0].localeCompare(a[0]));
   }, [rows]);
-  const cols = 4 + (showProject ? 1 : 0) + (showMoney ? 1 : 0);
 
   return (
     <>
@@ -314,14 +295,14 @@ export function EntriesTable({
           <TableBody>
             {days.map(([date, entries]) => (
               <Fragment key={date}>
-                <TableRow className="bg-muted/50 hover:bg-muted/50">
-                  <TableCell colSpan={cols - 1} className="py-2 text-xs font-semibold">
+                <TableRow className="border-0 bg-surface-subtle">
+                  <TableCell colSpan={showProject ? 3 : 2} className="py-2.5 text-base font-bold">
                     {formatDisplayDate(date)}
                   </TableCell>
-                  <TableCell className="num py-2 text-xs font-semibold">
+                  <TableCell className="num py-2.5 text-base font-bold">
                     {fmtHours(sumHours(entries))}
                   </TableCell>
-                  <TableCell colSpan={1 + (showMoney ? 1 : 0)} />
+                  <TableCell colSpan={showMoney ? 3 : 2} />
                 </TableRow>
                 {entries.map((e) => (
                   <TableRow key={e.slug}>
@@ -330,8 +311,9 @@ export function EntriesTable({
                         <Link
                           to="/team/$memberSlug"
                           params={{ memberSlug: e.memberSlug }}
-                          className="hover:text-primary"
+                          className="flex items-center gap-2.5 font-semibold hover:text-primary"
                         >
+                          <UserAvatar id={String(e.member)} name={e.memberName} />
                           {e.memberName}
                         </Link>
                       ) : (
@@ -370,9 +352,9 @@ export function EntriesTable({
                     <TableCell>
                       <span
                         className={cn(
-                          "rounded-full px-2 py-0.5 text-xs",
+                          "whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold",
                           e.billable
-                            ? "bg-positive-soft text-positive"
+                            ? "bg-secondary text-foreground"
                             : "bg-muted text-muted-foreground",
                         )}
                       >
@@ -393,7 +375,7 @@ export function EntriesTable({
       <div className="mobile-list space-y-5">
         {days.map(([date, entries]) => (
           <div key={date}>
-            <div className="mb-2 flex justify-between px-1 text-xs font-semibold">
+            <div className="mb-2 flex justify-between px-2 text-base font-bold">
               <span>{formatDisplayDate(date)}</span>
               <span>{fmtHours(sumHours(entries))}</span>
             </div>
@@ -481,8 +463,11 @@ function PeopleSummary({ rows, showMoney }: { rows: TimeItem[]; showMoney: boole
                   <TableCell className="num">{fmtHours(total - bill)}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <div className="h-1.5 w-24 bg-muted">
-                        <div className="h-full bg-primary" style={{ width: `${share}%` }} />
+                      <div className="h-2.5 w-28 overflow-hidden rounded-full bg-muted">
+                        <div
+                          className="h-full rounded-full bg-primary"
+                          style={{ width: `${share}%` }}
+                        />
                       </div>
                       <small>{share}%</small>
                     </div>
@@ -554,7 +539,7 @@ function EntryActions({ entry }: { entry: TimeItem }) {
             <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
             <AlertDialogAction
               disabled={busy}
-              className="bg-destructive text-white hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={(e) => {
                 e.preventDefault();
                 setBusy(true);
@@ -665,7 +650,7 @@ export function TimeEntryDialog({
       }}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent side="right">
         <form onSubmit={submit} noValidate>
           <DialogHeader>
             <DialogTitle>{entry ? "Edit time" : "Log time"}</DialogTitle>

@@ -15,7 +15,7 @@ import {
   ArrowDown,
   ArrowUp,
   ExternalLink,
-  File as FileIcon,
+  FileIcon,
   FileArchive,
   FileAudio,
   FileImage,
@@ -33,7 +33,7 @@ import {
   Trash2,
   Upload,
   X,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -486,7 +486,7 @@ function FileBrowser({ project }: { project: string }) {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-white hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={() => deleting && void removeItem(deleting)}
             >
               Delete
@@ -617,7 +617,7 @@ function ProjectLinks({ project }: { project: string }) {
           </Button>
         </div>
       )}
-      <div className="rounded-xl border">
+      <div className="rounded-2xl border">
         {links.error ? (
           <p className="p-8 text-center text-sm text-destructive">
             {links.error instanceof Error ? links.error.message : "Couldn't load links."}
@@ -777,7 +777,7 @@ function ProjectLinks({ project }: { project: string }) {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-white hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={() => deleting && void remove(deleting)}
             >
               Delete
@@ -927,7 +927,7 @@ function UploadTile({
   const failed = u.status === "error";
   return (
     <li
-      className="relative min-w-0 overflow-hidden rounded-xl border bg-card"
+      className="relative min-w-0 overflow-hidden rounded-2xl bg-surface-subtle"
       aria-busy={!failed}
       aria-label={failed ? `${u.file.name} failed to upload` : `Uploading ${u.file.name}`}
     >
@@ -1041,7 +1041,7 @@ function Tile({
   menu: ReactNode;
 }) {
   return (
-    <li className="group relative min-w-0 overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-card">
+    <li className="group relative min-w-0 overflow-hidden rounded-2xl bg-surface-subtle transition-shadow hover:shadow-card-hover">
       <button type="button" onClick={onOpen} className="block w-full text-left" title={label}>
         <span className="relative grid aspect-[4/3] place-items-center overflow-hidden bg-muted">
           {preview}
@@ -1084,8 +1084,8 @@ function FolderRow({
       visibility={showVisibility ? folder.visibility : undefined}
       onOpen={onOpen}
       preview={
-        <span className="grid size-full place-items-center bg-primary-soft text-primary">
-          <Folder className="size-12" strokeWidth={1.5} />
+        <span className="grid size-full place-items-center bg-secondary">
+          <Folder className="size-12" />
         </span>
       }
       menu={<RowMenu label={folder.name} canEdit={canEdit} onEdit={onEdit} onDelete={onDelete} />}
@@ -1128,7 +1128,7 @@ function FileRow({
     </>
   ) : (
     <span className="grid place-items-center gap-1.5 text-muted-foreground">
-      <Icon className="size-10" strokeWidth={1.5} />
+      <Icon className="size-10" />
       {ext && <span className="text-[11px] font-semibold tracking-wide">{ext}</span>}
     </span>
   );

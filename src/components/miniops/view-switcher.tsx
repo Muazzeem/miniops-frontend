@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeftRight } from "lucide-react";
+import { ArrowLeftRight } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { useMiniOps } from "@/features/store";
 
@@ -11,7 +11,7 @@ export function ViewSwitcher({ currentView }: { currentView: "employer" | "emplo
   if (employeeOnly) return null;
 
   return (
-    <Button asChild variant="outline" size="sm" className="shrink-0 rounded-lg">
+    <Button asChild variant="outline" size="sm" className="shrink-0">
       <Link
         to={destination}
         aria-label={`Switch to ${nextView} View`}

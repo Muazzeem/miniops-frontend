@@ -20,7 +20,7 @@ import {
   UserPlus,
   Users,
   X,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -101,7 +101,7 @@ function Avatar({
   ) : (
     <span
       className={cn(
-        "grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-semibold text-primary",
+        "grid size-10 shrink-0 place-items-center rounded-full bg-avatar text-xs font-semibold text-avatar-foreground",
         className,
       )}
       aria-hidden
@@ -184,7 +184,7 @@ function fileSize(bytes: number) {
  */
 export function ChatPage({
   initial,
-  className = "-m-4 md:-m-6 lg:-m-8",
+  className = "-m-4 md:m-0",
 }: {
   initial?: string | undefined;
   /** Negative margins that cancel the surrounding page padding. */
@@ -250,10 +250,15 @@ export function ChatPage({
 
   return (
     <div className={className}>
-      <div className="grid h-[calc(100dvh-4rem)] grid-cols-1 overflow-hidden bg-card md:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)]">
-        <aside className={cn("flex min-h-0 flex-col border-r", mobileOpen && "hidden md:flex")}>
-          <div className="flex items-center justify-between gap-2 px-4 pb-3 pt-5">
-            <h1 className="font-display text-2xl font-bold">Chat</h1>
+      <div className="grid h-[calc(100dvh-4rem)] grid-cols-1 overflow-hidden md:h-[calc(100dvh-6rem)] md:gap-4 md:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)]">
+        <aside
+          className={cn(
+            "flex min-h-0 flex-col bg-card md:rounded-3xl",
+            mobileOpen && "hidden md:flex",
+          )}
+        >
+          <div className="flex items-center justify-between gap-2 px-5 pb-4 pt-6">
+            <h1 className="text-4xl font-extrabold leading-none tracking-tight">Chat</h1>
             <div className="flex gap-1.5">
               <Button
                 size="icon"
@@ -271,13 +276,13 @@ export function ChatPage({
               )}
             </div>
           </div>
-          <div className="relative px-4 pb-3">
-            <Search className="absolute left-7 top-2.5 size-4 text-muted-foreground" />
+          <div className="relative mx-4 mb-3">
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search conversations"
-              className="bg-secondary pl-9"
+              className="rounded-full border-transparent bg-secondary pl-9"
             />
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
@@ -286,8 +291,8 @@ export function ChatPage({
                 key={c.id}
                 onClick={() => open(c.id)}
                 className={cn(
-                  "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-accent",
-                  c.id === active?.id && "bg-primary-soft hover:bg-primary-soft",
+                  "flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-colors hover:bg-accent",
+                  c.id === active?.id && "bg-secondary hover:bg-secondary",
                 )}
               >
                 <ConversationAvatar convo={c} {...(me ? { me } : {})} />
@@ -295,7 +300,7 @@ export function ChatPage({
                   <span className="flex items-center justify-between gap-2">
                     <b className="truncate text-sm">{c.name}</b>
                     {c.last_message && (
-                      <small className="shrink-0 text-[11px] text-muted-foreground">
+                      <small className="shrink-0 text-xs text-muted-foreground">
                         {shortTime(c.last_message.created_at)}
                       </small>
                     )}
@@ -310,7 +315,7 @@ export function ChatPage({
                       {preview(c.last_message, me)}
                     </span>
                     {c.unread > 0 && (
-                      <span className="grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-5 text-primary-foreground">
+                      <span className="grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs font-semibold leading-5 text-primary-foreground">
                         {c.unread}
                       </span>
                     )}
@@ -324,7 +329,7 @@ export function ChatPage({
                   "No conversations match."
                 ) : others.length ? (
                   <>
-                    No conversations yet.
+                    <p>No conversations yet.</p>
                     <Button
                       variant="outline"
                       size="sm"
@@ -353,9 +358,20 @@ export function ChatPage({
           />
         ) : (
           <div
-            className={cn("hidden place-items-center bg-background md:grid", mobileOpen && "grid")}
+            className={cn(
+              "hidden place-items-center rounded-3xl bg-card md:grid",
+              mobileOpen && "grid",
+            )}
           >
-            <p className="text-sm text-muted-foreground">Pick a conversation or start a new one.</p>
+            <div className="px-6 text-center">
+              <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
+                <MessageSquarePlus className="size-7" />
+              </span>
+              <p className="mt-5 text-2xl font-bold tracking-tight">Your messages open here</p>
+              <p className="mt-2 text-base text-muted-foreground">
+                Pick a conversation or start a new one.
+              </p>
+            </div>
           </div>
         )}
       </div>
@@ -398,12 +414,12 @@ function EmptyPanel({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="grid place-items-center rounded-2xl bg-card p-12 text-center shadow-card">
-      <span className="grid size-11 place-items-center rounded-xl bg-primary-soft text-primary">
-        <Users className="size-5" />
+    <div className="grid place-items-center rounded-3xl bg-card p-12 text-center">
+      <span className="grid size-16 place-items-center rounded-3xl bg-secondary">
+        <Users className="size-7" />
       </span>
-      <p className="mt-3 font-semibold">{title}</p>
-      <p className="max-w-sm text-sm text-muted-foreground">{description}</p>
+      <p className="mt-5 text-2xl font-bold tracking-tight">{title}</p>
+      <p className="mt-2 max-w-md text-base text-muted-foreground">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -578,8 +594,13 @@ function Thread({
       : (convo.members.find((m) => m.id !== me)?.email ?? "");
 
   return (
-    <section className={cn("flex min-h-0 flex-col bg-background", hidden && "hidden md:flex")}>
-      <header className="flex items-center gap-3 border-b bg-card px-4 py-3">
+    <section
+      className={cn(
+        "flex min-h-0 flex-col overflow-hidden bg-card md:rounded-3xl",
+        hidden && "hidden md:flex",
+      )}
+    >
+      <header className="flex items-center gap-3 border-b px-5 py-4">
         <Button
           variant="ghost"
           size="icon"
@@ -591,7 +612,7 @@ function Thread({
         </Button>
         <ConversationAvatar convo={convo} {...(me ? { me } : {})} />
         <div className="min-w-0 flex-1">
-          <b className="block truncate text-sm">{convo.name}</b>
+          <b className="block truncate text-lg font-bold leading-tight">{convo.name}</b>
           <small className="block truncate text-xs text-muted-foreground">{subtitle}</small>
         </div>
         {convo.can_manage && (
@@ -666,7 +687,7 @@ function Thread({
               return (
                 <div key={m.id}>
                   {newDay && (
-                    <div className="my-2 text-center text-[11px] font-medium text-muted-foreground">
+                    <div className="my-2 text-center text-xs font-medium text-muted-foreground">
                       {dayLabel(m.created_at)}
                     </div>
                   )}
@@ -680,16 +701,16 @@ function Thread({
                     )}
                     <div className={cn("max-w-[78%] md:max-w-[62%]", mine && "items-end")}>
                       {!mine && convo.kind === "group" && (
-                        <small className="mb-0.5 ml-1 block text-[11px] text-muted-foreground">
+                        <small className="mb-0.5 ml-1 block text-xs text-muted-foreground">
                           {m.author_name.split(" ")[0]}
                         </small>
                       )}
                       <div
                         className={cn(
-                          "rounded-2xl px-3.5 py-2 text-sm",
+                          "rounded-3xl px-4 py-2.5 text-base",
                           mine
-                            ? "rounded-br-md bg-primary text-primary-foreground"
-                            : "rounded-bl-md border border-border/70 bg-card",
+                            ? "rounded-br-lg bg-primary text-primary-foreground"
+                            : "rounded-bl-lg bg-secondary",
                           m.deleted &&
                             "border border-dashed border-border bg-transparent italic text-muted-foreground",
                         )}
@@ -734,7 +755,7 @@ function Thread({
                                 rel="noreferrer"
                                 className={cn(
                                   "mb-1 flex items-center gap-2.5 rounded-xl px-2.5 py-2",
-                                  mine ? "bg-primary-foreground/15" : "bg-secondary",
+                                  mine ? "bg-primary-foreground/15" : "bg-card",
                                 )}
                               >
                                 <FileText className="size-5 shrink-0" />
@@ -753,7 +774,7 @@ function Thread({
                       </div>
                       <small
                         className={cn(
-                          "mt-0.5 block px-1 text-[11px] text-muted-foreground",
+                          "mt-0.5 block px-1 text-xs text-muted-foreground",
                           mine && "text-right",
                         )}
                       >
@@ -804,9 +825,9 @@ function Thread({
         <div ref={endRef} />
       </div>
 
-      <div className="border-t bg-card p-3">
+      <div className="p-3 md:p-4">
         {(reply || attachment) && (
-          <div className="mb-2 flex items-center gap-3 rounded-xl bg-secondary px-3 py-2 text-xs">
+          <div className="mb-2 flex items-center gap-3 rounded-2xl bg-secondary px-3 py-2 text-xs">
             {attachment?.url && (
               <img
                 src={attachment.url}
@@ -867,7 +888,7 @@ function Thread({
             maxLength={5000}
             placeholder={`Message ${convo.name}…`}
             aria-label="Message"
-            className="max-h-32 min-h-10 flex-1 resize-none rounded-[10px] border border-input bg-secondary px-3 py-2.5 text-sm outline-none transition focus:border-primary focus:bg-card focus:ring-3 focus:ring-primary/15"
+            className="max-h-32 min-h-11 flex-1 resize-none rounded-3xl border border-transparent bg-secondary px-4 py-2.5 text-base outline-none transition focus:border-primary focus:bg-card focus:ring-3 focus:ring-primary/15"
           />
           <Popover>
             <PopoverTrigger asChild>
@@ -981,7 +1002,7 @@ function PeopleList({
                 onChange={() => onToggle(p.id)}
               />
             )}
-            <Avatar name={p.name} url={p.avatarUrl} className="size-8 text-[11px]" />
+            <Avatar name={p.name} url={p.avatarUrl} className="size-8 text-xs" />
             <span className="min-w-0 flex-1 text-sm">
               <span className="block truncate font-medium">{p.name}</span>
               <small className="block truncate text-xs text-muted-foreground">

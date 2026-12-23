@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { MiniOpsProvider } from "@/features/store";
 import { BrowserPushPrompt } from "@/features/notifications";
+import { THEME_SCRIPT } from "@/hooks/use-theme";
 import { ListStateProvider } from "@/hooks/use-list-state";
 import { Toaster } from "@/components/ui/sonner";
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -25,7 +26,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Gabarito:wght@400..900&display=swap",
       },
       { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
       { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
@@ -56,8 +57,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <HeadContent />
       </head>
       <body>

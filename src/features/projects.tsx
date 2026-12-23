@@ -14,7 +14,7 @@ import {
   Plus,
   Search,
   Trash2,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,6 +53,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Segmented } from "@/components/ui/segmented";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
@@ -64,8 +65,17 @@ import {
 } from "@/components/ui/table";
 import { Metric, MobileCard, MobileField, PageHeader, Status } from "@/components/miniops/core";
 import { Section } from "@/components/miniops/forms";
+import { UserAvatar } from "@/components/miniops/header";
+import { ProjectProgressEdit, ProjectStatusEdit } from "@/components/miniops/inline-edit";
 import { LinkedText } from "@/components/miniops/linked-text";
 import { ProjectFiles } from "./project-files";
+import {
+  leafTasks,
+  projectCard,
+  ProjectProgressBar,
+  ProjectTile,
+  StateLabel,
+} from "./project-tile";
 import { SearchableMultiSelect, SearchableSelect } from "@/components/miniops/select-search";
 import {
   DateInput,
@@ -82,6 +92,7 @@ import { TaskExportDialog } from "./task-reports";
 import { ExpenseFormDialog } from "./expenses";
 import { EntriesTable, TimeEntryDialog } from "./time";
 import { fmtHours } from "@/lib/hours";
+import { cn } from "@/lib/utils";
 import { useMiniOps, type ProjectInput } from "./store";
 
 const SORTS = {
@@ -210,26 +221,31 @@ export function Projects() {
         <>
           {showMoney ? (
             <div className="mb-6 metric-grid">
-              <Metric label="Contract revenue" value={money(totals.revenue)} />
-              <Metric label="Profit" value={money(totals.profit)} tone="profit" />
+              <Metric tone="lead" label="Contract revenue" value={money(totals.revenue)} />
+              <Metric
+                tone={totals.profit < 0 ? "late" : "good"}
+                label="Profit"
+                value={money(totals.profit)}
+              />
               <Metric label="Average margin" value={`${totals.margin}%`} />
               <Metric
+                tone={totals.attention ? "late" : "plain"}
                 label="Need attention"
                 value={`${totals.attention} of ${projects.length}`}
-                tone="cost"
+                onClick={() => setStatus(status === NEEDS_ATTENTION ? "all" : NEEDS_ATTENTION)}
               />
             </div>
           ) : (
             <div className="mb-6 metric-grid">
+              <Metric tone="lead" label="Average progress" value={`${totals.progress}%`} />
               <Metric label="Active projects" value={`${totals.active} of ${projects.length}`} />
-              <Metric label="Average progress" value={`${totals.progress}%`} />
               <Metric label="In planning" value={String(totals.planning)} />
               <Metric label="Completed" value={String(totals.completed)} />
             </div>
           )}
           <div className="toolbar">
             <div className="relative w-full sm:w-auto">
-              <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 className="w-full pl-9 sm:w-64"
                 value={q}
@@ -238,7 +254,7 @@ export function Projects() {
                 aria-label="Search projects"
               />
             </div>
-            <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+            <div className="flex flex-wrap items-center gap-2 sm:ml-auto sm:justify-end">
               <Select value={status} onValueChange={setStatus}>
                 <SelectTrigger className="w-44" aria-label="Status">
                   <SelectValue />
@@ -284,35 +300,27 @@ export function Projects() {
                   Clear filters
                 </Button>
               )}
-              <div className="flex rounded-md border border-border p-0.5">
-                <Button
-                  size="icon"
-                  variant={view === "grid" ? "secondary" : "ghost"}
-                  onClick={() => setView("grid")}
-                  aria-label="Grid view"
-                >
-                  <Grid2X2 />
-                </Button>
-                <Button
-                  size="icon"
-                  variant={view === "list" ? "secondary" : "ghost"}
-                  onClick={() => setView("list")}
-                  aria-label="List view"
-                >
-                  <LayoutList />
-                </Button>
-              </div>
+              <Segmented
+                label="View"
+                iconOnly
+                value={view}
+                onChange={setView}
+                options={[
+                  { value: "grid", label: "Grid view", icon: <Grid2X2 /> },
+                  { value: "list", label: "List view", icon: <LayoutList /> },
+                ]}
+              />
             </div>
           </div>
           {rows.length === 0 ? (
-            <div className="rounded-2xl bg-card p-10 text-center shadow-card">
+            <div className="rounded-3xl bg-card p-10 text-center">
               <p className="font-medium">No projects match these filters.</p>
               <Button variant="link" onClick={clearFilters}>
                 Clear filters
               </Button>
             </div>
           ) : view === "grid" ? (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 min-[1800px]:grid-cols-4">
               {rows.map((project) => (
                 <ProjectCard key={project.id} project={project} showMoney={showMoney} />
               ))}
@@ -326,74 +334,48 @@ export function Projects() {
   );
 }
 
-function ProjectCard({ project, showMoney }: { project: Project; showMoney: boolean }) {
-  const { taskList, can } = useMiniOps();
-  const showTasks = can("tasks");
-
-  // Open tasks for this project, and the earliest due date among them.
-  const openTasks = taskList.filter(
-    (task) => task.project === project.id && task.status !== "Done",
-  );
-  const dueDates = openTasks
-    .map((task) => task.dueDate)
-    .filter((date): date is string => Boolean(date))
-    .sort();
-  const nextDeadline = dueDates[0];
+/** A project tile with its figures: money for those who may see it, dates and people for all. */
+export function ProjectCard({ project, showMoney }: { project: Project; showMoney: boolean }) {
+  const { taskList, members, can } = useMiniOps();
+  const card = projectCard(project, leafTasks(taskList), toIso(new Date()));
+  const nextDeadline = taskList
+    .filter((t) => t.project === project.id && t.status !== "Done" && t.dueDate)
+    .map((t) => t.dueDate as string)
+    .sort()[0];
 
   return (
-    <Link
-      to="/projects/$projectSlug"
-      params={{ projectSlug: project.id }}
-      className="flex flex-col rounded-2xl bg-card p-5 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-hover"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-md bg-secondary text-sm font-semibold">
-          {project.name.charAt(0).toUpperCase()}
-        </span>
-        <Status>{project.status}</Status>
-      </div>
-      <h2 className="mt-5 truncate text-base font-semibold">{project.name}</h2>
-      <p className="mt-1 truncate text-sm text-muted-foreground">{project.client || "No client"}</p>
-      <dl className="mt-5 grid grid-cols-2 gap-4 rounded-xl bg-secondary/60 p-3">
-        {showTasks && (
-          <>
-            <MobileField label="Open tasks">{openTasks.length} open</MobileField>
-            <MobileField label="Next deadline">
-              {nextDeadline ? formatDisplayDate(nextDeadline) : "None"}
-            </MobileField>
-          </>
-        )}
+    <ProjectTile card={card} members={members}>
+      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 rounded-2xl bg-surface-subtle p-4">
         {showMoney && (
           <>
-            <MobileField label="Revenue">{money(project.revenue)}</MobileField>
-            <MobileField label="Margin">{project.margin}%</MobileField>
+            <TileField label="Revenue">{money(project.revenue)}</TileField>
+            <TileField label="Margin">{project.margin}%</TileField>
+            <TileField label="Budget used">{project.budgetUsed}%</TileField>
+            <TileField label="Health">{project.health}</TileField>
           </>
         )}
-        <MobileField label="Manager">
+        <TileField label={(project.managerNames?.length ?? 0) > 1 ? "Managers" : "Manager"}>
           {project.managerNames?.join(", ") || "Not assigned"}
-        </MobileField>
-        <MobileField label="Due">
+        </TileField>
+        {can("tasks") && (
+          <TileField label="Next deadline">
+            {nextDeadline ? formatDisplayDate(nextDeadline) : "None"}
+          </TileField>
+        )}
+        <TileField label="Due">
           {project.endDate ? formatDisplayDate(project.endDate) : "Not set"}
-        </MobileField>
-        {showMoney && <MobileField label="Budget used">{project.budgetUsed}%</MobileField>}
+        </TileField>
       </dl>
-      <div className="mt-4 flex justify-between text-xs">
-        <span className="text-muted-foreground">Progress</span>
-        <span className="font-semibold">{project.progress}%</span>
-      </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-        <div
-          className="h-full rounded-full bg-primary"
-          style={{ width: `${Math.min(project.progress, 100)}%` }}
-        />
-      </div>
-      {showMoney && (
-        <div className="mt-4 flex items-center justify-between text-xs">
-          <span className="text-muted-foreground">Health</span>
-          <Status>{project.health}</Status>
-        </div>
-      )}
-    </Link>
+    </ProjectTile>
+  );
+}
+
+function TileField({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs text-foreground/75">{label}</dt>
+      <dd className="truncate text-sm font-semibold">{children}</dd>
+    </div>
   );
 }
 
@@ -420,7 +402,7 @@ function ProjectsTable({ rows, showMoney }: { rows: Project[]; showMoney: boolea
                   {project.client || "No client"}
                 </p>
               </div>
-              <Status>{project.status}</Status>
+              <ProjectStatusEdit project={project} />
             </div>
             <dl className="mt-4 grid grid-cols-2 gap-3">
               <MobileField label="Manager">
@@ -444,7 +426,7 @@ function ProjectsTable({ rows, showMoney }: { rows: Project[]; showMoney: boolea
               )}
             </dl>
             <div className="mt-4">
-              <ProgressBar value={project.progress} />
+              <ProjectProgress project={project} />
             </div>
           </MobileCard>
         ))}
@@ -482,7 +464,7 @@ function ProjectsDesktopTable({ rows, showMoney }: { rows: Project[]; showMoney:
               <Link
                 to="/projects/$projectSlug"
                 params={{ projectSlug: p.id }}
-                className="font-medium hover:text-primary"
+                className="font-semibold hover:text-primary"
               >
                 {p.name}
               </Link>
@@ -509,7 +491,7 @@ function ProjectsDesktopTable({ rows, showMoney }: { rows: Project[]; showMoney:
               {p.managerNames?.join(", ") || <span className="text-muted-foreground">—</span>}
             </TableCell>
             <TableCell>
-              <Status>{p.status}</Status>
+              <ProjectStatusEdit project={p} />
             </TableCell>
             {showMoney && (
               <>
@@ -522,7 +504,7 @@ function ProjectsDesktopTable({ rows, showMoney }: { rows: Project[]; showMoney:
               </>
             )}
             <TableCell>
-              <ProgressBar value={p.progress} />
+              <ProjectProgress project={p} />
             </TableCell>
             {showMoney && (
               <TableCell>
@@ -536,14 +518,28 @@ function ProjectsDesktopTable({ rows, showMoney }: { rows: Project[]; showMoney:
   );
 }
 
+/** Progress of one project in a table row; changes in place. */
+function ProjectProgress({ project }: { project: Project }) {
+  const { taskList } = useMiniOps();
+  const { percent } = projectCard(project, leafTasks(taskList), toIso(new Date()));
+  return (
+    <ProjectProgressEdit project={project} shown={percent}>
+      <ProgressBar value={percent} />
+    </ProjectProgressEdit>
+  );
+}
+
 export function ProgressBar({ value }: { value: number }) {
   return (
-    <div className="w-24">
-      <div className="h-1.5 bg-muted">
-        <div className="h-full bg-primary" style={{ width: `${Math.min(value, 100)}%` }} />
-      </div>
-      <small>{value}%</small>
-    </div>
+    <span className="flex w-36 items-center gap-2.5">
+      <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
+        <span
+          className="block h-full rounded-full bg-primary"
+          style={{ width: `${Math.min(value, 100)}%` }}
+        />
+      </span>
+      <span className="w-10 text-sm font-semibold tabular-nums">{value}%</span>
+    </span>
   );
 }
 
@@ -552,7 +548,7 @@ function ProjectsSkeleton() {
     <div aria-busy="true" aria-label="Loading projects">
       <div className="mb-6 metric-grid">
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-24 rounded-2xl" />
+          <Skeleton key={i} className="h-24 rounded-3xl" />
         ))}
       </div>
       <div className="space-y-2">
@@ -574,7 +570,7 @@ export function ErrorState({
   what?: string;
 }) {
   return (
-    <div role="alert" className="rounded-2xl bg-card p-10 text-center shadow-card">
+    <div role="alert" className="rounded-3xl bg-card p-10 text-center">
       <AlertTriangle className="mx-auto size-8 text-destructive" />
       <p className="mt-3 font-medium">Couldn't load {what}</p>
       <p className="mt-1 text-sm text-muted-foreground">{message}</p>
@@ -587,12 +583,12 @@ export function ErrorState({
 
 function EmptyState({ canEdit }: { canEdit: boolean }) {
   return (
-    <div className="rounded-2xl bg-card p-12 text-center shadow-card">
-      <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary-soft text-primary">
-        <FolderKanban className="size-6" />
+    <div className="rounded-3xl bg-card p-12 text-center">
+      <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
+        <FolderKanban className="size-7" />
       </span>
-      <h2 className="mt-4 font-display text-lg font-semibold">No projects yet</h2>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
+      <h2 className="mt-5 text-2xl font-bold tracking-tight">No projects yet</h2>
+      <p className="mx-auto mt-2 max-w-md text-base text-muted-foreground">
         Add your first project to start tracking budget burn, profit and margin.
       </p>
       {canEdit && (
@@ -633,15 +629,15 @@ export function ProjectDetail({ slug }: { slug: string }) {
         <Skeleton className="h-12 w-80 rounded-xl" />
         <div className="metric-grid">
           {[0, 1, 2, 3, 4, 5].map((i) => (
-            <Skeleton key={i} className="h-24 rounded-2xl" />
+            <Skeleton key={i} className="h-24 rounded-3xl" />
           ))}
         </div>
       </div>
     );
   if (!p)
     return (
-      <div className="rounded-2xl bg-card p-12 text-center shadow-card">
-        <h1 className="font-display text-xl font-semibold">Project not found</h1>
+      <div className="rounded-3xl bg-card p-12 text-center">
+        <h1 className="text-2xl font-bold tracking-tight">Project not found</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           It may have been deleted, or it belongs to another workspace.
         </p>
@@ -664,30 +660,43 @@ export function ProjectDetail({ slug }: { slug: string }) {
     <>
       <PageHeader
         title={p.name}
-        description={`${p.client || "No client"} · ${dateSpan(p)}`}
+        description={`${p.client || "No client"}, ${dateSpan(p)}`}
         action={canEdit && <ProjectActions project={p} />}
       />
-      <div className="mb-6 metric-grid">
-        {showMoney ? (
-          <>
-            <Metric label="Revenue" value={money(p.revenue)} />
-            <Metric label="Budget" value={money(p.budget)} />
-            <Metric label="Cost" value={money(p.cost)} />
-            <Metric label="Profit" value={money(p.profit)} />
-            <Metric label="Margin" value={`${p.margin}%`} />
-            <Metric label="Budget used" value={`${p.budgetUsed}%`} />
-          </>
-        ) : (
-          <>
-            <Metric label="Status" value={p.status} />
-            <Metric label="Progress" value={`${p.progress}%`} />
-            <Metric label="Tasks" value={String(projectTasks.length)} />
-            <Metric label="Due date" value={p.endDate ? formatDisplayDate(p.endDate) : "Not set"} />
-          </>
-        )}
+      <div className="mb-6 grid gap-4 xl:grid-cols-12">
+        <ProjectProgressPanel project={p} className="xl:col-span-5" />
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:col-span-7">
+          {showMoney ? (
+            <>
+              <Metric label="Revenue" value={money(p.revenue)} />
+              <Metric label="Budget" value={money(p.budget)} />
+              <Metric label="Cost" value={money(p.cost)} />
+              <Metric
+                tone={p.profit < 0 ? "late" : "good"}
+                label="Profit"
+                value={money(p.profit)}
+              />
+              <Metric label="Margin" value={`${p.margin}%`} />
+              <Metric
+                tone={p.budgetUsed > 100 ? "late" : "plain"}
+                label="Budget used"
+                value={`${p.budgetUsed}%`}
+              />
+            </>
+          ) : (
+            <>
+              <Metric label="Tasks" value={String(projectTasks.length)} />
+              {canSeeTime && <Metric label="Time logged" value={fmtHours(projectHours)} />}
+              <Metric
+                label="Due date"
+                value={p.endDate ? formatDisplayDate(p.endDate) : "Not set"}
+              />
+            </>
+          )}
+        </div>
       </div>
       <Tabs defaultValue="overview">
-        <TabsList className="mb-6 flex w-full overflow-x-auto [&>*]:flex-1">
+        <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="tasks">Tasks ({projectTasks.length})</TabsTrigger>
           {canSeeTime && <TabsTrigger value="time">Time ({fmtHours(projectHours)})</TabsTrigger>}
@@ -698,39 +707,21 @@ export function ProjectDetail({ slug }: { slug: string }) {
           {showMoney && <TabsTrigger value="financials">Financials</TabsTrigger>}
         </TabsList>
         <TabsContent value="overview">
-          <div className="grid gap-8 lg:grid-cols-3">
-            <Section title="Project summary">
-              <LinkedText text={p.description || "No description yet."} />
-              <div className="mt-5 grid grid-cols-2 gap-4 text-sm">
-                <span>
-                  Status
-                  <br />
-                  <Status>{p.status}</Status>
-                </span>
-                {showMoney && (
-                  <span>
-                    Health
-                    <br />
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid min-w-0 content-start gap-4">
+              {showMoney && (
+                <section className="rounded-3xl bg-card p-6">
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="text-xl font-bold tracking-tight">Profitability</h2>
                     <Status>{p.health}</Status>
-                  </span>
-                )}
-                <span>
-                  Progress
-                  <br />
-                  <b>{p.progress}%</b>
-                </span>
-                <span>
-                  Due date
-                  <br />
-                  <b>{p.endDate ? formatDisplayDate(p.endDate) : "Not set"}</b>
-                </span>
-              </div>
-            </Section>
-            {showMoney && (
-              <Section title="Profitability insight">
-                <div className="insight">{insight}</div>
+                  </div>
+                  <p className="mt-3 text-lg font-medium">{insight}</p>
+                </section>
+              )}
+              <Section title="Summary">
+                <LinkedText text={p.description || "No description yet."} />
               </Section>
-            )}
+            </div>
             <Section title="Details">
               <dl className="divide-y text-sm">
                 {[
@@ -826,7 +817,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
               }
             >
               {projectExpenses.length ? (
-                <div className="divide-y border-y">
+                <div className="divide-y">
                   {projectExpenses.map((e) => (
                     <div key={e.slug} className="flex items-center justify-between gap-4 py-3">
                       <span className="min-w-0">
@@ -855,7 +846,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
           <ProjectFiles project={p.id} />
         </TabsContent>
         <TabsContent value="financials">
-          <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
+          <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
             <Section title="Revenue, budget and cost">
               <ProjectBars project={p} />
             </Section>
@@ -881,17 +872,69 @@ export function ProjectDetail({ slug }: { slug: string }) {
   );
 }
 
+/** How far the project is. Status and progress change in place. */
+function ProjectProgressPanel({ project, className }: { project: Project; className?: string }) {
+  const { taskList, members } = useMiniOps();
+  const card = projectCard(project, leafTasks(taskList), toIso(new Date()));
+  const { state, percent, elapsed, done, total, late, timing } = card;
+  const people = members.filter((m) => project.team?.includes(m.id));
+  return (
+    <section
+      aria-label="Progress"
+      className={cn("flex min-w-0 flex-col rounded-3xl bg-card p-6", className)}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-xl tracking-tight">
+          <StateLabel state={state} />
+        </h2>
+        <ProjectStatusEdit project={project} />
+      </div>
+      <div className="mt-auto flex flex-wrap items-end justify-between gap-4 pt-6">
+        <ProjectProgressEdit project={project} shown={percent}>
+          <span className="text-7xl figure leading-none">
+            {percent}
+            <span className="text-4xl">%</span>
+          </span>
+        </ProjectProgressEdit>
+        <span className="flex gap-1 pb-1">
+          {people.slice(0, 6).map((m) => (
+            <span key={m.id} title={m.name}>
+              <UserAvatar id={String(m.id)} name={m.name} className="size-9 text-xs" />
+            </span>
+          ))}
+          {people.length > 6 && (
+            <span className="grid size-9 place-items-center rounded-full bg-muted text-xs font-semibold">
+              +{people.length - 6}
+            </span>
+          )}
+        </span>
+      </div>
+      <ProjectProgressBar state={state} percent={percent} elapsed={elapsed} className="mt-5 h-5" />
+      <div className="mt-3 flex justify-between gap-3 text-base font-medium">
+        <span>
+          {total ? `${done} of ${total} tasks done` : "No tasks yet"}
+          {late > 0 && <span className="text-destructive">, {late} late</span>}
+        </span>
+        <span className="shrink-0">{timing}</span>
+      </div>
+      {elapsed !== null && (
+        <p className="mt-1 text-sm text-foreground/75">The upright line marks today.</p>
+      )}
+    </section>
+  );
+}
+
 /** This project's own figures side by side, scaled to the largest. */
 function ProjectBars({ project: p }: { project: Project }) {
   const bars = [
     { label: "Revenue", value: p.revenue, className: "bg-primary" },
-    { label: "Budget", value: p.budget, className: "bg-muted-foreground/40" },
+    { label: "Budget", value: p.budget, className: "bg-border-strong" },
     {
       label: "Cost to date",
       value: p.cost,
-      className: p.budget && p.cost > p.budget ? "bg-destructive" : "bg-warning",
+      className: p.budget && p.cost > p.budget ? "bg-destructive" : "bg-chart-2",
     },
-    { label: "Profit", value: Math.max(p.profit, 0), className: "bg-positive" },
+    { label: "Profit", value: Math.max(p.profit, 0), className: "bg-[var(--chart-profit)]" },
   ];
   const max = Math.max(...bars.map((b) => b.value), 1);
   return (
@@ -902,7 +945,7 @@ function ProjectBars({ project: p }: { project: Project }) {
             <span className="text-muted-foreground">{b.label}</span>
             <span className="font-mono font-medium">{money(b.value)}</span>
           </div>
-          <div className="h-2.5 overflow-hidden rounded-full bg-muted">
+          <div className="h-4 overflow-hidden rounded-full bg-muted">
             <div
               className={`h-full rounded-full ${b.className}`}
               style={{ width: `${(b.value / max) * 100}%` }}
@@ -917,12 +960,12 @@ function ProjectBars({ project: p }: { project: Project }) {
 /** Shown when the member's permissions don't include this area. */
 export function NoAccess({ what }: { what: string }) {
   return (
-    <div className="rounded-2xl bg-card p-12 text-center shadow-card">
-      <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-muted text-muted-foreground">
-        <Lock className="size-6" />
+    <div className="rounded-3xl bg-card p-12 text-center">
+      <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
+        <Lock className="size-7" />
       </span>
-      <h2 className="mt-4 font-display text-lg font-semibold">You don't have access to {what}</h2>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
+      <h2 className="mt-5 text-2xl font-bold tracking-tight">You don't have access to {what}</h2>
+      <p className="mx-auto mt-2 max-w-md text-base text-muted-foreground">
         Ask a workspace owner or admin to change your permissions on the Team page.
       </p>
     </div>
@@ -931,12 +974,12 @@ export function NoAccess({ what }: { what: string }) {
 
 export function SignInPrompt({ what = "projects" }: { what?: string }) {
   return (
-    <div className="rounded-2xl bg-card p-12 text-center shadow-card">
-      <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary-soft text-primary">
-        <LogIn className="size-6" />
+    <div className="rounded-3xl bg-card p-12 text-center">
+      <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
+        <LogIn className="size-7" />
       </span>
-      <h2 className="mt-4 font-display text-lg font-semibold">Sign in to see your {what}</h2>
-      <p className="mx-auto mt-1 mb-5 max-w-sm text-sm text-muted-foreground">
+      <h2 className="mt-5 text-2xl font-bold tracking-tight">Sign in to see your {what}</h2>
+      <p className="mx-auto mb-6 mt-2 max-w-md text-base text-muted-foreground">
         Your {what} are saved to your workspace, so you need to be signed in to view and manage
         them.
       </p>
@@ -1001,7 +1044,7 @@ function ProjectActions({ project }: { project: Project }) {
                 e.preventDefault();
                 void remove();
               }}
-              className="bg-destructive text-white hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {deleting ? "Deleting…" : "Delete"}
             </AlertDialogAction>
@@ -1164,7 +1207,7 @@ export function ProjectFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent side="right">
         <form onSubmit={submit} noValidate>
           <DialogHeader>
             <DialogTitle>{project ? "Edit project" : "Add project"}</DialogTitle>
@@ -1180,9 +1223,10 @@ export function ProjectFormDialog({
                 onChange={(e) => set("name", e.target.value)}
                 autoFocus
               />,
+              true,
             )}
             <div>
-              <div className="flex items-center justify-between">
+              <div className="flex h-6 items-center justify-between">
                 <Label htmlFor={addingClient ? "project-newClient" : "project-clientSlug"}>
                   {addingClient ? "New client" : "Client"}
                 </Label>

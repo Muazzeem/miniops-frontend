@@ -8,7 +8,7 @@ import {
 } from "@/components/miniops/date-time";
 import { SearchableSelect } from "@/components/miniops/select-search";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, BarChart3, Search } from "lucide-react";
+import { ArrowRight, BarChart3, Search } from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,7 +32,7 @@ import { Projects } from "./projects";
 import { Clients } from "./clients";
 const SearchBar = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
   <div className="relative w-full sm:w-auto">
-    <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+    <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
     <Input
       className="w-full pl-9 sm:w-64"
       value={value}
@@ -104,10 +104,10 @@ function LegacyExpenses() {
         action={<CreateDialog kind="Expense" />}
       />
       <div className="mb-8 metric-grid">
-        <Metric tone="violet" label="Total expenses" value="$17,540" />
-        <Metric tone="primary" label="Project expenses" value="$12,100" />
+        <Metric label="Total expenses" value="$17,540" />
+        <Metric label="Project expenses" value="$12,100" />
         <Metric label="Agency overhead" value="$5,440" />
-        <Metric tone="profit" label="Recurring" value="$640/mo" />
+        <Metric label="Recurring" value="$640/mo" />
       </div>
       <div className="grid gap-8 xl:grid-cols-[2fr_1fr]">
         <Section title="All expenses">

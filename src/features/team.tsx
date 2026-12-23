@@ -11,7 +11,7 @@ import {
   UserMinus,
   Users,
   X,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,7 +49,7 @@ import {
 import { Metric, MobileCard, MobileField, PageHeader, Status } from "@/components/miniops/core";
 import { Section } from "@/components/miniops/forms";
 import { SearchableSelect } from "@/components/miniops/select-search";
-import { formatDisplayDate, toIso } from "@/components/miniops/date-time";
+import { formatDisplayDate, thisWeek, toIso } from "@/components/miniops/date-time";
 import { money } from "@/data/mock";
 import {
   permissionsApi,
@@ -60,9 +60,10 @@ import {
   WORKSPACE_ROLES,
   ROLE_LABELS,
 } from "@/lib/api";
+import { fmtHours } from "@/lib/hours";
 import { cn } from "@/lib/utils";
 import { ErrorState, SignInPrompt } from "./projects";
-import { useMiniOps, type Invitation, type Member } from "./store";
+import { useMiniOps, type Invitation, type Member, type TimeItem } from "./store";
 
 const ROLE_INFO: Record<WorkspaceRole, { label: string; summary: string }> = {
   employer: { label: "Employer", summary: "Full access. Manages the team and workspace." },
@@ -122,7 +123,7 @@ function Avatar({
   ) : (
     <span
       className={cn(
-        "grid size-9 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-semibold text-primary",
+        "grid size-9 shrink-0 place-items-center rounded-full bg-avatar text-xs font-semibold text-avatar-foreground",
         className,
       )}
     >
@@ -145,7 +146,7 @@ function AccessSummary({
     <span className="text-sm text-muted-foreground">
       {edit.length ? `Edits ${edit.join(", ")}` : "View only"}
       {member.customized && (
-        <span className="ml-2 rounded bg-warning-soft px-1.5 py-0.5 text-xs text-warning">
+        <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-foreground">
           Custom
         </span>
       )}
@@ -154,8 +155,11 @@ function AccessSummary({
 }
 
 export function Team() {
-  const { members, invitations, teamState, canManageTeam, can, authStatus } = useMiniOps();
+  const { members, invitations, teamState, canManageTeam, can, authStatus, timeList, timeState } =
+    useMiniOps();
   const showMoney = can("financials");
+  const showHours = can("time") && !timeState.loading && !timeState.error;
+  const hoursThisWeek = useHoursThisWeek(timeList);
   const capacity = members.reduce((s, m) => s + m.weeklyCapacity, 0);
 
   const body = () => {
@@ -173,7 +177,7 @@ export function Team() {
     return (
       <>
         <div className="mb-6 metric-grid">
-          <Metric label="Team members" value={String(members.length)} />
+          <Metric tone="lead" label="Team members" value={String(members.length)} />
           <Metric
             label="Employers"
             value={String(members.filter((m) => FULL_ACCESS.includes(toRole(m.role))).length)}
@@ -183,109 +187,20 @@ export function Team() {
             <Metric label="Pending invitations" value={String(invitations.length)} />
           )}
         </div>
-        <Section title="Members" subtitle="Everyone with access to this workspace.">
-          <div className="desktop-table">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Member</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Access</TableHead>
-                  {showMoney && <TableHead className="text-right">Hourly cost</TableHead>}
-                  <TableHead className="text-right">Capacity</TableHead>
-                  <TableHead>Joined</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {members.map((m) => (
-                  <TableRow key={m.slug}>
-                    <TableCell>
-                      <Link
-                        to="/team/$memberSlug"
-                        params={{ memberSlug: m.slug }}
-                        className="flex items-center gap-3 hover:text-primary"
-                      >
-                        <Avatar member={m} />
-                        <span className="min-w-0">
-                          <b className="block truncate text-sm">
-                            {m.name}
-                            {m.isMe && (
-                              <span className="ml-2 text-xs font-normal text-muted-foreground">
-                                (you)
-                              </span>
-                            )}
-                          </b>
-                          <small className="block truncate text-xs text-muted-foreground">
-                            {m.email}
-                          </small>
-                        </span>
-                      </Link>
-                    </TableCell>
-                    <TableCell>
-                      <Status>{m.role}</Status>
-                    </TableCell>
-                    <TableCell>
-                      <AccessSummary member={m} />
-                    </TableCell>
-                    {showMoney && (
-                      <TableCell className="num">
-                        {m.hourlyCost != null ? `${money(m.hourlyCost)}/hr` : "—"}
-                      </TableCell>
-                    )}
-                    <TableCell className="num">{m.weeklyCapacity}h/wk</TableCell>
-                    <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
-                      {fmtDate(m.joinedAt)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-          <div className="mobile-list space-y-3">
-            {members.map((member) => (
-              <MobileCard key={member.slug}>
-                <div className="flex items-start justify-between gap-3">
-                  <Link
-                    to="/team/$memberSlug"
-                    params={{ memberSlug: member.slug }}
-                    className="flex min-w-0 items-center gap-3 hover:text-primary"
-                  >
-                    <Avatar member={member} />
-                    <span className="min-w-0">
-                      <b className="block truncate text-sm">
-                        {member.name}
-                        {member.isMe && (
-                          <span className="ml-2 text-xs font-normal text-muted-foreground">
-                            (you)
-                          </span>
-                        )}
-                      </b>
-                      <small className="block truncate text-xs text-muted-foreground">
-                        {member.email}
-                      </small>
-                    </span>
-                  </Link>
-                  <Status>{member.role}</Status>
-                </div>
-                <dl className="mt-4 grid grid-cols-2 gap-3">
-                  {showMoney && (
-                    <MobileField label="Hourly cost">
-                      {member.hourlyCost != null ? `${money(member.hourlyCost)}/hr` : "-"}
-                    </MobileField>
-                  )}
-                  <MobileField label="Capacity">{member.weeklyCapacity}h/wk</MobileField>
-                  <MobileField label="Joined">{fmtDate(member.joinedAt)}</MobileField>
-                </dl>
-                <div className="mt-3 text-sm">
-                  <AccessSummary member={member} />
-                </div>
-              </MobileCard>
-            ))}
-          </div>
-        </Section>
+        <h2 className="sr-only">Members</h2>
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[1800px]:grid-cols-4">
+          {members.map((m) => (
+            <MemberCard
+              key={m.slug}
+              member={m}
+              showMoney={showMoney}
+              hours={showHours ? (hoursThisWeek.get(m.id) ?? 0) : null}
+            />
+          ))}
+        </ul>
         {canManageTeam && (
           <Section
-            className="mt-8"
+            className="mt-4"
             title="Pending invitations"
             subtitle="Invitations expire after 7 days. Resending sends a fresh link."
           >
@@ -319,6 +234,93 @@ export function Team() {
       />
       {body()}
     </>
+  );
+}
+
+/** Hours logged since Monday, per member id. */
+function useHoursThisWeek(entries: TimeItem[]) {
+  return useMemo(() => {
+    const { from, to } = thisWeek();
+    const hours = new Map<number, number>();
+    for (const e of entries)
+      if (e.date >= from && e.date <= to) hours.set(e.member, (hours.get(e.member) ?? 0) + e.hours);
+    return hours;
+  }, [entries]);
+}
+
+/** Hours logged this week against the weekly capacity. */
+function WeekHours({ hours, capacity }: { hours: number; capacity: number }) {
+  const share = capacity ? Math.min(100, (hours / capacity) * 100) : 0;
+  const over = capacity > 0 && hours > capacity;
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-3xl figure leading-none">{fmtHours(hours)}</span>
+        <span className="text-sm font-medium">
+          {capacity ? `of ${capacity}h${over ? ", over capacity" : ""}` : "this week"}
+        </span>
+      </div>
+      <div className="mt-3 h-3.5 overflow-hidden rounded-full bg-muted">
+        <span
+          className={cn(
+            "block h-full rounded-full",
+            over ? "bg-destructive" : "bg-primary",
+            hours > 0 && "min-w-3.5",
+          )}
+          style={{ width: `${share}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function MemberCard({
+  member: m,
+  showMoney,
+  hours,
+}: {
+  member: Member;
+  showMoney: boolean;
+  /** Hours logged this week; null when time is not visible to the viewer. */
+  hours: number | null;
+}) {
+  return (
+    <li className="relative flex min-w-0 flex-col rounded-3xl bg-card p-5 transition-[translate] duration-200 hover:-translate-y-1 motion-reduce:transition-none">
+      <div className="flex items-start gap-3">
+        <Avatar member={m} className={"size-14 text-lg"} />
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-lg font-bold leading-tight">
+            <Link
+              to="/team/$memberSlug"
+              params={{ memberSlug: m.slug }}
+              className="after:absolute after:inset-0 after:rounded-3xl"
+            >
+              {m.name}
+            </Link>
+            {m.isMe && <span className="font-medium text-muted-foreground"> (you)</span>}
+          </h3>
+          <p className="truncate text-sm text-muted-foreground">{m.email}</p>
+        </div>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <Status>{m.role}</Status>
+        <AccessSummary member={m} />
+      </div>
+      {hours !== null && (
+        <div className="mt-5">
+          <WeekHours hours={hours} capacity={m.weeklyCapacity} />
+        </div>
+      )}
+      <dl className="mt-auto grid grid-cols-3 gap-3 pt-5">
+        <MobileField label="Capacity">{m.weeklyCapacity}h/wk</MobileField>
+        {showMoney && (
+          <MobileField label="Hourly cost">
+            {m.hourlyCost != null ? money(m.hourlyCost) : "Not set"}
+          </MobileField>
+        )}
+        <MobileField label="Joined">{fmtDate(m.joinedAt)}</MobileField>
+      </dl>
+    </li>
   );
 }
 
@@ -453,7 +455,7 @@ function InvitationActions({
           <AlertDialogFooter>
             <AlertDialogCancel>Keep it</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-white hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={onCancel}
             >
               Cancel invitation
@@ -491,9 +493,9 @@ function PermissionEditor({
   const full = FULL_ACCESS.includes(role);
   const defaults = defaultsFor(catalog, role);
   return (
-    <div className="divide-y rounded-xl border">
+    <div className="divide-y">
       {full && (
-        <p className="flex items-center gap-2 bg-primary-soft/50 p-3 text-sm">
+        <p className="flex items-center gap-2 mb-2 rounded-2xl bg-secondary p-4 text-sm font-medium">
           <ShieldCheck className="size-4 text-primary" />
           {ROLE_INFO[role].label}s always have full access to everything.
         </p>
@@ -504,12 +506,12 @@ function PermissionEditor({
         return (
           <div
             key={m.key}
-            className="grid gap-2 p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+            className="grid gap-2 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
           >
             <span className="min-w-0">
               <b className="text-sm">{m.label}</b>
               {changed && (
-                <span className="ml-2 rounded bg-warning-soft px-1.5 py-0.5 text-xs text-warning">
+                <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-foreground">
                   Changed
                 </span>
               )}
@@ -518,7 +520,7 @@ function PermissionEditor({
             <div
               role="radiogroup"
               aria-label={`${m.label} access`}
-              className="inline-flex w-fit rounded-lg bg-muted p-0.5"
+              className="inline-flex w-fit rounded-full bg-secondary p-1"
             >
               {m.levels.map((level) => {
                 const active = current === level;
@@ -531,9 +533,9 @@ function PermissionEditor({
                     disabled={readOnly || full}
                     onClick={() => onChange?.({ ...value, [m.key]: level })}
                     className={cn(
-                      "rounded-md px-3 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed",
+                      "rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed",
                       active
-                        ? "bg-card text-foreground shadow-xs"
+                        ? "bg-foreground text-background"
                         : "text-muted-foreground hover:text-foreground disabled:hover:text-muted-foreground",
                     )}
                   >
@@ -653,7 +655,7 @@ function InviteDialog({ children }: { children: ReactNode }) {
       }}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent side="right">
         {sent ? (
           <>
             <DialogHeader>
@@ -796,8 +798,18 @@ function InviteDialog({ children }: { children: ReactNode }) {
 }
 
 export function MemberDetail({ slug }: { slug: string }) {
-  const { members, teamState, canManageTeam, activeWorkspace, can, authStatus, saveMember } =
-    useMiniOps();
+  const {
+    members,
+    teamState,
+    canManageTeam,
+    activeWorkspace,
+    can,
+    authStatus,
+    saveMember,
+    timeList,
+    timeState,
+  } = useMiniOps();
+  const hoursThisWeek = useHoursThisWeek(timeList);
   const { data: catalog } = useCatalog();
   const member = members.find((m) => m.slug === slug);
   const myRole = toRole(activeWorkspace.role);
@@ -814,8 +826,8 @@ export function MemberDetail({ slug }: { slug: string }) {
     );
   if (!member)
     return (
-      <div className="rounded-2xl bg-card p-12 text-center shadow-card">
-        <h1 className="font-display text-xl font-semibold">Member not found</h1>
+      <div className="rounded-3xl bg-card p-12 text-center">
+        <h1 className="text-2xl font-bold tracking-tight">Member not found</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           They may have left or been removed from this workspace.
         </p>
@@ -834,32 +846,40 @@ export function MemberDetail({ slug }: { slug: string }) {
     <>
       <PageHeader
         title={member.name}
-        description={`${ROLE_INFO[targetRole].label} · ${member.email}`}
+        description={member.title || ROLE_INFO[targetRole].label}
         action={canManageThis && <RemoveMember member={member} />}
       />
-      <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
-        <div className="space-y-8">
-          <Section title="Profile">
-            <div className="mb-4 flex items-center gap-3">
-              <Avatar member={member} className="size-14 text-base" />
-              <span>
-                <b className="block">{member.name}</b>
-                <small className="text-muted-foreground">{member.title || "No job title"}</small>
-              </span>
+      <div className="grid items-start gap-4 lg:grid-cols-[1fr_2fr]">
+        <div className="grid min-w-0 gap-4">
+          <section className="rounded-3xl bg-card p-6">
+            <div className="flex items-center gap-4">
+              <Avatar member={member} className={"size-16 text-xl"} />
+              <div className="min-w-0">
+                <h2 className="truncate text-xl font-bold">{member.name}</h2>
+                <p className="text-muted-foreground">{ROLE_INFO[targetRole].label}</p>
+              </div>
             </div>
-            <dl className="divide-y text-sm">
+            <dl className="mt-6 grid gap-4">
               {[
                 ["Email", member.email],
                 ["Joined", fmtDate(member.joinedAt)],
                 ["Invited by", member.invitedByName || "—"],
               ].map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-4 py-2.5">
-                  <dt className="text-muted-foreground">{k}</dt>
-                  <dd className="truncate font-medium">{v}</dd>
+                <div key={k} className="min-w-0">
+                  <dt className="text-sm text-muted-foreground">{k}</dt>
+                  <dd className="truncate text-base font-semibold">{v}</dd>
                 </div>
               ))}
             </dl>
-          </Section>
+          </section>
+          {can("time") && !timeState.loading && !timeState.error && (
+            <Section title="This week">
+              <WeekHours
+                hours={hoursThisWeek.get(member.id) ?? 0}
+                capacity={member.weeklyCapacity}
+              />
+            </Section>
+          )}
           <WorkDetails
             member={member}
             editable={canManageTeam}
@@ -1118,7 +1138,7 @@ function RemoveMember({ member }: { member: Member }) {
               e.preventDefault();
               void remove();
             }}
-            className="bg-destructive text-white hover:bg-destructive/90"
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
             <Trash2 /> {removing ? "Removing…" : "Remove"}
           </AlertDialogAction>

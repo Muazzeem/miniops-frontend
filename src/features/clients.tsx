@@ -11,7 +11,7 @@ import {
   Search,
   Trash2,
   UserRound,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,12 +59,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Metric, MobileCard, MobileField, PageHeader, Status } from "@/components/miniops/core";
+import { InlineSelect } from "@/components/miniops/inline-edit";
 import { Section } from "@/components/miniops/forms";
 import { SearchableSelect } from "@/components/miniops/select-search";
 import { formatDisplayDate, toIso } from "@/components/miniops/date-time";
 import { money } from "@/data/mock";
 import { CLIENT_STATUSES } from "@/lib/api";
-import { ErrorState, NoAccess, ProjectFormDialog, SignInPrompt } from "./projects";
+import { cn } from "@/lib/utils";
+import { ErrorState, NoAccess, ProjectCard, ProjectFormDialog, SignInPrompt } from "./projects";
 import { useMiniOps, type ClientInput, type ClientItem } from "./store";
 
 const INDUSTRIES = [
@@ -108,7 +110,9 @@ export function Clients() {
   const [q, setQ] = useListState("Clients.q", "");
   const [status, setStatus] = useListState("Clients.status", "all");
   const [industry, setIndustry] = useListState("Clients.industry", "");
-  const [sort, setSort] = useListState<SortKey>("Clients.sort", () => (showMoney ? "revenue" : "name"));
+  const [sort, setSort] = useListState<SortKey>("Clients.sort", () =>
+    showMoney ? "revenue" : "name",
+  );
 
   const industries = useMemo(
     () => [...new Set(clientList.map((c) => c.industry).filter(Boolean))].sort(),
@@ -151,7 +155,7 @@ export function Clients() {
         <div aria-busy="true" aria-label="Loading clients">
           <div className="mb-6 metric-grid">
             {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-24 rounded-2xl" />
+              <Skeleton key={i} className="h-24 rounded-3xl" />
             ))}
           </div>
           <div className="space-y-2">
@@ -166,11 +170,19 @@ export function Clients() {
     return (
       <>
         <div className="mb-6 metric-grid">
-          <Metric label="Active clients" value={`${totals.active} of ${clientList.length}`} />
+          <Metric
+            tone="lead"
+            label="Active clients"
+            value={`${totals.active} of ${clientList.length}`}
+          />
           {showMoney ? (
             <>
               <Metric label="Contract revenue" value={money(totals.revenue)} />
-              <Metric label="Profit" value={money(totals.profit)} tone="profit" />
+              <Metric
+                tone={totals.profit < 0 ? "late" : "good"}
+                label="Profit"
+                value={money(totals.profit)}
+              />
               <Metric label="Average margin" value={`${totals.margin}%`} />
             </>
           ) : (
@@ -189,7 +201,7 @@ export function Clients() {
         </div>
         <div className="toolbar">
           <div className="relative w-full sm:w-auto">
-            <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               className="w-full pl-9 sm:w-64"
               value={q}
@@ -243,7 +255,7 @@ export function Clients() {
           )}
         </div>
         {rows.length === 0 ? (
-          <div className="rounded-2xl bg-card p-10 text-center shadow-card">
+          <div className="rounded-3xl bg-card p-10 text-center">
             <p className="font-medium">No clients match these filters.</p>
             <Button variant="link" onClick={clearFilters}>
               Clear filters
@@ -276,6 +288,50 @@ export function Clients() {
   );
 }
 
+/** The client's initial. */
+function ClientMark({ name }: { name: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="grid size-11 shrink-0 place-items-center rounded-2xl text-lg font-extrabold bg-secondary"
+    >
+      {name.charAt(0).toUpperCase()}
+    </span>
+  );
+}
+
+/** Status pill that changes in place for people who may edit clients. */
+function ClientStatusEdit({ client, className }: { client: ClientItem; className?: string }) {
+  const { can, saveClient } = useMiniOps();
+  if (!can("clients", "edit"))
+    return <Status {...(className && { className })}>{client.status}</Status>;
+  const save = (status: ClientInput["status"]) =>
+    saveClient({ ...toInput(client), status }, client.slug);
+  const failed = (e: unknown) =>
+    toast.error(e instanceof Error ? e.message : "Couldn't update the client.");
+  return (
+    <InlineSelect
+      label={`Status of ${client.name}`}
+      value={client.status}
+      options={CLIENT_STATUSES}
+      className={className}
+      onChange={(status) =>
+        void save(status)
+          .then(() =>
+            toast.success(`Client is now ${status}`, {
+              description: client.name,
+              action: {
+                label: "Undo",
+                onClick: () => void save(client.status).catch(failed),
+              },
+            }),
+          )
+          .catch(failed)
+      }
+    />
+  );
+}
+
 function ClientsTable({ rows, showMoney }: { rows: ClientItem[]; showMoney: boolean }) {
   return (
     <>
@@ -298,7 +354,7 @@ function ClientsTable({ rows, showMoney }: { rows: ClientItem[]; showMoney: bool
                   {client.industry || "No industry"}
                 </p>
               </div>
-              <Status>{client.status}</Status>
+              <ClientStatusEdit client={client} />
             </div>
             <dl className="mt-4 grid grid-cols-2 gap-3">
               <MobileField label="Active projects">
@@ -351,13 +407,16 @@ function ClientsDesktopTable({ rows, showMoney }: { rows: ClientItem[]; showMone
               <Link
                 to="/clients/$clientSlug"
                 params={{ clientSlug: c.slug }}
-                className="font-medium hover:text-primary"
+                className="flex items-center gap-3 hover:text-primary"
               >
-                {c.name}
+                <ClientMark name={c.name} />
+                <span>
+                  <b className="block font-semibold">{c.name}</b>
+                  {c.contactName && (
+                    <small className="block text-xs text-muted-foreground">{c.contactName}</small>
+                  )}
+                </span>
               </Link>
-              {c.contactName && (
-                <small className="block text-xs text-muted-foreground">{c.contactName}</small>
-              )}
             </TableCell>
             <TableCell>{c.industry || <span className="text-muted-foreground">—</span>}</TableCell>
             <TableCell className="num">
@@ -376,7 +435,7 @@ function ClientsDesktopTable({ rows, showMoney }: { rows: ClientItem[]; showMone
               </>
             )}
             <TableCell>
-              <Status>{c.status}</Status>
+              <ClientStatusEdit client={c} />
             </TableCell>
           </TableRow>
         ))}
@@ -387,12 +446,12 @@ function ClientsDesktopTable({ rows, showMoney }: { rows: ClientItem[]; showMone
 
 function EmptyClients({ canEdit }: { canEdit: boolean }) {
   return (
-    <div className="rounded-2xl bg-card p-12 text-center shadow-card">
-      <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary-soft text-primary">
-        <Building2 className="size-6" />
+    <div className="rounded-3xl bg-card p-12 text-center">
+      <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
+        <Building2 className="size-7" />
       </span>
-      <h2 className="mt-4 font-display text-lg font-semibold">No clients yet</h2>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
+      <h2 className="mt-5 text-2xl font-bold tracking-tight">No clients yet</h2>
+      <p className="mx-auto mt-2 max-w-md text-base text-muted-foreground">
         Add a client, or create a project with a new client name and it will appear here.
       </p>
       {canEdit && (
@@ -423,15 +482,15 @@ export function ClientDetail({ slug }: { slug: string }) {
         <Skeleton className="h-12 w-80 rounded-xl" />
         <div className="metric-grid">
           {[0, 1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-24 rounded-2xl" />
+            <Skeleton key={i} className="h-24 rounded-3xl" />
           ))}
         </div>
       </div>
     );
   if (!c)
     return (
-      <div className="rounded-2xl bg-card p-12 text-center shadow-card">
-        <h1 className="font-display text-xl font-semibold">Client not found</h1>
+      <div className="rounded-3xl bg-card p-12 text-center">
+        <h1 className="text-2xl font-bold tracking-tight">Client not found</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           It may have been deleted, or it belongs to another workspace.
         </p>
@@ -457,29 +516,22 @@ export function ClientDetail({ slug }: { slug: string }) {
     <>
       <PageHeader
         title={c.name}
-        description={`${c.industry || "No industry"} · Client since ${sinceDate(c.createdAt)}`}
+        description={`${c.industry || "No industry"}, client since ${sinceDate(c.createdAt)}`}
         action={canEdit && <ClientActions client={c} />}
       />
-      <div className="mb-8 metric-grid">
-        {showMoney && (
-          <>
-            <Metric label="Total revenue" value={money(c.revenue)} />
-            <Metric label="Total cost" value={money(c.cost)} />
-            <Metric label="Total profit" value={money(c.profit)} tone="profit" />
-            <Metric label="Average margin" value={c.revenue ? `${c.margin}%` : "—"} />
-          </>
-        )}
-        <Metric label="Projects" value={`${c.activeProjects} active of ${c.projectCount}`} />
-      </div>
-      <div className="mb-8 grid gap-8 lg:grid-cols-3">
-        <Section title="Contact">
-          <dl className="space-y-3 text-sm">
+      <div className="mb-4 grid gap-4 xl:grid-cols-12">
+        <section className="flex min-w-0 flex-col gap-5 rounded-3xl bg-primary-soft p-6 xl:col-span-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-xl font-bold tracking-tight">Contact</h2>
+            <ClientStatusEdit client={c} />
+          </div>
+          <dl className="mt-auto space-y-4">
             <ContactLine icon={<UserRound />} label="Contact">
               {c.contactName || "Not set"}
             </ContactLine>
             <ContactLine icon={<Mail />} label="Email">
               {c.email ? (
-                <a href={`mailto:${c.email}`} className="hover:text-primary">
+                <a href={`mailto:${c.email}`} className="hover:underline">
                   {c.email}
                 </a>
               ) : (
@@ -488,7 +540,7 @@ export function ClientDetail({ slug }: { slug: string }) {
             </ContactLine>
             <ContactLine icon={<Phone />} label="Phone">
               {c.phone ? (
-                <a href={`tel:${c.phone}`} className="hover:text-primary">
+                <a href={`tel:${c.phone}`} className="hover:underline">
                   {c.phone}
                 </a>
               ) : (
@@ -496,67 +548,65 @@ export function ClientDetail({ slug }: { slug: string }) {
               )}
             </ContactLine>
           </dl>
-          <div className="mt-4 flex gap-2">
-            <Status>{c.status}</Status>
-            {showMoney && <Status>{c.health}</Status>}
+        </section>
+        <div className="grid min-w-0 content-start gap-4 xl:col-span-8">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+            {showMoney && (
+              <>
+                <Metric label="Total revenue" value={money(c.revenue)} />
+                <Metric label="Total cost" value={money(c.cost)} />
+                <Metric
+                  tone={c.profit < 0 ? "late" : "good"}
+                  label="Total profit"
+                  value={money(c.profit)}
+                />
+                <Metric label="Average margin" value={c.revenue ? `${c.margin}%` : "—"} />
+              </>
+            )}
+            <Metric label="Projects" value={String(c.projectCount)} />
+            <Metric label="Active projects" value={String(c.activeProjects)} />
           </div>
-        </Section>
+        </div>
+      </div>
+      <div className="mb-4 grid gap-4 lg:grid-cols-2">
         {showMoney && (
-          <Section title="Profitability insight">
-            <div className="insight">{insight}</div>
-          </Section>
+          <section className="rounded-3xl bg-card p-6">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-xl font-bold tracking-tight">Profitability</h2>
+              <Status>{c.health}</Status>
+            </div>
+            <p className="mt-3 text-lg font-medium">{insight}</p>
+          </section>
         )}
-        <Section title="Notes">
-          <p className="whitespace-pre-line text-sm leading-6 text-muted-foreground">
+        <Section title="Notes" {...(!showMoney && { className: "lg:col-span-2" })}>
+          <p className="whitespace-pre-line text-base text-muted-foreground">
             {c.notes || "No notes yet."}
           </p>
         </Section>
       </div>
-      <Section
-        title="Project performance"
-        action={
-          canAddProject && (
+      <section aria-label="Projects">
+        <div className="mb-3 mt-6 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-bold tracking-tight">Projects</h2>
+          {canAddProject && (
             <ProjectFormDialog client={c.slug}>
               <Button size="sm">
                 <Plus /> New Project
               </Button>
             </ProjectFormDialog>
-          )
-        }
-      >
+          )}
+        </div>
         {clientProjects.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">
+          <p className="rounded-3xl bg-card py-10 text-center text-base text-muted-foreground">
             No projects for this client yet.
           </p>
         ) : (
-          <div className="divide-y border-y">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 min-[1800px]:grid-cols-4">
             {clientProjects.map((p) => (
-              <Link
-                key={p.id}
-                to="/projects/$projectSlug"
-                params={{ projectSlug: p.id }}
-                className="flex items-center justify-between gap-4 py-4 hover:text-primary"
-              >
-                <span>
-                  <b className="text-sm">{p.name}</b>
-                  <small className="block text-muted-foreground">
-                    {p.status} · {p.progress}% complete
-                  </small>
-                </span>
-                {showMoney && (
-                  <span className="flex items-center gap-4 text-right">
-                    <Status>{p.health}</Status>
-                    <span>
-                      <b className="font-mono">{money(p.profit)}</b>
-                      <small className="block text-muted-foreground">{p.margin}% margin</small>
-                    </span>
-                  </span>
-                )}
-              </Link>
+              <ProjectCard key={p.id} project={p} showMoney={showMoney} />
             ))}
           </div>
         )}
-      </Section>
+      </section>
     </>
   );
 }
@@ -572,12 +622,12 @@ function ContactLine({
 }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="grid size-8 place-items-center rounded-lg bg-muted text-muted-foreground [&_svg]:size-4">
+      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-card [&_svg]:size-5">
         {icon}
       </span>
       <span className="min-w-0">
-        <dt className="text-xs text-muted-foreground">{label}</dt>
-        <dd className="truncate font-medium">{children}</dd>
+        <dt className="text-sm text-muted-foreground">{label}</dt>
+        <dd className="truncate text-base font-semibold">{children}</dd>
       </span>
     </div>
   );
@@ -644,7 +694,7 @@ function ClientActions({ client }: { client: ClientItem }) {
                   e.preventDefault();
                   void remove();
                 }}
-                className="bg-destructive text-white hover:bg-destructive/90"
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >
                 {deleting ? "Deleting…" : "Delete"}
               </AlertDialogAction>
@@ -745,7 +795,7 @@ export function ClientFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent side="right">
         <form onSubmit={submit} noValidate>
           <DialogHeader>
             <DialogTitle>{client ? "Edit client" : "Add client"}</DialogTitle>

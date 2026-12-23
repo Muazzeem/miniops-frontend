@@ -14,7 +14,7 @@ import {
   Receipt,
   Trash2,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -47,12 +47,12 @@ import {
 } from "@/lib/push";
 
 const KIND_STYLE: Record<NotificationDisplayKind, [typeof Bell, string]> = {
-  task: [CheckSquare, "bg-primary-soft text-primary"],
-  deadline: [CalendarClock, "bg-warning-soft text-warning"],
-  time: [Clock, "bg-info-soft text-info"],
-  expense: [Receipt, "bg-info-soft text-info"],
-  project: [FolderKanban, "bg-info-soft text-info"],
-  team: [Users, "bg-positive-soft text-positive"],
+  task: [CheckSquare, "bg-secondary text-secondary-foreground"],
+  deadline: [CalendarClock, "bg-secondary text-secondary-foreground"],
+  time: [Clock, "bg-secondary text-secondary-foreground"],
+  expense: [Receipt, "bg-secondary text-secondary-foreground"],
+  project: [FolderKanban, "bg-secondary text-secondary-foreground"],
+  team: [Users, "bg-secondary text-secondary-foreground"],
 };
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong.");
@@ -252,10 +252,10 @@ export function NotificationFeed({
       key={value}
       onClick={() => setFilter(value)}
       className={cn(
-        "shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
+        "h-control shrink-0 cursor-pointer rounded-full px-3.5 text-sm font-semibold transition-colors",
         filter === value
-          ? "bg-primary-soft text-primary"
-          : "text-muted-foreground hover:bg-accent hover:text-foreground",
+          ? "bg-foreground text-background"
+          : "bg-secondary text-secondary-foreground hover:bg-muted",
       )}
     >
       {label}
@@ -263,8 +263,8 @@ export function NotificationFeed({
   );
 
   return (
-    <section className="rounded-2xl bg-card shadow-card">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
+    <section className="overflow-hidden rounded-3xl bg-card">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-6 pb-3 pt-5">
         <div className="-mx-1 flex gap-1 overflow-x-auto px-1">
           {chip("all", "All")}
           {chip("unread", unread ? `Unread (${unread})` : "Unread")}
@@ -299,7 +299,7 @@ export function NotificationFeed({
               <li
                 key={n.id}
                 className={cn(
-                  "group flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-accent/60",
+                  "group flex items-start gap-3 px-6 py-4 transition-colors hover:bg-accent/60",
                   n.unread && "bg-primary-soft/40",
                 )}
               >
@@ -312,15 +312,15 @@ export function NotificationFeed({
                 >
                   <span
                     className={cn(
-                      "grid size-9 shrink-0 place-items-center rounded-xl",
+                      "grid size-11 shrink-0 place-items-center rounded-2xl",
                       n.unread ? tone : "bg-secondary text-muted-foreground",
                     )}
                   >
-                    <Icon className="size-4" />
+                    <Icon className="size-5" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
-                      <b className="truncate text-sm">{n.data.title ?? "Notification"}</b>
+                      <b className="truncate text-base">{n.data.title ?? "Notification"}</b>
                       {n.unread && (
                         <span
                           className="size-2 shrink-0 rounded-full bg-primary"
@@ -366,13 +366,13 @@ export function NotificationFeed({
         </ul>
       ) : (
         <div className="px-6 py-14 text-center">
-          <span className="mx-auto grid size-10 place-items-center rounded-xl bg-primary-soft text-primary">
-            <Bell className="size-5" />
+          <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
+            <Bell className="size-7" />
           </span>
-          <p className="mt-3 text-sm font-medium">
+          <p className="mt-5 text-2xl font-bold tracking-tight">
             {filter === "all" ? "No notifications yet" : "Nothing here"}
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="mt-2 text-base text-muted-foreground">
             {filter === "unread"
               ? "You're all caught up."
               : "Assignments, reviews and reminders will appear here."}

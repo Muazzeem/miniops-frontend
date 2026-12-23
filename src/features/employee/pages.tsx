@@ -8,13 +8,9 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Circle,
-  CircleAlert,
   Clock3,
   Grid2X2,
   LayoutList,
-  ListFilter,
-  ListTodo,
   MoreHorizontal,
   Pencil,
   Plus,
@@ -23,7 +19,7 @@ import {
   Trash2,
   UserRound,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -47,14 +43,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Segmented } from "@/components/ui/segmented";
+import { StatusPill } from "@/components/ui/status-pill";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { TaskItem, TimeItem } from "@/features/store";
 import { PAGE_SIZE, Pager } from "@/features/tasks";
 import { ProjectFiles } from "@/features/project-files";
 import { PROJECT_STATUSES, TASK_PRIORITIES, TASK_STATUSES, type TaskStatus } from "@/lib/api";
 import { fmtHours } from "@/lib/hours";
+import { STATUS_COLUMN } from "@/lib/status-column";
 import { cn } from "@/lib/utils";
 import { todayIso, useEmployee, type Activity, type MyProject } from "./store";
+import { InlineSelect } from "@/components/miniops/inline-edit";
 import { TagList } from "@/components/miniops/tag-input";
 import {
   Avatar,
@@ -105,6 +105,7 @@ export function HomePage() {
     teamActivity,
     people,
     openTask,
+    editTask,
     setTaskStatus,
     can,
   } = useEmployee();
@@ -136,49 +137,49 @@ export function HomePage() {
         description={`Here’s what you have on your plate in ${me.workspace}.`}
         actions={
           can.tasks && (
-            <Button variant="outline" asChild className="rounded-xl">
-              <Link to="/employee/tasks">
-                Open My Tasks <ChevronRight />
-              </Link>
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild size="lg" variant="outline" className="text-base">
+                <Link to="/employee/tasks">Open My Tasks</Link>
+              </Button>
+              {can.createTasks && (
+                <Button size="lg" className="text-base" onClick={() => editTask(null)}>
+                  <Plus /> New task
+                </Button>
+              )}
+            </div>
           )
         }
       />
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-4 metric-grid">
         <SummaryCard
-          label="Tasks Due Today"
+          tone="lead"
+          label="Tasks due today"
           value={dueToday}
-          icon={ListTodo}
           hint={dueToday ? "Due before end of day" : "Nothing due today"}
           onClick={() => navigate({ to: "/employee/tasks" })}
         />
         <SummaryCard
-          label="In Progress"
+          label="In progress"
           value={inProgress}
-          icon={Clock3}
-          tone="warning"
           hint="Currently being worked on"
           onClick={() => navigate({ to: "/employee/tasks" })}
         />
         <SummaryCard
+          tone={overdue ? "late" : "plain"}
           label="Overdue"
           value={overdue}
-          icon={CircleAlert}
-          tone="danger"
           hint={overdue ? "Needs attention" : "Nothing overdue"}
           onClick={() => navigate({ to: "/employee/tasks" })}
         />
         <SummaryCard
-          label="Hours This Week"
+          label="Hours this week"
           value={fmtHours(hours)}
-          icon={CheckCircle2}
-          tone="success"
           hint={`${fmtHours(billable)} billable`}
           onClick={() => navigate({ to: "/employee/time" })}
         />
       </div>
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(320px,.9fr)]">
-        <div className="min-w-0 space-y-5">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(320px,.9fr)]">
+        <div className="min-w-0 space-y-4">
           <Section
             title="My Tasks"
             caption={
@@ -187,17 +188,20 @@ export function HomePage() {
                 : "Nothing due this week"
             }
             action={
-              <Link to="/employee/tasks" className="text-xs font-medium text-primary">
+              <Link
+                to="/employee/tasks"
+                className="text-sm font-medium text-muted-foreground hover:text-primary hover:underline"
+              >
                 View all
               </Link>
             }
           >
-            <div className="px-2 pb-2">
+            <div className="px-3 pb-3">
               {attention.length ? (
                 attention.map((task) => (
                   <div
                     key={task.slug}
-                    className="group flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-primary-soft"
+                    className="group flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-secondary"
                   >
                     <button
                       onClick={() => void setTaskStatus(task.slug, "In Review").catch(() => {})}
@@ -239,36 +243,18 @@ export function HomePage() {
               title="My Projects"
               caption="Projects you’re working on"
               action={
-                <Link to="/employee/projects" className="text-xs font-medium text-primary">
+                <Link
+                  to="/employee/projects"
+                  className="text-sm font-medium text-muted-foreground hover:text-primary hover:underline"
+                >
                   View all
                 </Link>
               }
             >
               {projects.length ? (
-                <div className="grid gap-3 p-4 pt-2 md:grid-cols-3">
+                <div className="grid gap-3 px-6 pb-6 pt-1 md:grid-cols-2 min-[1700px]:grid-cols-3">
                   {projects.slice(0, 6).map((p) => (
-                    <Link
-                      key={p.id}
-                      to="/employee/projects/$id"
-                      params={{ id: p.id }}
-                      className="rounded-2xl bg-secondary/60 p-4 transition-colors hover:bg-primary-soft"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="grid size-9 place-items-center rounded-xl bg-card text-xs font-semibold text-primary-dark">
-                          {initialsOf(p.client)}
-                        </span>
-                        <StatusBadge status={p.status} />
-                      </div>
-                      <h3 className="mt-4 text-sm font-semibold">{p.name}</h3>
-                      <p className="mt-1 text-xs text-muted-foreground">{p.client}</p>
-                      <div className="mt-4 flex justify-between text-xs">
-                        <span className="text-muted-foreground">{p.openTasks} open tasks</span>
-                        <span className="font-semibold">{p.progress}%</span>
-                      </div>
-                      <div className="mt-2">
-                        <ProgressBar value={p.progress} />
-                      </div>
-                    </Link>
+                    <ProjectCard key={p.id} project={p} nested />
                   ))}
                 </div>
               ) : (
@@ -280,12 +266,15 @@ export function HomePage() {
               )}
             </Section>
           )}
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-2">
             <Section
               title="Recent Activity"
               caption="What you’ve done"
               action={
-                <Link to="/employee/activity" className="text-xs font-medium text-primary">
+                <Link
+                  to="/employee/activity"
+                  className="text-sm font-medium text-muted-foreground hover:text-primary hover:underline"
+                >
                   See all
                 </Link>
               }
@@ -305,7 +294,7 @@ export function HomePage() {
                   {teamActivity.slice(0, 5).map((a) => {
                     const person = people.find((p) => p.slug === a.actorSlug);
                     return (
-                      <div key={a.id} className="flex gap-3 px-5 py-3">
+                      <div key={a.id} className="flex gap-3 px-6 py-3">
                         <Avatar initials={initialsOf(a.actorName)} photo={person?.avatarUrl} />
                         <div className="min-w-0">
                           <p className="text-sm">{a.text}</p>
@@ -327,23 +316,23 @@ export function HomePage() {
             </Section>
           </div>
         </div>
-        <div className="min-w-0 space-y-5">
+        <div className="min-w-0 space-y-4">
           <Section title="Upcoming Deadlines">
-            <div className="px-2 pb-2">
+            <div className="px-3 pb-3">
               {upcoming.length ? (
                 upcoming.map((t) => (
                   <button
                     key={t.slug}
                     onClick={() => openTask(t.slug)}
-                    className="flex w-full items-center gap-3 rounded-xl p-3 text-left hover:bg-primary-soft"
+                    className="flex w-full items-center gap-3 rounded-xl p-3 text-left hover:bg-secondary"
                   >
-                    <span className="grid w-12 shrink-0 place-items-center rounded-xl bg-primary-light py-1.5 text-center">
-                      <span className="text-[10px] font-medium uppercase text-primary">
+                    <span className="grid w-14 shrink-0 place-items-center rounded-2xl bg-primary-soft py-2 text-center">
+                      <span className="text-xs font-semibold">
                         {new Date(`${t.dueDate}T12:00:00`).toLocaleDateString("en-US", {
                           month: "short",
                         })}
                       </span>
-                      <span className="text-sm font-semibold text-primary-dark">
+                      <span className="text-xl figure leading-none">
                         {Number(t.dueDate!.slice(8))}
                       </span>
                     </span>
@@ -365,14 +354,17 @@ export function HomePage() {
               title="My Time"
               caption="This week"
               action={
-                <Link to="/employee/time" className="text-xs font-medium text-primary">
+                <Link
+                  to="/employee/time"
+                  className="text-sm font-medium text-muted-foreground hover:text-primary hover:underline"
+                >
                   Open
                 </Link>
               }
             >
-              <div className="px-5 pb-5">
+              <div className="px-6 pb-6">
                 <div className="flex items-end justify-between">
-                  <p className="text-3xl font-semibold">{fmtHours(hours)}</p>
+                  <p className="text-5xl figure leading-none">{fmtHours(hours)}</p>
                   <p className="text-xs text-muted-foreground">of {capacity}h capacity</p>
                 </div>
                 <WeeklyBars entries={weekEntries} />
@@ -422,9 +414,9 @@ export function ProjectsPage() {
   return (
     <>
       <PageHeader title="My Projects" description="Projects you have tasks in or log time on." />
-      <div className="mb-5 flex flex-col gap-3 lg:flex-row">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+      <div className="toolbar">
+        <div className="relative w-full sm:w-72">
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             className="pl-9"
             placeholder="Search projects..."
@@ -433,7 +425,7 @@ export function ProjectsPage() {
           />
         </div>
         <Select value={status} onValueChange={setStatus}>
-          <SelectTrigger className="w-full lg:w-40" aria-label="Status">
+          <SelectTrigger className="w-40" aria-label="Status">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -446,7 +438,7 @@ export function ProjectsPage() {
           </SelectContent>
         </Select>
         <Select value={sort} onValueChange={setSort}>
-          <SelectTrigger className="w-full lg:w-44" aria-label="Sort">
+          <SelectTrigger className="w-44" aria-label="Sort">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -455,24 +447,16 @@ export function ProjectsPage() {
             <SelectItem value="progress">Progress</SelectItem>
           </SelectContent>
         </Select>
-        <div className="flex rounded-md border border-border p-0.5">
-          <Button
-            size="icon"
-            variant={view === "grid" ? "secondary" : "ghost"}
-            onClick={() => setView("grid")}
-            aria-label="Grid view"
-          >
-            <Grid2X2 />
-          </Button>
-          <Button
-            size="icon"
-            variant={view === "list" ? "secondary" : "ghost"}
-            onClick={() => setView("list")}
-            aria-label="List view"
-          >
-            <LayoutList />
-          </Button>
-        </div>
+        <Segmented
+          label="View"
+          iconOnly
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "grid", label: "Grid view", icon: <Grid2X2 /> },
+            { value: "list", label: "List view", icon: <LayoutList /> },
+          ]}
+        />
       </div>
       {!filtered.length ? (
         <Section title="Projects">
@@ -562,51 +546,65 @@ export function ProjectsPage() {
   );
 }
 
-function ProjectCard({ project }: { project: MyProject }) {
+/** A task of mine in this project is past its date. */
+const isLate = (p: MyProject) =>
+  !["Completed", "On Hold", "Cancelled"].includes(p.status) &&
+  !!p.nextDeadline &&
+  p.nextDeadline < todayIso();
+
+/** Progress as a big figure with its bar. */
+function TileProgress({ value, large = false }: { value: number; large?: boolean }) {
+  return (
+    <>
+      <p className={cn("figure leading-none", large ? "text-7xl" : "text-5xl")}>
+        {value}
+        <span className={large ? "text-4xl" : "text-2xl"}>%</span>
+      </p>
+      <div className="mt-3 h-3.5 overflow-hidden rounded-full bg-muted">
+        <div
+          className={cn("h-full rounded-full bg-primary", value > 0 && "min-w-3.5")}
+          style={{ width: `${Math.min(100, value)}%` }}
+        />
+      </div>
+    </>
+  );
+}
+
+/** `nested`: the card sits inside a white section. */
+function ProjectCard({ project, nested = false }: { project: MyProject; nested?: boolean }) {
   return (
     <Link
       to="/employee/projects/$id"
       params={{ id: project.id }}
-      className="surface p-5 transition-all hover:-translate-y-0.5 hover:shadow-md"
+      className={cn(
+        "flex min-w-0 flex-col rounded-3xl p-5 transition-[translate] duration-200 hover:-translate-y-1 motion-reduce:transition-none",
+        nested ? "bg-surface-subtle" : "bg-card",
+      )}
     >
-      <div className="flex items-start justify-between">
-        <span className="grid size-10 place-items-center rounded-md bg-secondary text-sm font-semibold">
-          {initialsOf(project.client)}
+      <span className="flex">
+        <StatusPill>{project.status}</StatusPill>
+      </span>
+      <h3 className="mt-3 line-clamp-2 text-xl font-bold leading-tight">{project.name}</h3>
+      <p className="truncate text-sm text-muted-foreground">{project.client}</p>
+      <div className="mt-auto pt-5">
+        <TileProgress value={project.progress} />
+      </div>
+      <div className="mt-2.5 flex justify-between gap-3 text-sm font-medium">
+        <span>
+          {project.openTasks} open task{project.openTasks === 1 ? "" : "s"}
         </span>
-        <StatusBadge status={project.status} />
-      </div>
-      <h2 className="mt-5 text-base font-semibold">{project.name}</h2>
-      <p className="mt-1 text-sm text-muted-foreground">{project.client}</p>
-      <dl className="mt-5 grid grid-cols-2 gap-4 rounded-xl bg-secondary/60 p-3 text-xs">
-        <div>
-          <dt className="text-muted-foreground">My tasks</dt>
-          <dd className="mt-1 font-semibold">{project.openTasks} open</dd>
-        </div>
-        <div>
-          <dt className="text-muted-foreground">Next deadline</dt>
-          <dd className="mt-1 font-semibold">
-            {project.nextDeadline ? formatDue(project.nextDeadline) : "None"}
-          </dd>
-        </div>
-      </dl>
-      <div className="mt-4 flex justify-between text-xs">
-        <span className="text-muted-foreground">Progress</span>
-        <span className="font-semibold">{project.progress}%</span>
-      </div>
-      <div className="mt-2">
-        <ProgressBar value={project.progress} />
+        <span className={cn("truncate", isLate(project) && "text-destructive")}>
+          {project.nextDeadline ? `Next ${formatDue(project.nextDeadline)}` : "No deadline"}
+        </span>
       </div>
       {project.lastActivity && (
-        <p className="mt-4 text-xs text-muted-foreground">
+        <p className="mt-1 text-xs text-muted-foreground">
           Last activity {timeAgo(project.lastActivity)}
         </p>
       )}
     </Link>
   );
 }
-
-const tabCls =
-  "rounded-none border-b-2 border-transparent px-4 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none";
 
 export function ProjectDetailPage({ id }: { id: string }) {
   const {
@@ -652,20 +650,22 @@ export function ProjectDetailPage({ id }: { id: string }) {
       <div className="mb-6">
         <Link
           to="/employee/projects"
-          className="text-xs font-medium text-muted-foreground hover:text-foreground"
+          className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-primary"
         >
-          ← My Projects
+          <ChevronLeft className="size-4" /> My projects
         </Link>
         <div className="mt-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
           <div>
             <div className="mb-3 flex gap-2">
               <StatusBadge status={project.status} />
-              <span className="rounded bg-secondary px-2 py-1 text-xs font-medium">
+              <span className="rounded-full bg-card px-2.5 py-1 text-xs font-semibold leading-4">
                 {project.type}
               </span>
             </div>
-            <h1 className="text-2xl font-semibold sm:text-[28px]">{project.name}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">{project.client}</p>
+            <h1 className="text-4xl font-extrabold leading-none tracking-tight md:text-5xl">
+              {project.name}
+            </h1>
+            <p className="mt-3 text-lg text-muted-foreground">{project.client}</p>
           </div>
           <div className="grid grid-cols-2 gap-x-8 gap-y-3 surface px-5 py-4 text-sm">
             <Info label="My open tasks" value={String(project.openTasks)} />
@@ -674,54 +674,35 @@ export function ProjectDetailPage({ id }: { id: string }) {
         </div>
       </div>
       <Tabs defaultValue="overview">
-        <TabsList className="mb-5 h-auto w-full justify-start overflow-x-auto rounded-none border-b border-border bg-transparent p-0">
-          <TabsTrigger value="overview" className={tabCls}>
-            Overview
-          </TabsTrigger>
-          <TabsTrigger value="tasks" className={tabCls}>
-            My Tasks ({projectTasks.length})
-          </TabsTrigger>
+        <TabsList>
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="tasks">My Tasks ({projectTasks.length})</TabsTrigger>
           {can.time && (
-            <TabsTrigger value="time" className={tabCls}>
-              My Time ({fmtHours(sumHours(projectTime))})
-            </TabsTrigger>
+            <TabsTrigger value="time">My Time ({fmtHours(sumHours(projectTime))})</TabsTrigger>
           )}
-          <TabsTrigger value="resources" className={tabCls}>
-            Resources
-          </TabsTrigger>
-          <TabsTrigger value="team" className={tabCls}>
-            Team
-          </TabsTrigger>
-          <TabsTrigger value="activity" className={tabCls}>
-            Activity
-          </TabsTrigger>
+          <TabsTrigger value="resources">Resources</TabsTrigger>
+          <TabsTrigger value="team">Team</TabsTrigger>
+          <TabsTrigger value="activity">Activity</TabsTrigger>
         </TabsList>
         <TabsContent value="overview">
-          <div className="grid gap-5 lg:grid-cols-[1.4fr_.8fr]">
+          <div className="grid gap-4 lg:grid-cols-[1.4fr_.8fr]">
             <Section title="Project overview">
-              <div className="p-5">
+              <div className="px-6 pb-6">
                 <p className="field-label">Description</p>
-                <p className="mt-2 whitespace-pre-line text-sm leading-6">
+                <p className="mt-2 whitespace-pre-line text-base">
                   {project.description || "No description yet."}
                 </p>
               </div>
             </Section>
-            <div className="space-y-5">
-              <Section title="Progress">
-                <div className="p-5">
-                  <p className="text-3xl font-semibold">{project.progress}%</p>
-                  <p className="mt-1 text-xs text-muted-foreground">Delivery progress</p>
-                  <div className="mt-5">
-                    <ProgressBar value={project.progress} />
-                  </div>
-                  <div className="mt-5 border-t border-border pt-4">
-                    <Info
-                      label="My next deadline"
-                      value={project.nextDeadline ? formatDue(project.nextDeadline) : "None"}
-                    />
-                  </div>
-                </div>
-              </Section>
+            <div className="space-y-4">
+              <section aria-label="Progress" className="rounded-3xl bg-card p-6">
+                <h2 className="mb-5 text-xl font-bold tracking-tight">Progress</h2>
+                <TileProgress value={project.progress} large />
+                <p className="mt-3 text-base font-medium">
+                  My next deadline:{" "}
+                  {project.nextDeadline ? formatDue(project.nextDeadline) : "None"}
+                </p>
+              </section>
               <Section title="Upcoming deadlines">
                 {projectTasks.filter((t) => t.status !== "Done" && t.dueDate).length ? (
                   <div className="divide-y divide-border">
@@ -732,7 +713,7 @@ export function ProjectDetailPage({ id }: { id: string }) {
                         <button
                           key={t.slug}
                           onClick={() => openTask(t.slug)}
-                          className="w-full p-4 text-left hover:bg-accent"
+                          className="w-full px-6 py-4 text-left hover:bg-accent"
                         >
                           <p className="text-sm font-medium">{t.title}</p>
                           <p
@@ -748,7 +729,7 @@ export function ProjectDetailPage({ id }: { id: string }) {
                       ))}
                   </div>
                 ) : (
-                  <p className="px-5 pb-5 text-sm text-muted-foreground">Nothing coming up.</p>
+                  <p className="p-4 text-sm px-6 text-muted-foreground">Nothing coming up.</p>
                 )}
               </Section>
             </div>
@@ -780,7 +761,7 @@ export function ProjectDetailPage({ id }: { id: string }) {
             }
           >
             {projectTime.length ? (
-              <div className="px-2 pb-2">
+              <div className="px-3 pb-3">
                 {projectTime.map((e) => (
                   <button
                     key={e.slug}
@@ -789,7 +770,7 @@ export function ProjectDetailPage({ id }: { id: string }) {
                       setEditingTime(e);
                       setTimeFormOpen(true);
                     }}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-primary-soft"
+                    className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-secondary"
                   >
                     <span className="w-14 text-xs text-muted-foreground">{formatDate(e.date)}</span>
                     <span className="min-w-0 flex-1">
@@ -822,7 +803,7 @@ export function ProjectDetailPage({ id }: { id: string }) {
             {project.team.length ? (
               <div className="divide-y divide-border">
                 {project.team.map((m) => (
-                  <div key={m.slug} className="flex items-center gap-3 p-4 sm:px-5">
+                  <div key={m.slug} className="flex items-center gap-3 px-6 py-4">
                     <Avatar initials={initialsOf(m.name)} photo={m.avatarUrl} />
                     <div>
                       <p className="text-sm font-medium">
@@ -916,53 +897,35 @@ export function TasksPage() {
           ) : undefined
         }
       />
-      <div className="mb-5 flex flex-wrap gap-2">
-        <div className="flex overflow-x-auto rounded-md border border-border p-0.5">
-          {RANGES.map((v) => (
-            <Button
-              key={v}
-              variant={range === v ? "secondary" : "ghost"}
-              size="sm"
-              onClick={() => setRange(v)}
-            >
-              {v === "week"
-                ? "This Week"
+      <div className="mb-3 flex flex-wrap justify-between gap-2">
+        <Segmented
+          label="Due"
+          value={range}
+          onChange={setRange}
+          options={RANGES.map((v) => ({
+            value: v,
+            label:
+              v === "week"
+                ? "This week"
                 : v === "month"
-                  ? "This Month"
-                  : v.charAt(0).toUpperCase() + v.slice(1)}
-            </Button>
-          ))}
-        </div>
-        <div className="ml-auto flex rounded-md border border-border p-0.5">
-          <Button
-            size="sm"
-            variant={view === "list" ? "secondary" : "ghost"}
-            onClick={() => setView("list")}
-          >
-            <LayoutList />
-            List
-          </Button>
-          <Button
-            size="sm"
-            variant={view === "board" ? "secondary" : "ghost"}
-            onClick={() => setView("board")}
-          >
-            <Grid2X2 />
-            Board
-          </Button>
-          <Button
-            size="sm"
-            variant={view === "calendar" ? "secondary" : "ghost"}
-            onClick={() => setView("calendar")}
-          >
-            <CalendarDays />
-            Calendar
-          </Button>
-        </div>
+                  ? "This month"
+                  : v.charAt(0).toUpperCase() + v.slice(1),
+          }))}
+        />
+        <Segmented
+          label="View"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "list", label: "List", icon: <LayoutList /> },
+            { value: "board", label: "Board", icon: <Grid2X2 /> },
+            { value: "calendar", label: "Calendar", icon: <CalendarDays /> },
+          ]}
+        />
       </div>
-      <div className="mb-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-[1fr_180px_150px_150px]">
-        <div className="relative">
-          <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+      <div className="toolbar">
+        <div className="relative w-full sm:w-72">
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Search tasks..."
             className="pl-9"
@@ -1040,8 +1003,7 @@ function FilterSelect({
 }) {
   return (
     <Select value={value} onValueChange={setValue}>
-      <SelectTrigger aria-label={placeholder}>
-        <ListFilter className="mr-2 size-4 text-muted-foreground" />
+      <SelectTrigger className="w-auto min-w-32 max-w-48" aria-label={placeholder}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -1101,9 +1063,9 @@ function TaskTable({
                     className={cn(
                       "grid size-5 place-items-center rounded-full border disabled:opacity-40",
                       t.status === "Done"
-                        ? "border-success bg-success text-success-foreground"
+                        ? "border-primary bg-primary text-primary-foreground"
                         : t.status === "In Review"
-                          ? "border-info bg-info text-white"
+                          ? "border-primary bg-primary text-primary-foreground"
                           : "border-border",
                     )}
                     aria-label={
@@ -1121,7 +1083,7 @@ function TaskTable({
                   <button
                     onClick={() => onOpen(t.slug)}
                     className={cn(
-                      "text-left font-medium hover:text-primary",
+                      "text-left font-semibold hover:text-primary",
                       t.status === "Done" && "text-muted-foreground line-through",
                     )}
                   >
@@ -1140,22 +1102,16 @@ function TaskTable({
                   {isOverdue(t) && " · Overdue"}
                 </TableCell>
                 <TableCell>
-                  <Select
-                    value={t.status}
-                    disabled={!t.canEdit}
-                    onValueChange={(v) => change(t.slug, v as TaskStatus)}
-                  >
-                    <SelectTrigger className="h-8 w-32" aria-label={`Status of ${t.title}`}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {TASK_STATUSES.map((v) => (
-                        <SelectItem key={v} value={v}>
-                          {v}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  {t.canEdit ? (
+                    <InlineSelect
+                      label={`Status of ${t.title}`}
+                      value={t.status}
+                      options={TASK_STATUSES}
+                      onChange={(s) => change(t.slug, s)}
+                    />
+                  ) : (
+                    <StatusBadge status={t.status} />
+                  )}
                 </TableCell>
               </TableRow>
             ))}
@@ -1213,13 +1169,14 @@ function TaskBoard({
           onDragLeave={() => setOver(null)}
           onDrop={(e) => drop(e, status)}
           className={cn(
-            "min-h-96 rounded-[18px] bg-secondary/70 p-3 transition-colors",
-            over === status && "bg-primary-light ring-2 ring-primary/30",
+            "min-h-64 min-w-0 rounded-3xl p-3 transition-shadow",
+            STATUS_COLUMN[status],
+            over === status && "ring-4 ring-primary/50",
           )}
         >
-          <div className="mb-3 flex items-center justify-between px-1">
-            <h2 className="text-sm font-semibold">{status}</h2>
-            <span className="text-xs text-muted-foreground">
+          <div className="mb-3 flex items-center justify-between px-2 pt-1">
+            <h2 className="text-lg font-bold">{status}</h2>
+            <span className="text-3xl figure leading-none">
               {tasks.filter((t) => t.status === status).length}
             </span>
           </div>
@@ -1233,7 +1190,7 @@ function TaskBoard({
                   onDragStart={(e) => e.dataTransfer.setData("task-slug", t.slug)}
                   onClick={() => onOpen(t.slug)}
                   className={cn(
-                    "w-full rounded-xl bg-card p-4 text-left shadow-[var(--shadow-soft)] transition-transform hover:-translate-y-0.5",
+                    "w-full rounded-2xl bg-card p-4 text-left",
                     t.canEdit && "cursor-grab active:cursor-grabbing",
                   )}
                 >
@@ -1245,7 +1202,7 @@ function TaskBoard({
                       {t.dueDate ? formatDue(t.dueDate) : ""}
                     </span>
                   </div>
-                  <p className="mt-3 text-sm font-medium">{t.title}</p>
+                  <p className="mt-3 text-base font-semibold leading-snug">{t.title}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {t.projectName || "No project"}
                   </p>
@@ -1297,28 +1254,28 @@ function TaskCalendar({ tasks, onOpen }: { tasks: TaskItem[]; onOpen: (slug: str
         </div>
       }
     >
-      <div className="grid grid-cols-7 border-b border-border text-center text-[11px] font-semibold text-muted-foreground">
+      <div className="grid grid-cols-7 gap-1.5 px-4 text-sm font-medium text-muted-foreground md:px-6">
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
-          <div key={d} className="py-2">
+          <div key={d} className="px-2 pb-1.5">
             {d}
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-7">
+      <div className="grid grid-cols-7 gap-1.5 px-4 pb-6 md:px-6">
         {days.map(({ iso, day, inMonth }) => {
           const due = tasks.filter((t) => t.dueDate === iso);
           return (
             <div
               key={iso}
               className={cn(
-                "min-h-24 border-b border-r border-border p-1.5",
-                iso === today && "bg-info-muted",
-                !inMonth && "bg-secondary/40 text-muted-foreground",
+                "min-h-28 min-w-0 rounded-2xl bg-surface-subtle p-1.5",
+                iso === today && "bg-primary-soft",
+                !inMonth && "bg-transparent text-muted-foreground",
               )}
             >
               <span
                 className={cn(
-                  "grid size-6 place-items-center text-xs",
+                  "grid size-7 place-items-center text-sm font-semibold",
                   iso === today && "rounded-full bg-primary text-primary-foreground",
                 )}
               >
@@ -1331,12 +1288,12 @@ function TaskCalendar({ tasks, onOpen }: { tasks: TaskItem[]; onOpen: (slug: str
                     onClick={() => onOpen(t.slug)}
                     title={t.title}
                     className={cn(
-                      "w-full truncate rounded px-1.5 py-1 text-left text-[10px] font-medium",
+                      "block w-full truncate rounded-lg px-2 py-1 text-left text-xs font-semibold",
                       t.status === "Done"
-                        ? "bg-success-muted text-success line-through"
+                        ? "text-muted-foreground line-through"
                         : isOverdue(t) || t.priority === "Urgent" || t.priority === "High"
-                          ? "bg-danger-muted text-danger"
-                          : "bg-secondary",
+                          ? "bg-danger-soft text-destructive"
+                          : "bg-primary-soft",
                     )}
                   >
                     {t.title}
@@ -1383,35 +1340,24 @@ export function TimePage() {
           ) : undefined
         }
       />
-      <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-4 metric-grid">
         <SummaryCard
-          label="Hours This Week"
+          tone="lead"
+          label="Hours this week"
           value={fmtHours(total)}
-          icon={Clock3}
           hint={`of ${capacity}h capacity`}
         />
-        <SummaryCard
-          label="Billable Hours"
-          value={fmtHours(billable)}
-          icon={BriefcaseBusiness}
-          tone="success"
-        />
-        <SummaryCard
-          label="Non-Billable"
-          value={fmtHours(total - billable)}
-          icon={Circle}
-          tone="warning"
-        />
+        <SummaryCard label="Billable hours" value={fmtHours(billable)} />
+        <SummaryCard label="Non-billable" value={fmtHours(total - billable)} />
         <SummaryCard
           label="Utilization"
           value={`${capacity ? Math.round((billable / capacity) * 100) : 0}%`}
-          icon={CheckCircle2}
-          hint="Billable hours of your capacity"
+          hint="billable share of capacity"
         />
       </div>
-      <div className="mb-5">
+      <div className="mb-4">
         <Section title="This week" caption="Billable and non-billable hours per day">
-          <div className="p-5">
+          <div className="px-6 pb-6">
             <WeeklyBars entries={weekEntries} large />
           </div>
         </Section>
@@ -1420,22 +1366,16 @@ export function TimePage() {
         title="Time log"
         caption={scope === "week" ? "Your entries this week" : "All your entries"}
         action={
-          <div className="flex rounded-md border border-border p-0.5">
-            <Button
-              size="sm"
-              variant={scope === "week" ? "secondary" : "ghost"}
-              onClick={() => setScope("week")}
-            >
-              This week
-            </Button>
-            <Button
-              size="sm"
-              variant={scope === "all" ? "secondary" : "ghost"}
-              onClick={() => setScope("all")}
-            >
-              All
-            </Button>
-          </div>
+          <Segmented
+            label="Entries"
+            className="bg-secondary"
+            value={scope}
+            onChange={setScope}
+            options={[
+              { value: "week", label: "This week" },
+              { value: "all", label: "All" },
+            ]}
+          />
         }
       >
         {!shown.length ? (
@@ -1470,13 +1410,15 @@ export function TimePage() {
                       <TableCell className="text-muted-foreground">
                         {e.description || "—"}
                       </TableCell>
-                      <TableCell className="font-medium">{fmtHours(e.hours)}</TableCell>
+                      <TableCell className="whitespace-nowrap font-semibold">
+                        {fmtHours(e.hours)}
+                      </TableCell>
                       <TableCell>
                         <span
                           className={cn(
-                            "rounded px-2 py-1 text-xs",
+                            "whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold",
                             e.billable
-                              ? "bg-info-muted text-primary"
+                              ? "bg-secondary text-foreground"
                               : "bg-secondary text-muted-foreground",
                           )}
                         >
@@ -1592,11 +1534,11 @@ export function WeeklyBars({ entries, large = false }: { entries: TimeItem[]; la
           : Math.max(6, (Math.min(total, 10) / 8) * 60);
         return (
           <div key={date} className="flex h-full flex-1 flex-col justify-end">
-            <p className="mb-2 text-center text-[10px] font-medium text-muted-foreground">
+            <p className="mb-2 text-center text-xs font-medium text-muted-foreground">
               {total ? fmtHours(total) : "—"}
             </p>
             <div
-              className="mx-auto flex w-full max-w-10 flex-col justify-end overflow-hidden rounded-t bg-secondary"
+              className="mx-auto flex w-full max-w-10 flex-col justify-end overflow-hidden rounded-xl bg-secondary"
               style={{ height }}
             >
               {nonBillable > 0 && (
@@ -1608,7 +1550,7 @@ export function WeeklyBars({ entries, large = false }: { entries: TimeItem[]; la
             </div>
             <p
               className={cn(
-                "mt-2 text-center text-[10px] text-muted-foreground",
+                "mt-2 text-center text-xs text-muted-foreground",
                 date === today && "font-semibold text-foreground",
               )}
             >
@@ -1640,11 +1582,11 @@ export function ActivityList({ activities }: { activities: Activity[] }) {
             key={a.id}
             onClick={() => a.taskSlug && openTask(a.taskSlug)}
             className={cn(
-              "flex w-full gap-3 p-4 text-left sm:px-5",
-              a.taskSlug && "hover:bg-primary-soft",
+              "flex w-full gap-3 px-6 py-3.5 text-left",
+              a.taskSlug && "hover:bg-secondary",
             )}
           >
-            <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-muted-foreground">
+            <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-2xl bg-secondary text-muted-foreground">
               <Icon className="size-4" />
             </span>
             <div className="min-w-0">

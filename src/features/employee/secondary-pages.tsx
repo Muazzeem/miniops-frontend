@@ -1,7 +1,7 @@
 import { useListState } from "@/hooks/use-list-state";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Camera, Pencil } from "lucide-react";
+import { Camera, Pencil } from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -78,14 +78,14 @@ export function ActivityPage() {
   return (
     <>
       <PageHeader title="Activity" description="A record of your recent work in this workspace." />
-      <div className="mx-auto max-w-4xl space-y-5">
+      <div className="max-w-4xl space-y-4">
         {kinds.length > 2 && (
           <div className="flex gap-1">
             {kinds.map((k) => (
               <Button
                 key={k}
                 size="sm"
-                variant={tab === k ? "secondary" : "ghost"}
+                variant={tab === k ? "selected" : "ghost"}
                 onClick={() => setTab(k)}
               >
                 {KIND_LABEL[k]}
@@ -205,17 +205,17 @@ export function ProfilePage() {
         title="Profile"
         description="Your personal information, shown to your teammates."
       />
-      <div className="mx-auto max-w-3xl space-y-5">
+      <div className="max-w-3xl space-y-4">
         <Section
           title="Personal details"
           action={
-            <Button variant="outline" size="sm" className="rounded-xl" onClick={begin}>
+            <Button variant="outline" size="sm" onClick={begin}>
               <Pencil />
               Edit profile
             </Button>
           }
         >
-          <div className="px-5 pb-6">
+          <div className="px-6 pb-6">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
               <Avatar initials={me.initials} photo={me.photo} size="lg" />
               <div className="flex-1">
@@ -241,7 +241,7 @@ export function ProfilePage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-xl"
+
                   disabled={busy}
                   onClick={() => fileRef.current?.click()}
                 >
@@ -252,7 +252,7 @@ export function ProfilePage() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="rounded-xl text-danger hover:text-danger"
+                    className="text-danger hover:text-danger"
                     disabled={busy}
                     onClick={() => void run(removeAvatar, "Photo removed")}
                   >
@@ -262,7 +262,7 @@ export function ProfilePage() {
               </div>
             </div>
             <p className="mt-3 text-xs text-muted-foreground">JPG, PNG or WEBP · up to 5 MB</p>
-            <dl className="mt-6 grid gap-5 rounded-2xl bg-secondary/60 p-5 sm:grid-cols-2">
+            <dl className="mt-6 grid gap-5 rounded-3xl bg-surface-subtle p-6 sm:grid-cols-2">
               <ProfileField label="Full name" value={me.name} />
               <ProfileField label="Job title" value={me.title || "—"} />
               <ProfileField label="Email" value={me.email} />
@@ -315,7 +315,7 @@ export function ProfilePage() {
         </DialogContent>
       </Dialog>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
+        <DialogContent side="right">
           <DialogHeader>
             <DialogTitle>Edit profile</DialogTitle>
             <DialogDescription>Update the personal information shown in MiniOps.</DialogDescription>
@@ -385,7 +385,7 @@ export function NotificationsPage() {
         title="Notifications"
         description="Assignments, reviews, reminders and changes to your work."
       />
-      <div className="mx-auto max-w-4xl">
+      <div className="max-w-4xl">
         <NotificationFeed
           onOpen={(n) => {
             const kind = notificationKind(n);

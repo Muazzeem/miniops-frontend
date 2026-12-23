@@ -8,9 +8,11 @@ import {
   Loader2,
   MailCheck,
   TriangleAlert,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Brand } from "@/components/ui/brand";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useMiniOps } from "@/features/store";
@@ -44,20 +46,28 @@ export function AuthShell({
   footer?: ReactNode;
 }) {
   return (
-    <div className="grid min-h-screen place-items-center bg-background px-4 py-10">
-      <div className="w-full max-w-sm">
-        <Link to="/" className="mb-8 flex items-center justify-center gap-2.5 font-semibold">
-          <span className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-            M
-          </span>
-          MiniOps
+    <div className="relative grid min-h-screen bg-background p-3 lg:grid-cols-2">
+      <aside className="hidden flex-col justify-between overflow-hidden rounded-3xl bg-primary-soft p-10 lg:flex xl:p-14">
+        <Link to="/" className="w-fit">
+          <Brand />
         </Link>
-        <div className="rounded-2xl bg-card p-6 shadow-card sm:p-8">
-          <h1 className="font-display text-2xl font-bold">{title}</h1>
-          {description && <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>}
-          <div className="mt-6">{children}</div>
+        <p className="max-w-xl text-6xl font-extrabold leading-none tracking-tight xl:text-7xl">
+          Run your agency. Manage your team. Understand your numbers.
+        </p>
+      </aside>
+      <ThemeToggle className="absolute right-5 top-5" />
+      <div className="grid place-items-center px-2 py-10 sm:px-4">
+        <div className="w-full max-w-md">
+          <Link to="/" className="mb-8 flex w-fit lg:hidden">
+            <Brand />
+          </Link>
+          <div className="rounded-3xl bg-card p-6 sm:p-8">
+            <h1 className="text-4xl font-extrabold leading-none tracking-tight">{title}</h1>
+            {description && <p className="mt-3 text-base text-muted-foreground">{description}</p>}
+            <div className="mt-7">{children}</div>
+          </div>
+          {footer && <p className="mt-6 text-center text-base text-muted-foreground">{footer}</p>}
         </div>
-        {footer && <p className="mt-6 text-center text-sm text-muted-foreground">{footer}</p>}
       </div>
     </div>
   );

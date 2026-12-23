@@ -1,19 +1,18 @@
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  Activity as ActivityIcon,
+  ActivityIcon,
   Bell,
   BriefcaseBusiness,
   CalendarClock,
   Check,
   CheckCircle2,
-  ChevronDown,
+  ChevronsUpDown,
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
   CircleAlert,
   Clock3,
-  Command,
   FolderKanban,
   LayoutDashboard,
   ListTodo,
@@ -26,9 +25,10 @@ import {
   Settings,
   UserRound,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { ViewSwitcher } from "@/components/miniops/view-switcher";
 import {
   Dialog,
@@ -64,7 +64,13 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { Brand } from "@/components/ui/brand";
+import { AppNav, type NavEntry } from "@/components/ui/app-nav";
+import { PageHeading } from "@/components/ui/page-heading";
+import { Panel } from "@/components/ui/panel";
+import { StatCard } from "@/components/ui/stat-card";
+import { StatusPill } from "@/components/ui/status-pill";
 import { useMiniOps, useNeeds, useTaskTags, type TaskInput } from "@/features/store";
 import { TagInput, TagList } from "@/components/miniops/tag-input";
 import { LoginDialog } from "@/features/login-dialog";
@@ -75,97 +81,44 @@ import { RichText, RichTextEditor } from "@/components/miniops/rich-text";
 import { DateInput } from "./date-time";
 import { todayIso, useEmployee, type Notification } from "./store";
 
-const ALL_LINKS = [
-  { to: "/employee" as const, label: "Overview", icon: LayoutDashboard, exact: true },
-  { to: "/employee/projects" as const, label: "My Projects", icon: FolderKanban, need: "projects" },
-  { to: "/employee/tasks" as const, label: "My Tasks", icon: ListTodo, need: "tasks" },
-  { to: "/employee/team" as const, label: "Team", icon: Users },
-  { to: "/employee/chat" as const, label: "Chat", icon: MessageSquare },
-  { to: "/employee/time" as const, label: "My Time", icon: Clock3, need: "time" },
-  { to: "/employee/activity" as const, label: "Activity", icon: ActivityIcon },
-] as const;
-const settingsLink = { to: "/employee/settings" as const, label: "Settings", icon: Settings };
-
-export function MiniOpsMark({
-  compact = false,
-  labelClass,
-}: {
-  compact?: boolean;
-  labelClass?: string;
-}) {
-  return (
-    <div className="flex items-center">
-      {compact ? (
-        <img src="/apple-touch-icon.png" alt="MiniOps" className="size-8 shrink-0 rounded-[10px]" />
-      ) : (
-        <img src="/miniops-logo.png" alt="MiniOps" className={cn("h-8 w-auto", labelClass)} />
-      )}
-    </div>
-  );
-}
-
-function NavItem({
-  item,
-  wide,
-  onNavigate,
-}: {
-  item: { to: string; label: string; icon: typeof ActivityIcon; exact?: boolean };
-  wide: boolean;
-  onNavigate?: (() => void) | undefined;
-}) {
-  const Icon = item.icon;
-  const { chatUnread } = useMiniOps();
-  const badge = item.to === "/employee/chat" && chatUnread > 0 ? chatUnread : 0;
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Link
-          to={item.to}
-          activeOptions={item.exact ? { exact: true } : {}}
-          onClick={onNavigate}
-          className={cn(
-            "flex h-10 items-center gap-3 rounded-[10px] px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-primary-soft hover:text-foreground",
-            !wide && "justify-center px-0",
-          )}
-          activeProps={{ className: "!bg-primary-light !text-primary-dark" }}
-        >
-          <span className="relative">
-            <Icon className="size-[18px] shrink-0" strokeWidth={1.8} />
-            {badge > 0 && !wide && (
-              <span className="absolute -right-1.5 -top-1.5 size-2.5 rounded-full bg-primary ring-2 ring-sidebar" />
-            )}
-          </span>
-          {wide && <span className="truncate">{item.label}</span>}
-          {wide && badge > 0 && (
-            <span className="ml-auto grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-5 text-primary-foreground">
-              {badge > 99 ? "99+" : badge}
-            </span>
-          )}
-        </Link>
-      </TooltipTrigger>
-      {!wide && <TooltipContent side="right">{item.label}</TooltipContent>}
-    </Tooltip>
-  );
-}
+// `need`: hidden when the member has no access to that area.
+type EmployeeLink = NavEntry & { need?: "projects" | "tasks" | "time" };
+const NAV_GROUPS: { label?: string; items: EmployeeLink[] }[] = [
+  {
+    items: [
+      { to: "/employee", label: "Overview", icon: LayoutDashboard, exact: true },
+      { to: "/employee/chat", label: "Chat", icon: MessageSquare },
+    ],
+  },
+  {
+    label: "My work",
+    items: [
+      { to: "/employee/projects", label: "My Projects", icon: FolderKanban, need: "projects" },
+      { to: "/employee/tasks", label: "My Tasks", icon: ListTodo, need: "tasks" },
+      { to: "/employee/time", label: "My Time", icon: Clock3, need: "time" },
+    ],
+  },
+  {
+    label: "People",
+    items: [
+      { to: "/employee/team", label: "Team", icon: Users },
+      { to: "/employee/activity", label: "Activity", icon: ActivityIcon },
+    ],
+  },
+];
+const SETTINGS_LINK: NavEntry = { to: "/employee/settings", label: "Settings", icon: Settings };
 
 function Navigation({ wide, onNavigate }: { wide: boolean; onNavigate?: () => void }) {
   const { can, status } = useEmployee();
+  const { chatUnread } = useMiniOps();
   // Areas the member has no access to are hidden (signed out: show everything).
-  const links = ALL_LINKS.filter(
-    (l) => status === "signedOut" || !("need" in l) || can[l.need as keyof typeof can],
-  );
-  return (
-    <nav className="flex flex-1 flex-col">
-      <div className="space-y-1">
-        {links.map((item) => (
-          <NavItem key={item.to} item={item} wide={wide} onNavigate={onNavigate} />
-        ))}
-      </div>
-      <div className="mt-auto border-t border-border/70 pt-3">
-        <NavItem item={settingsLink} wide={wide} onNavigate={onNavigate} />
-      </div>
-    </nav>
-  );
+  const groups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items
+      .filter(({ need }) => status === "signedOut" || !need || can[need])
+      .map((item) => (item.to === "/employee/chat" ? { ...item, badge: chatUnread } : item)),
+  }));
+  return <AppNav groups={groups} footer={SETTINGS_LINK} compact={!wide} onNavigate={onNavigate} />;
 }
 
 function useWideScreen() {
@@ -190,23 +143,27 @@ function WorkspaceSwitcher() {
     .slice(0, 2)
     .toUpperCase();
   const badge = (
-    <span className="gradient-soft flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left">
-      <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-card text-[11px] font-semibold text-primary-dark">
+    <span className="flex w-full items-center gap-2.5 rounded-2xl bg-white/10 p-2 text-left text-white">
+      <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white text-sm font-bold text-sidebar">
         {initials}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium">{activeWorkspace.name}</span>
+        <span className="block truncate text-sm font-semibold leading-tight">
+          {activeWorkspace.name}
+        </span>
         {/* This is the employee view, so label the role by view rather than workspace membership. */}
-        <span className="block text-xs text-muted-foreground">Employee</span>
+        <span className="block text-xs text-sidebar-foreground">Employee</span>
       </span>
-      {live && workspaces.length > 1 && <ChevronDown className="size-4 text-muted-foreground" />}
+      {live && workspaces.length > 1 && (
+        <ChevronsUpDown className="size-4 text-sidebar-foreground" />
+      )}
     </span>
   );
-  if (!live || workspaces.length < 2) return <div className="mb-4">{badge}</div>;
+  if (!live || workspaces.length < 2) return <div className="mb-2">{badge}</div>;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className="mb-4 w-full rounded-xl" aria-label="Switch workspace">
+        <button className="mb-2 w-full rounded-2xl outline-white!" aria-label="Switch workspace">
           {badge}
         </button>
       </DropdownMenuTrigger>
@@ -241,29 +198,31 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, []);
-  const offset = wide ? "md:pl-60" : "md:pl-[72px]";
+  const offset = wide ? "md:pl-[252px]" : "md:pl-[84px]";
+  // The sidebar's width plus the page gutter, so the search box starts beside it.
+  const headerOffset = wide ? "md:pl-69" : "md:pl-27";
   const signedIn = status !== "signedOut";
   return (
     <TooltipProvider delayDuration={150}>
       <div className="min-h-screen overflow-x-hidden bg-app">
         <aside
           className={cn(
-            "fixed inset-y-0 left-0 z-30 hidden flex-col bg-sidebar px-3 pb-4 shadow-[1px_0_0_var(--color-border)] transition-[width] duration-200 md:flex",
+            "fixed inset-y-3 left-3 z-30 hidden flex-col rounded-3xl bg-sidebar px-3 pb-3 pt-2 transition-[width] duration-200 md:flex",
             wide ? "w-60" : "w-[72px]",
           )}
         >
           <div
             className={cn(
-              "flex h-16 items-center",
+              "flex h-14 items-center",
               wide ? "justify-between px-2" : "justify-center",
             )}
           >
-            <MiniOpsMark compact={!wide} />
+            <Brand compact={!wide} className="text-white" />
             {wide && (
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-8 text-muted-foreground"
+                className="size-8 text-sidebar-foreground outline-white! hover:bg-white/10 hover:text-white"
                 onClick={() => setCollapsed(true)}
                 aria-label="Collapse sidebar"
               >
@@ -275,7 +234,7 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
             <Button
               variant="ghost"
               size="icon"
-              className="mx-auto mb-2 size-8 text-muted-foreground"
+              className="mx-auto mb-2 size-8 text-sidebar-foreground outline-white! hover:bg-white/10 hover:text-white"
               onClick={() => setCollapsed(false)}
               aria-label="Expand sidebar"
             >
@@ -287,8 +246,8 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
         </aside>
         <header
           className={cn(
-            "fixed inset-x-0 top-0 z-20 flex h-16 items-center gap-2 bg-app/90 px-4 backdrop-blur transition-[padding] duration-200 lg:px-6",
-            offset,
+            "fixed inset-x-0 top-0 z-20 flex h-16 items-center gap-2 bg-app/90 px-4 backdrop-blur transition-[padding] duration-200 md:pr-6",
+            headerOffset,
           )}
         >
           <Button
@@ -301,19 +260,19 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
             <Menu />
           </Button>
           <div className="md:hidden">
-            <MiniOpsMark compact />
+            <Brand compact />
           </div>
           {signedIn && (
             <>
               <button
                 onClick={() => setSearchOpen(true)}
-                className="ml-auto hidden h-10 w-full max-w-sm items-center gap-2 rounded-xl bg-card px-3 text-sm text-muted-foreground shadow-[var(--shadow-soft)] transition-colors hover:text-foreground sm:flex"
+                className="hidden h-control w-full max-w-80 items-center gap-2 rounded-full bg-card px-4 text-sm text-muted-foreground transition-colors hover:bg-accent sm:flex"
               >
                 <Search className="size-4" />
                 Search projects, tasks, time…
-                <kbd className="ml-auto rounded-md bg-secondary px-1.5 py-0.5 text-[10px]">⌘ K</kbd>
+                <kbd className="ml-auto">⌘K</kbd>
               </button>
-              <div className="ml-auto flex items-center gap-1 sm:ml-2">
+              <div className="ml-auto flex items-center gap-2">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -324,6 +283,7 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
                   <Search />
                 </Button>
                 <ViewSwitcher currentView="employee" />
+                <ThemeToggle />
                 <NotificationMenu />
                 <ProfileMenu />
               </div>
@@ -331,7 +291,7 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
           )}
         </header>
         <main className={cn("min-h-screen pt-16 transition-[padding] duration-200", offset)}>
-          <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <div className="mx-auto max-w-[2200px] p-4 md:px-6 md:pb-8 md:pt-2">
             {status === "signedOut" ? (
               <Section title="My work">
                 <EmptyState
@@ -363,12 +323,17 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
           </div>
         </main>
         <Sheet open={navOpen} onOpenChange={setNavOpen}>
-          <SheetContent side="left" className="flex w-72 flex-col p-0">
+          <SheetContent
+            side="left"
+            className="flex w-72 flex-col border-0 bg-sidebar p-0 text-white"
+          >
             <SheetHeader className="p-5 text-left">
               <SheetTitle>
-                <MiniOpsMark />
+                <Brand className="text-white" />
               </SheetTitle>
-              <SheetDescription>{signedIn ? activeWorkspace.name : "MiniOps"}</SheetDescription>
+              <SheetDescription className="text-sidebar-foreground">
+                {signedIn ? activeWorkspace.name : "MiniOps"}
+              </SheetDescription>
             </SheetHeader>
             <div className="flex flex-1 flex-col px-3 pb-4">
               <Navigation wide onNavigate={() => setNavOpen(false)} />
@@ -426,12 +391,12 @@ function NotificationMenu() {
         <Button
           variant="ghost"
           size="icon"
-          className="relative rounded-xl"
+          className="relative bg-card"
           aria-label={`Notifications, ${unread} unread`}
         >
           <Bell />
           {unread > 0 && (
-            <span className="absolute right-1.5 top-1.5 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-semibold leading-4 text-primary-foreground ring-2 ring-app">
+            <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold leading-5 text-primary-foreground ring-2 ring-app">
               {unread > 9 ? "9+" : unread}
             </span>
           )}
@@ -440,10 +405,10 @@ function NotificationMenu() {
       <PopoverContent
         align="end"
         sideOffset={8}
-        className="w-[min(380px,calc(100vw-1.5rem))] rounded-2xl border-0 p-0 shadow-xl"
+        className="w-[min(380px,calc(100vw-1.5rem))] rounded-3xl border-0 p-0"
       >
-        <div className="flex items-center justify-between px-4 pt-4">
-          <h2 className="text-sm font-semibold">Notifications</h2>
+        <div className="flex items-center justify-between px-5 pt-4">
+          <h2 className="text-xl font-bold tracking-tight">Notifications</h2>
           {unread > 0 && (
             <button
               onClick={markAllNotifications}
@@ -453,16 +418,16 @@ function NotificationMenu() {
             </button>
           )}
         </div>
-        <div className="flex gap-1 px-4 pb-2 pt-3">
+        <div className="flex gap-1.5 px-5 pb-2 pt-3">
           {(["all", "unread"] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
               className={cn(
-                "rounded-lg px-2.5 py-1 text-xs font-medium",
+                "h-8 cursor-pointer rounded-full px-3.5 text-sm font-semibold transition-colors",
                 tab === t
-                  ? "bg-primary-light text-primary-dark"
-                  : "text-muted-foreground hover:bg-secondary",
+                  ? "bg-foreground text-background"
+                  : "bg-secondary text-secondary-foreground hover:bg-muted",
               )}
             >
               {t === "all" ? "All" : `Unread${unread ? ` (${unread})` : ""}`}
@@ -477,7 +442,7 @@ function NotificationMenu() {
                 <button
                   key={n.id}
                   onClick={() => openItem(n)}
-                  className="flex w-full gap-3 rounded-xl p-2.5 text-left transition-colors hover:bg-primary-soft"
+                  className="flex w-full gap-3 rounded-xl p-2.5 text-left transition-colors hover:bg-secondary"
                 >
                   <span
                     className={cn(
@@ -486,7 +451,7 @@ function NotificationMenu() {
                         ? "bg-secondary text-muted-foreground"
                         : n.kind === "deadline"
                           ? "bg-danger-muted text-danger"
-                          : "bg-primary-light text-primary",
+                          : "bg-secondary text-secondary-foreground",
                     )}
                   >
                     <Icon className="size-4" />
@@ -519,7 +484,7 @@ function NotificationMenu() {
             setOpen(false);
             navigate({ to: "/employee/notifications" });
           }}
-          className="block w-full border-t px-4 py-2.5 text-center text-xs font-medium text-primary hover:bg-primary-soft"
+          className="block w-full border-t px-4 py-2.5 text-center text-xs font-medium text-primary hover:bg-secondary"
         >
           View all notifications
         </button>
@@ -536,14 +501,14 @@ function ProfileMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button className="ml-1 rounded-full" aria-label="Open profile menu">
-          <Avatar initials={me.initials} photo={me.photo} />
+          <Avatar
+            initials={me.initials}
+            photo={me.photo}
+            className="bg-primary text-primary-foreground"
+          />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        sideOffset={8}
-        className="w-64 rounded-2xl border-0 p-2 shadow-xl"
-      >
+      <DropdownMenuContent align="end" sideOffset={8} className="w-64">
         <div className="flex items-center gap-3 p-2">
           <Avatar initials={me.initials} photo={me.photo} size="md" />
           <div className="min-w-0">
@@ -594,7 +559,9 @@ export function Avatar({
   initials,
   photo,
   size = "sm",
+  className,
 }: {
+  className?: string | undefined;
   initials: string;
   photo?: string | null | undefined;
   size?: "xs" | "sm" | "md" | "lg";
@@ -603,10 +570,10 @@ export function Avatar({
     size === "lg"
       ? "size-20 text-xl"
       : size === "md"
-        ? "size-10 text-sm"
+        ? "size-12 text-base"
         : size === "xs"
           ? "size-6 text-[10px]"
-          : "size-8 text-xs";
+          : "size-9 text-xs";
   return photo ? (
     <img
       src={photo}
@@ -619,6 +586,7 @@ export function Avatar({
       className={cn(
         "grid shrink-0 place-items-center rounded-full bg-avatar font-semibold text-avatar-foreground",
         s,
+        className,
       )}
     >
       {initials}
@@ -635,27 +603,7 @@ export const initialsOf = (name: string) =>
     .slice(0, 2)
     .toUpperCase() || "?";
 
-export function PageHeader({
-  title,
-  description,
-  actions,
-}: {
-  title: string;
-  description: string;
-  actions?: ReactNode;
-}) {
-  return (
-    <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-      <div>
-        <h1 className="text-[28px] font-semibold tracking-tight text-foreground sm:text-[32px]">
-          {title}
-        </h1>
-        <p className="mt-1 text-[15px] text-muted-foreground">{description}</p>
-      </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
-    </div>
-  );
-}
+export const PageHeader = PageHeading;
 
 export function Section({
   title,
@@ -671,101 +619,26 @@ export function Section({
   className?: string;
 }) {
   return (
-    <section className={cn("surface overflow-hidden rounded-[18px]", className)}>
-      <div className="flex min-h-14 items-center justify-between px-5 pb-2 pt-4">
-        <div>
-          <h2 className="text-[17px] font-semibold">{title}</h2>
-          {caption && <p className="mt-0.5 text-[13px] text-muted-foreground">{caption}</p>}
-        </div>
-        {action}
-      </div>
+    <Panel title={title} description={caption} action={action} className={className}>
       {children}
-    </section>
+    </Panel>
   );
 }
 
-export function SummaryCard({
-  label,
-  value,
-  icon: Icon,
-  hint,
-  tone = "primary",
-  onClick,
-}: {
-  label: string;
-  value: string | number;
-  icon: typeof ActivityIcon;
-  hint?: string;
-  tone?: "primary" | "success" | "warning" | "danger";
-  onClick?: () => void;
-}) {
-  const toneCls =
-    tone === "success"
-      ? "bg-success-muted text-success"
-      : tone === "warning"
-        ? "bg-warning-muted text-warning"
-        : tone === "danger"
-          ? "bg-danger-muted text-danger"
-          : "bg-primary-light text-primary";
-  const Comp = onClick ? "button" : "div";
-  return (
-    <Comp
-      onClick={onClick}
-      className="surface group block w-full p-5 text-left transition-all hover:-translate-y-0.5 hover:shadow-md"
-    >
-      <div className="flex items-center justify-between">
-        <p className="text-[13px] font-medium text-muted-foreground">{label}</p>
-        <span className={cn("grid size-9 place-items-center rounded-xl", toneCls)}>
-          <Icon className="size-[18px]" />
-        </span>
-      </div>
-      <p className="mt-3 text-[30px] font-semibold leading-none tracking-tight">{value}</p>
-      {hint && <p className="mt-2 text-xs text-muted-foreground">{hint}</p>}
-    </Comp>
-  );
-}
+export const SummaryCard = StatCard;
 
-/** Task, project and other statuses, colour-coded. */
+/** Task, project and other statuses, color-coded. */
 export function StatusBadge({ status }: { status: string }) {
-  const style = ["Done", "Completed", "Active"].includes(status)
-    ? "bg-success-muted text-success"
-    : ["In Progress"].includes(status)
-      ? "bg-primary-light text-primary-dark"
-      : ["In Review", "Feedback", "On Hold", "Pending"].includes(status)
-        ? "bg-warning-muted text-warning"
-        : ["Cancelled", "Overdue"].includes(status)
-          ? "bg-danger-muted text-danger"
-          : "bg-secondary text-secondary-foreground";
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium",
-        style,
-      )}
-    >
-      <span className="size-1.5 rounded-full bg-current" />
-      {status}
-    </span>
-  );
+  return <StatusPill>{status}</StatusPill>;
 }
 
 export function PriorityBadge({ priority }: { priority: TaskPriority }) {
-  const style =
-    priority === "Urgent" || priority === "High"
-      ? "text-danger bg-danger-muted"
-      : priority === "Medium"
-        ? "text-warning bg-warning-muted"
-        : "text-muted-foreground bg-secondary";
-  return (
-    <span className={cn("inline-flex rounded-lg px-2 py-1 text-xs font-medium", style)}>
-      {priority}
-    </span>
-  );
+  return <StatusPill>{priority}</StatusPill>;
 }
 
 export function ProgressBar({ value }: { value: number }) {
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-primary-light">
+    <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
       <div
         className="h-full rounded-full bg-primary transition-[width]"
         style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
@@ -787,11 +660,11 @@ export function EmptyState({
 }) {
   return (
     <div className="flex min-h-56 flex-col items-center justify-center px-6 text-center">
-      <span className="mb-4 grid size-11 place-items-center rounded-2xl bg-primary-light text-primary">
-        <Icon className="size-5" />
+      <span className="mb-4 grid size-14 place-items-center rounded-3xl bg-secondary">
+        <Icon className="size-6" />
       </span>
-      <h3 className="text-sm font-semibold">{title}</h3>
-      <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>
+      <h3 className="text-xl font-bold tracking-tight">{title}</h3>
+      <p className="mt-1.5 max-w-md text-base text-muted-foreground">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -903,7 +776,7 @@ function GlobalSearch({
           <DialogTitle>Search MiniOps</DialogTitle>
           <DialogDescription>Search your projects, tasks, and time entries.</DialogDescription>
         </DialogHeader>
-        <div className="flex items-center border-b px-4">
+        <div className="flex h-19 items-center border-b pl-5 pr-16">
           <Search className="size-4 text-muted-foreground" />
           <Input
             autoFocus
@@ -912,7 +785,6 @@ function GlobalSearch({
             placeholder="Search projects, tasks, and time…"
             className="h-12 border-0 shadow-none focus-visible:ring-0"
           />
-          <Command className="size-4 text-muted-foreground" />
         </div>
         <div className="max-h-96 overflow-auto p-2">
           {query && !results.length ? (
@@ -1124,9 +996,6 @@ const keepOnFieldEscape = (e: KeyboardEvent) => {
   const t = e.target as HTMLElement | null;
   if (t?.getAttribute?.("aria-invalid") === "true") e.preventDefault();
 };
-const formDialog = "max-h-[92dvh] w-[calc(100vw-1rem)] overflow-y-auto p-4 sm:p-6";
-const formFooter =
-  "sticky -bottom-4 sm:-bottom-6 -mx-4 sm:-mx-6 border-t bg-card px-4 py-3 sm:px-6 gap-2 [&>button]:h-11 sm:[&>button]:h-10";
 const NO_PROJECT = "__none__";
 
 /** The main task of a sub-task, read-only: its details and who works on its sub-tasks. */
@@ -1143,7 +1012,7 @@ function ParentTaskDialog({
   const parent = taskList.find((t) => t.slug === slug);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent side="right">
         {parent ? (
           <>
             <DialogHeader className="text-left">
@@ -1283,7 +1152,7 @@ function TaskForm() {
   };
   return (
     <Dialog open={taskFormOpen} onOpenChange={setTaskFormOpen}>
-      <DialogContent className={formDialog} onEscapeKeyDown={keepOnFieldEscape}>
+      <DialogContent side="right" onEscapeKeyDown={keepOnFieldEscape}>
         <DialogHeader>
           <DialogTitle>{editing ? "Edit task" : "New task"}</DialogTitle>
           <DialogDescription>
@@ -1297,7 +1166,7 @@ function TaskForm() {
         <div className="grid gap-4">
           <Field label="Task title">
             <Input
-              className="h-11 sm:h-10"
+              className="h-control"
               enterKeyHint="next"
               aria-invalid={!!errs.title}
               value={draft.title}
@@ -1387,7 +1256,7 @@ function TaskForm() {
             />
           </Field>
         </div>
-        <DialogFooter className={formFooter}>
+        <DialogFooter>
           <Button variant="outline" onClick={() => setTaskFormOpen(false)}>
             Cancel
           </Button>
@@ -1487,7 +1356,7 @@ function TimeForm() {
         if (!open) setEditingTime(null);
       }}
     >
-      <DialogContent className={formDialog} onEscapeKeyDown={keepOnFieldEscape}>
+      <DialogContent side="right" onEscapeKeyDown={keepOnFieldEscape}>
         <DialogHeader>
           <DialogTitle>{editingTime ? "Edit time entry" : "Log time"}</DialogTitle>
           <DialogDescription>Track the time you spent on your work.</DialogDescription>
@@ -1503,7 +1372,7 @@ function TimeForm() {
           </Field>
           <Field label="Hours">
             <Input
-              className="h-11 sm:h-10"
+              className="h-control"
               inputMode="decimal"
               placeholder="1:30"
               aria-invalid={!!errs.hours}
@@ -1582,7 +1451,7 @@ function TimeForm() {
             </Select>
           </Field>
         </div>
-        <DialogFooter className={formFooter}>
+        <DialogFooter>
           <Button variant="outline" onClick={() => setTimeFormOpen(false)}>
             Cancel
           </Button>

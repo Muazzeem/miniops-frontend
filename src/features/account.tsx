@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Camera, Check, CreditCard, KeyRound, ShieldCheck, Trash2 } from "lucide-react";
+import { Camera, Check, CreditCard, KeyRound, ShieldCheck, Trash2 } from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -144,7 +144,7 @@ export function Profile() {
             : "Your personal details and photo."
         }
       />
-      <div className="grid max-w-4xl gap-6">
+      <div className="grid max-w-4xl gap-4">
         <Section
           title="Profile photo"
           subtitle="JPG, PNG or WEBP · up to 5MB. Shown across MiniOps."
@@ -338,17 +338,20 @@ export function SettingsPage({ section: initial }: { section?: string | undefine
         title="Settings"
         description={`Configure how ${activeWorkspace.name} works in MiniOps.`}
       />
-      <div className="grid gap-6 md:grid-cols-[210px_minmax(0,1fr)]">
-        <nav className="flex flex-wrap gap-1 md:flex-col md:flex-nowrap">
+      <div className="grid items-start gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
+        <nav
+          aria-label="Settings sections"
+          className="flex flex-wrap gap-1 md:flex-col md:flex-nowrap"
+        >
           {sections.map((x) => (
             <button
               key={x}
               onClick={() => setSection(x)}
               className={cn(
-                "shrink-0 rounded-[10px] px-3 py-2 text-left text-sm transition-colors",
+                "flex h-11 shrink-0 cursor-pointer items-center rounded-full px-4 text-left text-base font-semibold transition-colors",
                 section === x
-                  ? "bg-primary-soft font-semibold text-primary"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                  ? "bg-foreground text-background"
+                  : "text-secondary-foreground hover:bg-card",
               )}
             >
               {x}
@@ -436,7 +439,7 @@ function SettingsBody({ section }: { section: string }) {
     );
   if (section === "Financial Defaults") return <FinancialDefaults key={activeWorkspace.id} />;
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-4">
       <WorkspaceSettings key={activeWorkspace.id} />
       {activeWorkspace.role === "Employer" && <DeleteWorkspace />}
     </div>
@@ -757,7 +760,7 @@ function DeleteWorkspace() {
                 e.preventDefault();
                 void remove();
               }}
-              className="bg-destructive text-white hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {busy ? "Deleting…" : "Delete workspace"}
             </AlertDialogAction>
@@ -779,27 +782,33 @@ function BillingPanel() {
       title="Billing"
       subtitle="Payments are not connected in this demo — no charges are made."
     >
-      <div className="mb-5 flex items-center justify-between rounded-xl bg-primary-soft/60 p-4">
+      <div className="mb-4 flex items-center justify-between rounded-3xl bg-secondary p-6">
         <span className="flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-lg bg-card text-primary shadow-card">
-            <CreditCard className="size-4" />
+          <span className="grid size-12 place-items-center rounded-2xl bg-card">
+            <CreditCard className="size-5" />
           </span>
           <span>
-            <small className="text-muted-foreground">Current plan</small>
-            <b className="block">Growth · Monthly</b>
+            <small className="text-sm text-muted-foreground">Current plan</small>
+            <b className="block text-2xl font-extrabold tracking-tight">Growth · Monthly</b>
           </span>
         </span>
-        <Status>Active</Status>
+        <Status className="bg-card">Active</Status>
       </div>
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-3">
         {plans.map((p, i) => (
-          <div className={cn("rounded-xl border p-5", i === 1 && "border-primary/40")} key={p[0]}>
-            <div className="flex justify-between">
-              <h3 className="font-semibold">{p[0]}</h3>
+          <div
+            className={cn(
+              "rounded-3xl p-5",
+              i === 1 ? "bg-card ring-2 ring-inset ring-primary" : "bg-surface-subtle",
+            )}
+            key={p[0]}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-1">
+              <h3 className="text-xl font-bold">{p[0]}</h3>
               {i === 1 && <Status>Current</Status>}
             </div>
             <p className="mt-4">
-              <b className="font-mono text-2xl">{p[1]}</b>
+              <b className="text-4xl figure">{p[1]}</b>
               <span className="text-sm text-muted-foreground">/month</span>
             </p>
             <p className="mt-2 text-sm text-muted-foreground">{p[2]}</p>

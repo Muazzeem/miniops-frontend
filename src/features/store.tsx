@@ -136,6 +136,8 @@ export type TaskItem = {
   canEdit: boolean;
   canDelete: boolean;
 };
+export type ProjectPatch = Partial<Pick<ApiProject, "status" | "progress">>;
+export type TaskPatch = Partial<Pick<TaskItem, "status" | "priority" | "dueDate">>;
 export type Subtask = {
   slug: string;
   title: string;
@@ -329,6 +331,8 @@ type Store = WorkspaceData & {
   saveSubscription: (input: SubscriptionWrite, slug?: string) => Promise<SubscriptionItem>;
   deleteSubscription: (slug: string) => Promise<void>;
   saveProject: (input: ProjectInput, slug?: string) => Promise<Project>;
+  /** Change status or progress in place; shown at once and rolled back if the save fails. */
+  patchProject: (slug: string, change: ProjectPatch) => Promise<void>;
   deleteProject: (slug: string) => Promise<void>;
   taskList: TaskItem[];
   tasksState: LoadState;
@@ -342,6 +346,8 @@ type Store = WorkspaceData & {
   uploadTaskImage: (image: File) => Promise<string>;
   deleteTask: (slug: string) => Promise<void>;
   moveTask: (slug: string, status: TaskStatus) => Promise<void>;
+  /** Change single fields in place; shown at once and rolled back if the save fails. */
+  patchTask: (slug: string, change: TaskPatch) => Promise<void>;
   rescheduleTask: (slug: string, dueDate: string) => Promise<void>;
   notificationList: AppNotification[];
   readNotification: (id: string) => void;
@@ -729,14 +735,16 @@ export type DataKey =
   "projects" | "tasks" | "members" | "invitations" | "clients" | "time" | "expenses";
 /** What each page shows (first match wins; a trailing "/" means "and everything below"). */
 const ROUTE_NEEDS: [string, DataKey[]][] = [
-  ["/app", ["projects", "tasks", "members", "expenses", "time"]],
-  ["/projects/", ["projects", "clients", "tasks", "members"]],
-  ["/projects", ["projects", "clients"]],
+  ["/app", ["projects", "clients", "tasks", "members", "expenses", "time"]],
+  ["/projects/", ["projects", "clients", "tasks", "members", "time", "expenses"]],
+  ["/projects", ["projects", "clients", "tasks", "members"]],
   ["/tasks", ["tasks", "projects", "members"]],
   ["/time", ["time", "projects", "members"]],
-  ["/clients", ["clients", "projects"]],
-  ["/team", ["members", "invitations"]],
+  ["/clients", ["clients", "projects", "tasks", "members"]],
+  ["/team", ["members", "invitations", "time"]],
   ["/expenses", ["expenses", "projects"]],
+  // The people you can message.
+  ["/chat", ["members"]],
   ["/settings", ["members", "invitations"]],
   ["/reports", ["members", "expenses"]],
   ["/billing", ["members", "expenses"]],
@@ -749,7 +757,7 @@ const ROUTE_NEEDS: [string, DataKey[]][] = [
   ["/employee/team", ["members", "tasks"]],
   ["/employee/activity", []],
   ["/employee/notifications", []],
-  ["/employee/chat", []],
+  ["/employee/chat", ["members"]],
   ["/employee/profile", []],
   ["/employee/settings", []],
   ["/employee", ["tasks", "time", "projects", "members"]],
@@ -1243,6 +1251,25 @@ export function MiniOpsProvider({ children }: { children: ReactNode }) {
     void queryClient.invalidateQueries({ queryKey: ["time", apiWid] });
     return saved;
   }
+  async function patchProject(slug: string, change: ProjectPatch) {
+    if (apiWid === null) throw notSignedIn();
+    const key = ["projects", apiWid];
+    await queryClient.cancelQueries({ queryKey: key, exact: true });
+    const before = queryClient.getQueryData<ApiProject[]>(key)?.find((p) => p.slug === slug);
+    const replace = (project: (p: ApiProject) => ApiProject) =>
+      queryClient.setQueryData<ApiProject[]>(key, (l) =>
+        l?.map((p) => (p.slug === slug ? project(p) : p)),
+      );
+    replace((p) => ({ ...p, ...change }));
+    try {
+      const saved = await projectsApi.update(apiWid, slug, change);
+      replace(() => saved);
+      void queryClient.invalidateQueries({ queryKey: ["clients", apiWid] });
+    } catch (e) {
+      if (before) replace(() => before);
+      throw e;
+    }
+  }
   async function deleteProject(slug: string) {
     if (apiWid === null) throw notSignedIn();
     await projectsApi.remove(apiWid, slug);
@@ -1395,24 +1422,30 @@ export function MiniOpsProvider({ children }: { children: ReactNode }) {
     );
     void queryClient.invalidateQueries({ queryKey: ["time", apiWid] });
   }
-  /** Board drag-and-drop: show the new status immediately, roll back if the save fails. */
-  async function moveTask(slug: string, status: TaskStatus) {
+  async function patchTask(slug: string, change: TaskPatch) {
     if (apiWid === null) throw notSignedIn();
     const key = ["tasks", apiWid];
-    const before = queryClient.getQueryData<ApiTask[]>(key);
-    queryClient.setQueryData<ApiTask[]>(key, (l) =>
-      l?.map((t) => (t.slug === slug ? { ...t, status } : t)),
-    );
+    const { dueDate, ...rest } = change;
+    const input = { ...rest, ...(dueDate !== undefined && { due_date: dueDate }) };
+    // A refetch already on its way would put the old value back.
+    await queryClient.cancelQueries({ queryKey: key, exact: true });
+    const before = queryClient.getQueryData<ApiTask[]>(key)?.find((t) => t.slug === slug);
+    const replace = (task: (t: ApiTask) => ApiTask) =>
+      queryClient.setQueryData<ApiTask[]>(key, (l) =>
+        l?.map((t) => (t.slug === slug ? task(t) : t)),
+      );
+    replace((t) => ({ ...t, ...input }));
     try {
-      const saved = await tasksApi.update(apiWid, slug, { status });
-      queryClient.setQueryData<ApiTask[]>(key, (l) => l?.map((t) => (t.slug === slug ? saved : t)));
+      const saved = await tasksApi.update(apiWid, slug, input);
+      replace(() => saved);
       // The shared task's status follows its sub-tasks.
       if (saved.parent) void queryClient.invalidateQueries({ queryKey: key });
     } catch (e) {
-      queryClient.setQueryData(key, before);
+      if (before) replace(() => before);
       throw e;
     }
   }
+  const moveTask = (slug: string, status: TaskStatus) => patchTask(slug, { status });
   /** Change one task's due date, e.g. one person's part of a shared task. */
   async function rescheduleTask(slug: string, dueDate: string) {
     if (apiWid === null) throw notSignedIn();
@@ -1508,6 +1541,7 @@ export function MiniOpsProvider({ children }: { children: ReactNode }) {
         acceptInvitation,
         projectsState,
         saveProject,
+        patchProject,
         deleteProject,
         timeList,
         timeState,
@@ -1531,6 +1565,7 @@ export function MiniOpsProvider({ children }: { children: ReactNode }) {
         uploadTaskImage,
         deleteTask,
         moveTask,
+        patchTask,
         rescheduleTask,
         clientList,
         clientsState,

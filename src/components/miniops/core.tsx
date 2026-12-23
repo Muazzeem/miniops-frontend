@@ -4,28 +4,26 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
   MessageSquare,
   FolderKanban,
-  CalendarClock,
   Check,
   CheckSquare,
-  ChevronDown,
+  ChevronsUpDown,
   ChevronLeft,
   Clock3,
-  Command,
   LayoutDashboard,
   Menu,
   Plus,
   Receipt,
   Search,
   Settings,
-  TrendingUp,
-  UsersRound,
   Users,
-  Activity,
-  Gauge,
-  CircleDollarSign,
   BriefcaseBusiness,
-} from "lucide-react";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+} from "@/components/ui/icons";
+import { Brand } from "@/components/ui/brand";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { AppNav, type NavEntry } from "@/components/ui/app-nav";
+import { PageHeading } from "@/components/ui/page-heading";
+import { StatCard } from "@/components/ui/stat-card";
+import { StatusPill } from "@/components/ui/status-pill";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -60,29 +58,44 @@ import { cn } from "@/lib/utils";
 import { CURRENCIES, browserTimezone, timezoneOptions } from "@/lib/workspace-options";
 import { SearchableSelect } from "./select-search";
 
-const primaryNav = [
-  ["/app", "Overview", LayoutDashboard],
-  ["/projects", "Projects", FolderKanban],
-  ["/tasks", "Tasks", CheckSquare],
-  ["/clients", "Clients", UsersRound],
-  ["/team", "Team", Users],
-  ["/chat", "Chat", MessageSquare],
-  ["/time", "Time", Clock3],
-  ["/expenses", "Expenses", Receipt],
-] as const;
-const adminNav = [["/settings", "Settings", Settings]] as const;
+// `module`: hidden when the member has no access to it.
+type EmployerLink = NavEntry & { module?: PermissionModule };
+const NAV_GROUPS: { label?: string; items: EmployerLink[] }[] = [
+  {
+    items: [
+      { to: "/app", label: "Overview", icon: LayoutDashboard },
+      { to: "/chat", label: "Chat", icon: MessageSquare },
+    ],
+  },
+  {
+    label: "Work",
+    items: [
+      { to: "/projects", label: "Projects", icon: FolderKanban, module: "projects" },
+      { to: "/tasks", label: "Tasks", icon: CheckSquare, module: "tasks" },
+      { to: "/time", label: "Time", icon: Clock3, module: "time" },
+    ],
+  },
+  {
+    label: "Business",
+    items: [
+      { to: "/clients", label: "Clients", icon: BriefcaseBusiness, module: "clients" },
+      { to: "/expenses", label: "Expenses", icon: Receipt, module: "expenses" },
+    ],
+  },
+  { label: "People", items: [{ to: "/team", label: "Team", icon: Users }] },
+];
+const SETTINGS_LINK: NavEntry = { to: "/settings", label: "Settings", icon: Settings };
 
 function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <Link
       to="/app"
-      className={cn("flex h-full items-center gap-2.5 font-semibold", compact && "justify-center")}
-    >
-      {compact ? (
-        <img src="/apple-touch-icon.png" alt="MiniOps" className="size-8 shrink-0 rounded-lg" />
-      ) : (
-        <img src="/miniops-logo.png" alt="MiniOps" className="h-8 w-auto" />
+      className={cn(
+        "flex h-full items-center text-white outline-white!",
+        compact && "justify-center",
       )}
+    >
+      <Brand compact={compact} />
     </Link>
   );
 }
@@ -107,27 +120,31 @@ function WorkspacePicker({ compact = false }: { compact?: boolean }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
-            variant="outline"
+          <button
+            type="button"
             className={cn(
-              "mb-4 h-auto w-full justify-start gap-3 border-transparent bg-gradient-to-br from-primary-soft to-accent px-2.5 py-2.5 text-left shadow-none hover:bg-accent",
+              "mb-3 flex w-full items-center gap-2.5 rounded-2xl bg-white/10 p-2 text-left text-white outline-white! transition-colors hover:bg-white/15",
               compact && "mx-auto size-11 justify-center p-0",
             )}
             title="Switch workspace"
           >
-            <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary text-xs font-semibold text-primary-foreground shadow-sm">
+            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white text-sm font-bold text-sidebar">
               {activeWorkspace.name.charAt(0)}
             </span>
             {!compact && (
               <>
                 <span className="min-w-0 flex-1">
-                  <b className="block truncate text-xs">{activeWorkspace.name}</b>
-                  <small className="block text-muted-foreground">{activeWorkspace.role}</small>
+                  <b className="block truncate text-sm font-semibold leading-tight">
+                    {activeWorkspace.name}
+                  </b>
+                  <small className="block text-xs font-normal text-sidebar-foreground">
+                    {activeWorkspace.role}
+                  </small>
                 </span>
-                <ChevronDown className="size-3 text-primary" />
+                <ChevronsUpDown className="size-4 text-sidebar-foreground" />
               </>
             )}
-          </Button>
+          </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-60">
           <DropdownMenuLabel>Your Workspaces</DropdownMenuLabel>
@@ -156,7 +173,7 @@ function WorkspacePicker({ compact = false }: { compact?: boolean }) {
         </DropdownMenuContent>
       </DropdownMenu>
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent side="right">
           <form onSubmit={submit}>
             <DialogHeader>
               <DialogTitle>Create workspace</DialogTitle>
@@ -243,77 +260,21 @@ function WorkspacePicker({ compact = false }: { compact?: boolean }) {
   );
 }
 
-// Sidebar entries that depend on a permission; hidden when the member has no access.
-const NAV_PERMISSION: Partial<Record<string, PermissionModule>> = {
-  "/projects": "projects",
-  "/tasks": "tasks",
-  "/clients": "clients",
-  "/time": "time",
-  "/expenses": "expenses",
-};
 function Nav({ close, compact = false }: { close?: () => void; compact?: boolean }) {
   const { live, can, chatUnread } = useMiniOps();
-  const visible = primaryNav.filter(([to]) => {
-    const module = NAV_PERMISSION[to];
-    return !live || !module || can(module);
-  });
-  const links = [...visible, ...adminNav];
-  return (
-    <TooltipProvider delayDuration={150}>
-      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden">
-        {links.map(([to, label, Icon], index) => {
-          const link = (
-            <Link
-              to={to}
-              onClick={close}
-              aria-label={label}
-              activeProps={{
-                className:
-                  "bg-primary-soft text-sidebar-accent-foreground font-semibold [&>svg]:text-primary",
-              }}
-              inactiveProps={{
-                className: "text-muted-foreground hover:bg-secondary hover:text-foreground",
-              }}
-              className={cn(
-                "flex h-10 items-center gap-3 rounded-[10px] text-sm transition-colors duration-200",
-                compact ? "mx-auto w-10 justify-center" : "px-3",
-              )}
-            >
-              <Icon className="size-5 shrink-0" strokeWidth={1.8} />
-              {!compact && <span className="truncate">{label}</span>}
-              {to === "/chat" &&
-                chatUnread > 0 &&
-                (compact ? (
-                  <span className="absolute ml-5 -mt-5 size-2.5 rounded-full bg-primary ring-2 ring-sidebar" />
-                ) : (
-                  <span className="ml-auto grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-5 text-primary-foreground">
-                    {chatUnread > 99 ? "99+" : chatUnread}
-                  </span>
-                ))}
-            </Link>
-          );
-          return (
-            <div key={to}>
-              {index === visible.length && <span className="my-3 block h-px bg-border/70" />}
-              {compact ? (
-                <Tooltip>
-                  <TooltipTrigger asChild>{link}</TooltipTrigger>
-                  <TooltipContent side="right">{label}</TooltipContent>
-                </Tooltip>
-              ) : (
-                link
-              )}
-            </div>
-          );
-        })}
-      </nav>
-    </TooltipProvider>
-  );
+  const groups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items
+      .filter(({ module }) => !live || !module || can(module))
+      .map((item) => (item.to === "/chat" ? { ...item, badge: chatUnread } : item)),
+  }));
+  return <AppNav groups={groups} footer={SETTINGS_LINK} compact={compact} onNavigate={close} />;
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [search, setSearch] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
@@ -328,20 +289,20 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-background">
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-30 hidden overflow-hidden bg-sidebar py-3 shadow-[1px_0_0_var(--border)] transition-[width] duration-200 ease-out lg:flex lg:flex-col",
-          collapsed ? "w-[72px] px-2" : "w-60 px-3",
+          "fixed inset-y-3 left-3 z-30 hidden overflow-hidden rounded-3xl bg-sidebar py-4 transition-[width] duration-200 ease-out lg:flex lg:flex-col",
+          collapsed ? "w-[72px] px-3" : "w-60 px-3",
         )}
       >
-        <div className={cn("mb-3 h-11", !collapsed && "px-2")}>
+        <div className={cn("mb-4 h-10", !collapsed && "px-1.5")}>
           <Logo compact={collapsed} />
         </div>
         <WorkspacePicker compact={collapsed} />
         <Nav compact={collapsed} />
-        <div className="pt-3">
+        <div className="pt-1">
           <Button
             variant="ghost"
             size="icon"
-            className="w-full"
+            className="w-full text-sidebar-foreground outline-white! hover:bg-white/10 hover:text-white"
             onClick={() => setCollapsed(!collapsed)}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
@@ -354,30 +315,33 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div
         className={cn(
           "min-w-0 transition-[padding] duration-200 ease-out",
-          collapsed ? "lg:pl-[72px]" : "lg:pl-60",
+          collapsed ? "lg:pl-[84px]" : "lg:pl-[252px]",
         )}
       >
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between bg-card/85 shadow-[0_1px_0_var(--border)] px-4 backdrop-blur-xl md:px-6">
+        <header className="sticky top-0 z-20 mx-auto flex h-16 max-w-[2200px] items-center justify-between bg-background/90 px-4 backdrop-blur md:px-6">
           <div className="lg:hidden">
-            <Sheet>
+            <Sheet open={navOpen} onOpenChange={setNavOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="Open navigation">
                   <Menu />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="flex w-72 flex-col p-4">
-                <SheetTitle className="mb-3 h-10">
+              <SheetContent
+                side="left"
+                className="flex w-72 flex-col border-0 bg-sidebar p-4 text-white"
+              >
+                <SheetTitle className="mb-2 h-10">
                   <Logo />
                 </SheetTitle>
                 <WorkspacePicker />
-                <Nav />
+                <Nav close={() => setNavOpen(false)} />
               </SheetContent>
             </Sheet>
           </div>
           <Button
             onClick={() => setSearch(true)}
             variant="outline"
-            className="hidden h-10 w-72 justify-start gap-2 border-transparent bg-secondary text-muted-foreground shadow-none hover:border-primary/10 hover:bg-accent md:flex"
+            className="hidden w-80 justify-start gap-2 border-transparent font-normal text-muted-foreground md:flex"
           >
             <Search className="size-4" />
             Search MiniOps <kbd className="ml-auto">⌘K</kbd>
@@ -393,11 +357,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Search className="size-4" />
             </Button>
             <ViewSwitcher currentView="employer" />
+            <ThemeToggle />
             <NotificationCenter />
             <ProfileMenu />
           </div>
         </header>
-        <main className="mx-auto max-w-[1500px] p-4 md:p-6 lg:p-8">{children}</main>
+        <main className="mx-auto max-w-[2200px] p-4 md:px-6 md:pb-8 md:pt-2">{children}</main>
       </div>
       <CommandSearch open={search} setOpen={setSearch} />
     </div>
@@ -427,12 +392,12 @@ function CommandSearch({ open, setOpen }: { open: boolean; setOpen: (v: boolean)
     .slice(0, 8);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="top-[20%] translate-y-0 p-0">
+      <DialogContent className="top-[20%] translate-y-0 gap-0 p-0">
         <DialogHeader className="sr-only">
           <DialogTitle>Search MiniOps</DialogTitle>
           <DialogDescription>Search the current workspace.</DialogDescription>
         </DialogHeader>
-        <div className="flex items-center border-b px-4">
+        <div className="flex h-19 items-center border-b pl-5 pr-16">
           <Search className="size-4 text-muted-foreground" />
           <Input
             autoFocus
@@ -441,7 +406,6 @@ function CommandSearch({ open, setOpen }: { open: boolean; setOpen: (v: boolean)
             placeholder="Search projects, clients, team, tasks and expenses…"
             className="border-0 shadow-none focus-visible:ring-0"
           />
-          <Command className="size-4" />
         </div>
         <div className="max-h-80 overflow-auto p-2">
           {results.length ? (
@@ -476,188 +440,22 @@ export function PageHeader({
   description?: string;
   action?: ReactNode;
 }) {
-  return (
-    <div className="mb-8 grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-      <div className="min-w-0">
-        <h1 className="font-display text-3xl font-bold md:text-4xl">{title}</h1>
-        {description && (
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground md:text-base">{description}</p>
-        )}
-      </div>
-      <div className="shrink-0">{action}</div>
-    </div>
-  );
+  return <PageHeading title={title} description={description} actions={action} />;
 }
-function Sparkline({ data, tone }: { data: number[]; tone: string }) {
-  if (data.length < 2) return null;
-  const min = Math.min(...data),
-    max = Math.max(...data),
-    r = max - min || 1;
-  const pts = data
-    .map((v, i) => `${(i / (data.length - 1)) * 100},${28 - ((v - min) / r) * 24}`)
-    .join(" ");
-  return (
-    <svg
-      viewBox="0 0 100 30"
-      preserveAspectRatio="none"
-      className={cn("h-7 w-16 shrink-0 xl:w-20", tone)}
-      aria-hidden
-    >
-      <polyline
-        points={pts}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  );
-}
-type Tone = "primary" | "cost" | "profit" | "violet";
-const toneOf = (label: string): Tone => {
-  const l = label.toLowerCase();
-  if (/cost|expense|overhead|recurring|renew|budget/.test(l)) return "cost";
-  if (/profit|billable|margin|revenue|capacity|available/.test(l) && !/non-billable/.test(l))
-    return "profit";
-  if (/hour|time|member|team/.test(l)) return "primary";
-  return "violet";
-};
-const iconOf = (label: string, tone: Tone) => {
-  const l = label.toLowerCase();
-  if (/member|team/.test(l)) return Users;
-  if (/hour|time|billable/.test(l)) return Clock3;
-  if (/utiliz|capacity|used/.test(l)) return Gauge;
-  if (/renew|next/.test(l)) return CalendarClock;
-  if (/project/.test(l)) return BriefcaseBusiness;
-  if (tone === "cost") return Receipt;
-  if (tone === "profit") return CircleDollarSign;
-  return Activity;
-};
-/** Reusable MiniOps summary card — mirrors the Overview KPI style. */
-export function SummaryCard({
-  label,
-  value,
-  trend,
-  tone,
-  spark,
-  hint,
-  icon,
-}: {
-  label: string;
-  value: string;
-  trend?: string;
-  tone?: Tone;
-  spark?: number[];
-  hint?: string;
-  icon?: ReactNode;
-}) {
-  const t = tone ?? toneOf(label);
-  const Icon = iconOf(label, t);
-  const toneClass =
-    t === "profit"
-      ? "bg-positive-soft text-positive"
-      : t === "cost"
-        ? "bg-warning-soft text-warning"
-        : t === "primary"
-          ? "bg-info-soft text-info"
-          : "bg-primary-soft text-primary";
-  const line =
-    t === "profit"
-      ? "text-positive"
-      : t === "cost"
-        ? "text-warning"
-        : t === "primary"
-          ? "text-info"
-          : "text-primary";
-  const surface =
-    t === "profit"
-      ? "from-positive-soft/60"
-      : t === "cost"
-        ? "from-warning-soft/50"
-        : t === "primary"
-          ? "from-info-soft/60"
-          : "from-primary-soft/80";
-  return (
-    <div
-      className={cn(
-        "summary-card group flex min-w-0 flex-col rounded-2xl bg-card bg-gradient-to-br to-card to-65% p-5 shadow-card transition-[transform,box-shadow] duration-200 hover:-translate-y-px hover:shadow-card-hover md:p-6",
-        surface,
-      )}
-    >
-      <div className="flex items-center gap-3">
-        <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", toneClass)}>
-          {icon ?? <Icon className="size-[18px]" />}
-        </span>
-        <p className="min-w-0 flex-1 text-[13px] font-medium leading-snug text-muted-foreground max-sm:line-clamp-2 sm:truncate">
-          {label}
-        </p>
-        {spark && (
-          <span className="hidden sm:block">
-            <Sparkline data={spark} tone={line} />
-          </span>
-        )}
-      </div>
-      <strong className="mt-5 block truncate font-mono text-[1.625rem] font-semibold leading-none tracking-tight tabular-nums md:text-[1.875rem]">
-        {value}
-      </strong>
-      {(trend || hint) && (
-        <div className="mt-2 flex items-center gap-2 text-xs">
-          {trend && (
-            <span className="inline-flex items-center rounded-full bg-positive-soft px-1.5 py-0.5 font-semibold text-positive">
-              <TrendingUp className="mr-1 size-3" />
-              {trend}
-            </span>
-          )}
-          {hint && <span className="text-muted-foreground">{hint}</span>}
-        </div>
-      )}
-    </div>
-  );
-}
-export const Metric = SummaryCard;
-export function Status({ children }: { children: ReactNode }) {
-  const t = String(children);
-  const c = ["Healthy", "Active", "Done", "Approved", "Responded"].includes(t)
-    ? "bg-positive-soft text-positive"
-    : [
-          "Attention",
-          "In Progress",
-          "In Review",
-          "Feedback",
-          "Pending",
-          "Invited",
-          "Waiting",
-          "New",
-        ].includes(t)
-      ? "bg-warning-soft text-warning"
-      : ["At Risk", "Urgent", "Suspended", "Overdue"].includes(t)
-        ? "bg-danger-soft text-destructive"
-        : "bg-muted text-muted-foreground";
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium",
-        c,
-      )}
-    >
-      <span className="size-1.5 rounded-full bg-current" />
-      {children}
-    </span>
-  );
-}
+export const SummaryCard = StatCard;
+export const Metric = StatCard;
+export const Status = StatusPill;
 
 /** One card in the phone list that replaces a table on small screens. */
 export function MobileCard({ children }: { children: ReactNode }) {
-  return <div className="rounded-2xl bg-card p-4 shadow-card">{children}</div>;
+  return <div className="rounded-3xl bg-card p-5">{children}</div>;
 }
 
 /** A small label with its value, shown inside a MobileCard. */
 export function MobileField({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className="mt-0.5 truncate text-sm font-medium">{children}</dd>
     </div>
   );
