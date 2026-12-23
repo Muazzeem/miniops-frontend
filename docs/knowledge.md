@@ -5,8 +5,8 @@ MiniOps is an operations workspace for small agencies (3–15 people): projects,
 ## Stack
 
 - **TanStack Start** (SSR, file-based routing), **React 19**, **Vite 8**, TypeScript (very strict: `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noPropertyAccessFromIndexSignature`)
-- **Tailwind v4**, CSS-first. Tokens live in `src/styles.css` (`@theme inline` + `:root`). There is no `tailwind.config`. Light theme only.
-- **shadcn/Radix** primitives in `src/components/ui`, `lucide-react` icons, `recharts`, `sonner` toasts, `zod`, `react-hook-form`, `date-fns`
+- **Tailwind v4**, CSS-first. Tokens live in `src/styles.css` (`@theme inline` + `:root`). There is no `tailwind.config`. Light and dark theme: the `dark` class on `<html>`, set by `src/hooks/use-theme.ts`.
+- **shadcn/Radix** primitives in `src/components/ui`, Phosphor icons (import them from `src/components/ui/icons.tsx`), `recharts`, `sonner` toasts, `zod`, `react-hook-form`, `date-fns`
 - **Bun** package manager (`bun.lock`). `bunfig.toml` blocks package versions younger than 24h; don't add exclusions without asking.
 - `vite.config.ts` uses `@lovable.dev/vite-tanstack-config`, which already bundles TanStack Start, React, Tailwind, tsconfig paths and Nitro. **Never add those plugins manually.**
 - Deploy: Nitro defaults to Cloudflare and auto-detects Vercel. Live at https://miniops-seven.vercel.app (Vercel project `muazzeems-projects/miniops`).
@@ -84,7 +84,7 @@ Access these by index with `String(x[i])` / `Number(x[i])` (strict index typing)
 - **Employer UI** (`components/miniops`): `PageHeader`, `Metric`, `SummaryCard`, `Status` (core.tsx); `CreateDialog`, `Section` (forms.tsx); `FinanceChart`, `ExpenseChart`, `UtilizationChart` (charts.tsx); `SearchableSelect`.
 - **Employee UI** (`features/employee/ui.tsx`): its own `PageHeader`, `Section`, `SummaryCard`, `StatusBadge`, `PriorityBadge`, `EmptyState`, `ErrorState`, `LoadingRows`, `ConfirmDialog`, `Avatar`, `Field`.
 - **Dates/times:** employer forms must use `DateInput` / `TimeInput` / `DateRangePicker` from `components/miniops/date-time.tsx` (ISO values, displayed as `Sep 29, 2026`). The employee app has a parallel `features/employee/date-time.tsx` to stay self-contained.
-- **Styling:** use semantic tokens (`bg-primary`, `text-muted-foreground`, `bg-primary-soft`, `text-success`, `text-danger`, `shadow-card`…) instead of raw colors. Custom utilities in `styles.css` include `num` (right-aligned tabular mono numbers), `toolbar`, `metric-grid`, `eyebrow`, `marketing-section` and `avatar`. The font is Geist / Geist Mono and the primary color is violet (`oklch(.56 .20 281)`).
+- **Styling:** use semantic tokens (`bg-primary`, `text-muted-foreground`, `bg-primary-soft`, `text-success`, `text-danger`, `shadow-card`…) instead of raw colors. Custom utilities in `styles.css` include `num` (right-aligned tabular mono numbers), `toolbar`, `metric-grid`, `eyebrow`, `marketing-section` and `avatar`. The font is Gabarito and the primary color is violet (`#5433eb`).
 - **Feedback:** use `toast` from `sonner` (the `<Toaster>` is mounted in the root).
 
 ## Conventions
