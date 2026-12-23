@@ -61,7 +61,7 @@ export function TeamPage() {
     <>
       <PageHeader title="Team" description={`The people you work with at ${me.workspace}.`} />
       <div className="relative mb-5 max-w-md">
-        <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+        <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           className="rounded-xl pl-9"
           placeholder="Search people..."
@@ -83,7 +83,7 @@ export function TeamPage() {
             <button
               key={p.slug}
               onClick={() => setOpen(p)}
-              className="surface flex items-center gap-4 p-5 text-left transition-all hover:-translate-y-0.5 hover:shadow-md"
+              className="surface flex items-center gap-4 p-5 text-left transition-all hover:shadow-md"
             >
               <Avatar initials={initialsOf(p.name)} photo={p.avatarUrl} size="md" />
               <div className="min-w-0 flex-1">

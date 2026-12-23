@@ -10,6 +10,8 @@ import {cn} from '@/lib/utils';
 export const DISPLAY_DATE='MMM d, yyyy';
 const DATE_PATTERNS=['MM/dd/yyyy','M/d/yyyy','MM/dd/yy','M/d/yy','yyyy-MM-dd','MMM d, yyyy','MMM d yyyy','MMMM d, yyyy','MMMM d yyyy','d MMM yyyy','MM-dd-yyyy','MM.dd.yyyy'];
 export function parseDate(text:string):Date|null{const t=text.trim().replace(/(\d)(st|nd|rd|th)/g,'$1');if(!t)return null;for(const p of DATE_PATTERNS){const d=parse(t,p,new Date());if(isValid(d)&&d.getFullYear()>1900&&d.getFullYear()<2200)return d}return null}
+/** Monday–Sunday of the current week, as ISO dates. */
+export function thisWeek():IsoRange{const now=new Date();const monday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7));return {from:toIso(monday),to:toIso(new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+6))}}
 export const toIso=(d:Date)=>format(d,'yyyy-MM-dd');
 export const fromIso=(v?:string)=>{if(!v)return undefined;const d=parse(v,'yyyy-MM-dd',new Date());return isValid(d)?d:undefined};
 export const formatDisplayDate=(v?:string)=>{const d=fromIso(v);return d?format(d,DISPLAY_DATE):''};
@@ -17,12 +19,12 @@ export const formatDisplayDate=(v?:string)=>{const d=fromIso(v);return d?format(
 export const shortToDate=(s:string,year=2026)=>parseDate(`${s}, ${year}`);
 export const displayShort=(s:string)=>{const d=shortToDate(s);return d?format(d,DISPLAY_DATE):s};
 
-const shell='group flex h-11 w-full items-center rounded-[10px] bg-card shadow-[0_0_0_1px_var(--input)] transition-[box-shadow,background-color] duration-150 hover:shadow-[0_0_0_1px_color-mix(in_oklab,var(--primary)_35%,var(--input))] focus-within:shadow-[0_0_0_1px_var(--primary),0_0_0_4px_color-mix(in_oklab,var(--primary)_14%,transparent)] sm:h-10';
-const invalidShell='shadow-[0_0_0_1px_var(--destructive)] hover:shadow-[0_0_0_1px_var(--destructive)] focus-within:shadow-[0_0_0_1px_var(--destructive),0_0_0_4px_color-mix(in_oklab,var(--destructive)_14%,transparent)]';
-const field='h-full min-w-0 flex-1 bg-transparent pl-3 text-base outline-none placeholder:text-muted-foreground/70 focus-visible:outline-none sm:text-sm';
-const iconBtn='mr-1 grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-primary-soft hover:text-primary focus-visible:outline-2 sm:size-8';
+const shell='group flex h-control w-full items-center rounded-lg border border-input bg-card transition-[border-color,box-shadow] duration-150 hover:border-border-strong focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/15';
+const invalidShell='border-destructive hover:border-destructive focus-within:border-destructive focus-within:ring-destructive/15';
+const field='h-full min-w-0 flex-1 bg-transparent pl-2.5 text-base outline-none placeholder:text-muted-foreground/70 focus-visible:outline-none sm:text-sm';
+const iconBtn='mr-0.5 grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-primary-soft hover:text-primary focus-visible:outline-2 sm:size-7';
 const clearBtn='grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-[opacity,color] duration-150 hover:text-foreground sm:size-7 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100';
-const popover='rounded-2xl border-border/60 shadow-modal data-[state=open]:duration-200';
+const popover='data-[state=open]:duration-200';
 
 function FieldError({id,error,hint}:{id:string;error?:string|undefined;hint?:string|undefined}){if(error)return <p id={`${id}-err`} role="alert" className="mt-1.5 flex items-center gap-1 text-xs font-medium text-destructive">{error}</p>;if(hint)return <p id={`${id}-hint`} className="mt-1.5 text-xs text-muted-foreground">{hint}</p>;return null}
 
@@ -130,7 +132,7 @@ export function DateRangePicker({value,onChange,className}:{value:IsoRange;onCha
   const apply=(r?:DateRange)=>{onChange(r?.from?{from:toIso(r.from),to:toIso(r.to??r.from)}:{from:'',to:''});setOpen(false)};
   const active=!!value.from;
   return <Popover open={open} onOpenChange={setOpen}>
-    <PopoverTrigger asChild><button type="button" aria-label={`Date range: ${rangeLabel(value)}`} className={cn('inline-flex h-10 max-w-full items-center gap-2 rounded-[10px] bg-card px-3 text-sm font-medium shadow-[0_0_0_1px_var(--input)] transition-[box-shadow,color] duration-150 hover:shadow-[0_0_0_1px_color-mix(in_oklab,var(--primary)_35%,var(--input))]',active&&'text-primary shadow-[0_0_0_1px_color-mix(in_oklab,var(--primary)_45%,var(--input))]',className)}>
+    <PopoverTrigger asChild><button type="button" aria-label={`Date range: ${rangeLabel(value)}`} className={cn('inline-flex h-control max-w-full items-center gap-2 rounded-lg border border-input bg-card px-2.5 text-sm transition-colors duration-150 hover:border-border-strong',active&&'border-primary/50 bg-accent text-accent-foreground',className)}>
       <CalendarRange className="size-4 shrink-0" strokeWidth={1.75}/><span className="truncate tabular-nums">{rangeLabel(value)}</span></button></PopoverTrigger>
     <PopoverContent align="start" sideOffset={6} collisionPadding={8} className={cn(popover,'w-auto max-w-[calc(100vw-16px)] p-0')}>
       <div className="flex flex-col sm:flex-row">

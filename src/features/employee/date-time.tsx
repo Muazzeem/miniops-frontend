@@ -36,9 +36,9 @@ export function parseDateText(text: string) {
 }
 
 const shell =
-  "flex h-11 sm:h-10 w-full items-center gap-1 rounded-xl border border-input bg-card pl-3 pr-1 text-sm shadow-[var(--shadow-soft)] transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/30";
+  "flex h-control w-full items-center gap-1 rounded-lg border border-input bg-card pl-2.5 pr-0.5 text-sm transition-colors hover:border-border-strong focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/15";
 const iconBtn =
-  "grid size-10 sm:size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-primary-light hover:text-primary";
+  "grid size-10 sm:size-7 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-primary-light hover:text-primary";
 
 interface DateInputProps {
   value: string;

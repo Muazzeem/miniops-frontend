@@ -24,7 +24,7 @@ export function InvitePage({ token }: { token: string }) {
         <div className="mb-8 flex items-center justify-center">
           <img src="/miniops-logo.png" alt="MiniOps" className="h-9 w-auto" />
         </div>
-        <section className="rounded-[20px] bg-card p-6 shadow-card sm:p-8">
+        <section className="rounded-2xl bg-card p-6 shadow-card sm:p-8">
           {query.isPending ? (
             <div aria-busy="true" aria-label="Loading invitation" className="space-y-4">
               <Skeleton className="mx-auto size-12 rounded-full" />

@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Panel } from "@/components/ui/panel";
 import { DateInput, TimeInput } from "./date-time";
 import { SearchableSelect } from "./select-search";
 import { useMiniOps, useNeeds } from "@/features/store";
@@ -182,7 +183,7 @@ export function CreateDialog({
                       value={i === 0 ? name : undefined}
                       onChange={i === 0 ? (e) => setName(e.target.value) : undefined}
                       maxLength={120}
-                      className="h-11 sm:h-10"
+                      className="h-control"
                       required={i === 0}
                     />
                   )}
@@ -245,15 +246,8 @@ export function Section({
   className?: string;
 }) {
   return (
-    <section className={`min-w-0 rounded-2xl bg-card p-5 shadow-card md:p-6 ${className ?? ""}`}>
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-        <div className="min-w-0">
-          <h2 className="font-display text-lg font-semibold">{title}</h2>
-          {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
-        </div>
-        <div className="shrink-0">{action}</div>
-      </div>
-      {children}
-    </section>
+    <Panel title={title} description={subtitle} action={action} className={className}>
+      <div className="p-4">{children}</div>
+    </Panel>
   );
 }

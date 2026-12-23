@@ -13,8 +13,6 @@ export const Route = createFileRoute("/employee/chat")({
   component: function EmployeeChatRoute() {
     const { c } = Route.useSearch();
     // Cancel the employee shell's page padding so chat fills the screen.
-    return (
-      <ChatPage key={c ?? "chat"} initial={c} className="-mx-4 -my-6 sm:-mx-6 lg:-mx-8 lg:-my-8" />
-    );
+    return <ChatPage key={c ?? "chat"} initial={c} />;
   },
 });

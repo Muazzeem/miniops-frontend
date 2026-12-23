@@ -53,6 +53,7 @@ import {
   TimeInput,
   formatDisplayDate,
   formatTime,
+  thisWeek,
   toIso,
   type IsoRange,
 } from "@/components/miniops/date-time";
@@ -66,18 +67,6 @@ const OVERHEAD = "__overhead__";
 
 const sumHours = (items: TimeItem[]) => items.reduce((s, e) => s + e.hours, 0);
 const sumCost = (items: TimeItem[]) => items.reduce((s, e) => s + (e.cost ?? 0), 0);
-
-/** Monday–Sunday of the current week, as ISO dates. */
-function thisWeek(): IsoRange {
-  const now = new Date();
-  const monday = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate() - ((now.getDay() + 6) % 7),
-  );
-  const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
-  return { from: toIso(monday), to: toIso(sunday) };
-}
 
 export function TimePage() {
   const { timeList, timeState, members, projects, can, authStatus } = useMiniOps();
@@ -155,7 +144,7 @@ export function TimePage() {
       <>
         <div className="mb-6 metric-grid">
           <Metric label="Hours this week" value={fmtHours(sumHours(weekEntries))} />
-          <Metric label="Billable this week" value={fmtHours(weekBillable)} tone="profit" />
+          <Metric label="Billable this week" value={fmtHours(weekBillable)} />
           <Metric
             label="Non-billable"
             value={fmtHours(sumHours(weekEntries.filter((e) => !e.billable)))}
@@ -165,9 +154,7 @@ export function TimePage() {
             value={capacity ? `${Math.round((weekBillable / capacity) * 1000) / 10}%` : "—"}
             {...(capacity ? { hint: `Billable hours of ${capacity}h weekly capacity` } : {})}
           />
-          {showMoney && (
-            <Metric label="Cost this week" value={money(sumCost(weekEntries))} tone="cost" />
-          )}
+          {showMoney && <Metric label="Cost this week" value={money(sumCost(weekEntries))} />}
         </div>
         <div className="toolbar justify-between">
           <div className="flex flex-wrap gap-2">
@@ -188,7 +175,7 @@ export function TimePage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <div className="relative">
-              <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 className="w-52 pl-9"
                 value={q}

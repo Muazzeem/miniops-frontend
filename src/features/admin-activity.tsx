@@ -168,7 +168,7 @@ export function AdminPage() {
             <label className="text-sm">
               <span className="font-medium">Invite by email</span>
               <div className="relative mt-1.5">
-                <Mail className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+                <Mail className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   type="email"
                   required

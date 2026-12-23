@@ -4,9 +4,6 @@ import { Link } from "@tanstack/react-router";
 import {
   AlertCircle,
   ArrowRight,
-  BellRing,
-  CalendarClock,
-  CalendarRange,
   Check,
   ExternalLink,
   FileText,
@@ -19,7 +16,6 @@ import {
   Repeat,
   Search,
   Trash2,
-  Wallet,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -248,26 +244,18 @@ function ExpensesTab({ canEdit }: { canEdit: boolean }) {
   return (
     <>
       <div className="mb-8 metric-grid">
-        <Metric tone="violet" label="Approved spend" value={money(sum(approved))} />
-        <Metric
-          tone="primary"
-          label="Project expenses"
-          value={money(sum(approved.filter((e) => e.project)))}
-        />
+        <Metric label="Approved spend" value={money(sum(approved))} />
+        <Metric label="Project expenses" value={money(sum(approved.filter((e) => e.project)))} />
         <Metric label="Agency overhead" value={money(sum(approved.filter((e) => !e.project)))} />
-        <Metric tone="profit" label="Recurring" value={`${money(monthlyRecurring)}/mo`} />
+        <Metric label="Recurring" value={`${money(monthlyRecurring)}/mo`} />
         {canReviewExpenses && pending.length > 0 && (
-          <Metric
-            tone="cost"
-            label="Awaiting approval"
-            value={`${pending.length} · ${money(sum(pending))}`}
-          />
+          <Metric label="Awaiting approval" value={`${pending.length} · ${money(sum(pending))}`} />
         )}
       </div>
       <Section title="All expenses">
         <div className="toolbar">
           <div className="relative">
-            <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               className="w-56 pl-9"
               value={q}
@@ -862,8 +850,6 @@ function SubscriptionsTab({ canEdit }: { canEdit: boolean }) {
     <>
       <div className="mb-8 metric-grid">
         <BreakdownCard
-          icon={<Wallet />}
-          tone="violet"
           label="Total cost"
           rows={[
             ["One time", summary ? money(summary.total_cost.one_time) : "—"],
@@ -871,8 +857,6 @@ function SubscriptionsTab({ canEdit }: { canEdit: boolean }) {
           ]}
         />
         <BreakdownCard
-          icon={<CalendarRange />}
-          tone="primary"
           label="Estimated yearly cost"
           rows={[
             ["One time", summary ? money(summary.yearly_cost.one_time) : "—"],
@@ -880,8 +864,6 @@ function SubscriptionsTab({ canEdit }: { canEdit: boolean }) {
           ]}
         />
         <BreakdownCard
-          icon={<CalendarClock />}
-          tone="cost"
           label="Renewals in"
           rows={[
             ["7 days", summary ? String(summary.renewals.in_7_days) : "—"],
@@ -889,8 +871,6 @@ function SubscriptionsTab({ canEdit }: { canEdit: boolean }) {
           ]}
         />
         <BreakdownCard
-          icon={<BellRing />}
-          tone="profit"
           label="Next renewal"
           rows={(summary?.next_renewals ?? []).map((s) => [
             `${s.name} · ${formatDisplayDate(s.next_renewal)}`,
@@ -947,58 +927,30 @@ function SubscriptionsTab({ canEdit }: { canEdit: boolean }) {
   );
 }
 
-const BREAKDOWN_TONES = {
-  violet: ["from-primary-soft/80", "bg-primary-soft text-primary"],
-  primary: ["from-info-soft/60", "bg-info-soft text-info"],
-  cost: ["from-warning-soft/50", "bg-warning-soft text-warning"],
-  profit: ["from-positive-soft/60", "bg-positive-soft text-positive"],
-} as const;
-
 // A summary card that splits its value into labelled rows.
 function BreakdownCard({
-  icon,
-  tone,
   label,
   rows,
   empty = "—",
 }: {
-  icon: ReactNode;
-  tone: keyof typeof BREAKDOWN_TONES;
   label: string;
   rows: [string, string][];
   empty?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "summary-card flex min-w-0 flex-col rounded-2xl bg-card bg-gradient-to-br to-card to-65% p-5 shadow-card transition-[transform,box-shadow] duration-200 hover:-translate-y-px hover:shadow-card-hover md:p-6",
-        BREAKDOWN_TONES[tone][0],
-      )}
-    >
-      <div className="flex items-center gap-3">
-        <span
-          className={cn(
-            "grid size-10 shrink-0 place-items-center rounded-xl [&_svg]:size-[18px]",
-            BREAKDOWN_TONES[tone][1],
-          )}
-        >
-          {icon}
-        </span>
-        <p className="min-w-0 flex-1 truncate text-[13px] font-medium leading-snug text-muted-foreground">
-          {label}
-        </p>
-      </div>
+    <div className="min-w-0 rounded-2xl border bg-card px-4 py-3.5">
+      <p className="truncate text-sm font-medium text-muted-foreground">{label}</p>
       {rows.length ? (
-        <dl className="mt-4 grid gap-2">
+        <dl className="mt-1.5 grid gap-1">
           {rows.map(([k, v]) => (
             <div key={k} className="flex items-baseline justify-between gap-3">
               <dt className="min-w-0 truncate text-sm text-muted-foreground">{k}</dt>
-              <dd className="shrink-0 font-mono text-base font-semibold tabular-nums">{v}</dd>
+              <dd className="shrink-0 font-mono text-sm font-semibold tabular-nums">{v}</dd>
             </div>
           ))}
         </dl>
       ) : (
-        <p className="mt-4 text-sm text-muted-foreground">{empty}</p>
+        <p className="mt-1.5 text-sm text-muted-foreground">{empty}</p>
       )}
     </div>
   );
@@ -1513,7 +1465,7 @@ function AttachFile({
         }}
       />
       {name ? (
-        <div className="flex h-10 items-center gap-2 rounded-[10px] border px-3 text-sm">
+        <div className="flex h-10 items-center gap-2 rounded-lg border px-3 text-sm">
           <Paperclip className="size-4 shrink-0 text-muted-foreground" />
           <span className="min-w-0 flex-1 truncate">{name}</span>
           <button

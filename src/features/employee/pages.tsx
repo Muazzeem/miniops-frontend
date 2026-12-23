@@ -8,13 +8,10 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Circle,
-  CircleAlert,
   Clock3,
   Grid2X2,
   LayoutList,
   ListFilter,
-  ListTodo,
   MoreHorizontal,
   Pencil,
   Plus,
@@ -148,31 +145,24 @@ export function HomePage() {
         <SummaryCard
           label="Tasks Due Today"
           value={dueToday}
-          icon={ListTodo}
           hint={dueToday ? "Due before end of day" : "Nothing due today"}
           onClick={() => navigate({ to: "/employee/tasks" })}
         />
         <SummaryCard
           label="In Progress"
           value={inProgress}
-          icon={Clock3}
-          tone="warning"
           hint="Currently being worked on"
           onClick={() => navigate({ to: "/employee/tasks" })}
         />
         <SummaryCard
           label="Overdue"
           value={overdue}
-          icon={CircleAlert}
-          tone="danger"
           hint={overdue ? "Needs attention" : "Nothing overdue"}
           onClick={() => navigate({ to: "/employee/tasks" })}
         />
         <SummaryCard
           label="Hours This Week"
           value={fmtHours(hours)}
-          icon={CheckCircle2}
-          tone="success"
           hint={`${fmtHours(billable)} billable`}
           onClick={() => navigate({ to: "/employee/time" })}
         />
@@ -370,7 +360,7 @@ export function HomePage() {
                 </Link>
               }
             >
-              <div className="px-5 pb-5">
+              <div className="p-4">
                 <div className="flex items-end justify-between">
                   <p className="text-3xl font-semibold">{fmtHours(hours)}</p>
                   <p className="text-xs text-muted-foreground">of {capacity}h capacity</p>
@@ -424,7 +414,7 @@ export function ProjectsPage() {
       <PageHeader title="My Projects" description="Projects you have tasks in or log time on." />
       <div className="mb-5 flex flex-col gap-3 lg:flex-row">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             className="pl-9"
             placeholder="Search projects..."
@@ -567,7 +557,7 @@ function ProjectCard({ project }: { project: MyProject }) {
     <Link
       to="/employee/projects/$id"
       params={{ id: project.id }}
-      className="surface p-5 transition-all hover:-translate-y-0.5 hover:shadow-md"
+      className="surface p-5 transition-all hover:shadow-md"
     >
       <div className="flex items-start justify-between">
         <span className="grid size-10 place-items-center rounded-md bg-secondary text-sm font-semibold">
@@ -748,7 +738,7 @@ export function ProjectDetailPage({ id }: { id: string }) {
                       ))}
                   </div>
                 ) : (
-                  <p className="px-5 pb-5 text-sm text-muted-foreground">Nothing coming up.</p>
+                  <p className="p-4 text-sm text-muted-foreground">Nothing coming up.</p>
                 )}
               </Section>
             </div>
@@ -962,7 +952,7 @@ export function TasksPage() {
       </div>
       <div className="mb-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-[1fr_180px_150px_150px]">
         <div className="relative">
-          <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Search tasks..."
             className="pl-9"
@@ -1213,7 +1203,7 @@ function TaskBoard({
           onDragLeave={() => setOver(null)}
           onDrop={(e) => drop(e, status)}
           className={cn(
-            "min-h-96 rounded-[18px] bg-secondary/70 p-3 transition-colors",
+            "min-h-96 rounded-2xl bg-secondary/70 p-3 transition-colors",
             over === status && "bg-primary-light ring-2 ring-primary/30",
           )}
         >
@@ -1233,7 +1223,7 @@ function TaskBoard({
                   onDragStart={(e) => e.dataTransfer.setData("task-slug", t.slug)}
                   onClick={() => onOpen(t.slug)}
                   className={cn(
-                    "w-full rounded-xl bg-card p-4 text-left shadow-[var(--shadow-soft)] transition-transform hover:-translate-y-0.5",
+                    "w-full rounded-xl bg-card p-4 text-left shadow-[var(--shadow-soft)] transition-transform",
                     t.canEdit && "cursor-grab active:cursor-grabbing",
                   )}
                 >
@@ -1387,25 +1377,13 @@ export function TimePage() {
         <SummaryCard
           label="Hours This Week"
           value={fmtHours(total)}
-          icon={Clock3}
           hint={`of ${capacity}h capacity`}
         />
-        <SummaryCard
-          label="Billable Hours"
-          value={fmtHours(billable)}
-          icon={BriefcaseBusiness}
-          tone="success"
-        />
-        <SummaryCard
-          label="Non-Billable"
-          value={fmtHours(total - billable)}
-          icon={Circle}
-          tone="warning"
-        />
+        <SummaryCard label="Billable Hours" value={fmtHours(billable)} />
+        <SummaryCard label="Non-Billable" value={fmtHours(total - billable)} />
         <SummaryCard
           label="Utilization"
           value={`${capacity ? Math.round((billable / capacity) * 100) : 0}%`}
-          icon={CheckCircle2}
           hint="Billable hours of your capacity"
         />
       </div>

@@ -68,7 +68,7 @@ export function TagInput({
 
   return (
     <div className="relative">
-      <div className="flex min-h-11 flex-wrap items-center gap-1.5 rounded-[10px] bg-card px-2 py-1.5 shadow-[0_0_0_1px_var(--input)] focus-within:shadow-[0_0_0_1px_var(--primary),0_0_0_4px_color-mix(in_oklab,var(--primary)_14%,transparent)] sm:min-h-10">
+      <div className="flex min-h-control flex-wrap items-center gap-1.5 rounded-lg border border-input bg-card px-2 py-1 focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/15">
         {value.map((t) => (
           <span
             key={t}

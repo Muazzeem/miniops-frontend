@@ -345,7 +345,7 @@ export function SettingsPage({ section: initial }: { section?: string | undefine
               key={x}
               onClick={() => setSection(x)}
               className={cn(
-                "shrink-0 rounded-[10px] px-3 py-2 text-left text-sm transition-colors",
+                "shrink-0 rounded-lg px-3 py-2 text-left text-sm transition-colors",
                 section === x
                   ? "bg-primary-soft font-semibold text-primary"
                   : "text-muted-foreground hover:bg-accent hover:text-foreground",

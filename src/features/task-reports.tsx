@@ -283,12 +283,12 @@ function ReportBody({ report }: { report: ApiTaskReport }) {
     <>
       <div className="metric-grid">
         <Metric label="Tasks" value={String(totals.total)} />
-        <Metric label="Done" value={String(totals.done)} tone="profit" />
-        <Metric label="Overdue" value={String(totals.overdue)} tone="cost" />
+        <Metric label="Done" value={String(totals.done)} />
+        <Metric label="Overdue" value={String(totals.overdue)} />
         {showHours ? (
-          <Metric label="Hours logged" value={fmtHours(totals.hours)} tone="primary" />
+          <Metric label="Hours logged" value={fmtHours(totals.hours)} />
         ) : (
-          <Metric label="Completion" value={`${totals.completion_rate}%`} tone="primary" />
+          <Metric label="Completion" value={`${totals.completion_rate}%`} />
         )}
       </div>
       <div className="desktop-table">

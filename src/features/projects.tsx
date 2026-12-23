@@ -211,13 +211,9 @@ export function Projects() {
           {showMoney ? (
             <div className="mb-6 metric-grid">
               <Metric label="Contract revenue" value={money(totals.revenue)} />
-              <Metric label="Profit" value={money(totals.profit)} tone="profit" />
+              <Metric label="Profit" value={money(totals.profit)} />
               <Metric label="Average margin" value={`${totals.margin}%`} />
-              <Metric
-                label="Need attention"
-                value={`${totals.attention} of ${projects.length}`}
-                tone="cost"
-              />
+              <Metric label="Need attention" value={`${totals.attention} of ${projects.length}`} />
             </div>
           ) : (
             <div className="mb-6 metric-grid">
@@ -229,7 +225,7 @@ export function Projects() {
           )}
           <div className="toolbar">
             <div className="relative w-full sm:w-auto">
-              <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 className="w-full pl-9 sm:w-64"
                 value={q}
@@ -344,7 +340,7 @@ function ProjectCard({ project, showMoney }: { project: Project; showMoney: bool
     <Link
       to="/projects/$projectSlug"
       params={{ projectSlug: project.id }}
-      className="flex flex-col rounded-2xl bg-card p-5 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-hover"
+      className="flex flex-col rounded-2xl bg-card p-5 shadow-card transition-shadow hover:shadow-card-hover"
     >
       <div className="flex items-start justify-between gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-md bg-secondary text-sm font-semibold">

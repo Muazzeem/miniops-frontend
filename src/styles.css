@@ -5,10 +5,21 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --radius-sm: 7px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
+  /* Shape: 6px badges and menu rows, 8px controls, 12px cards and dialogs. */
+  --radius-sm: 6px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --radius-2xl: 12px;
+  /* Type: 13px body text in tables and forms, 22px page titles, 24px headline figures. */
+  --text-sm: .8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.75rem;
+  --text-stat: 1.5rem;
+  --text-stat--line-height: 2rem;
+  /* Height of buttons, inputs and filters: h-control, size-control (44px on touch screens). */
+  --spacing-control: var(--control);
   --font-sans: "Geist", ui-sans-serif, sans-serif;
   --font-display: "Geist", ui-sans-serif, sans-serif;
   --font-mono: "Geist", ui-sans-serif, sans-serif;
@@ -30,6 +41,7 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-sidebar: var(--sidebar);
@@ -59,53 +71,57 @@
   --color-avatar: var(--avatar);
   --color-avatar-foreground: var(--avatar-foreground);
   --color-app: var(--app);
-  --color-chart-2: var(--chart-2);
-  --shadow-card: 0 0 0 1px oklch(.2 .03 275 / .035), 0 2px 10px oklch(.2 .03 265 / .04);
-  --shadow-card-hover: 0 0 0 1px oklch(.2 .03 275 / .05), 0 6px 20px oklch(.2 .04 275 / .07);
-  --shadow-modal: 0 24px 64px -20px oklch(.15 .04 275 / .3);
+  --color-chart-1: var(--chart-revenue);
+  --color-chart-2: var(--chart-cost);
+  /* Cards are flat: a hairline border. Only menus and dialogs cast a shadow. */
+  --shadow-card: 0 0 0 1px var(--border);
+  --shadow-card-hover: 0 0 0 1px var(--border-strong);
+  --shadow-modal: 0 16px 40px -12px rgb(23 26 43 / .22), 0 2px 6px rgb(23 26 43 / .06);
   --shadow-preview: 0 40px 90px -35px oklch(.35 .12 285 / .3), 0 10px 28px -18px oklch(.18 .04 275 / .18);
 }
 
 :root {
-  --background: oklch(.975 .008 275);
-  --foreground: oklch(.19 .025 270);
+  --background: #f7f7fb;
+  --foreground: #171a2b;
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
   --popover-foreground: var(--foreground);
-  --primary: oklch(.56 .20 281);
-  --primary-foreground: oklch(.99 0 0);
-  --primary-dark: oklch(.47 .17 281);
-  --primary-soft: oklch(.96 .025 281);
-  --secondary: oklch(.956 .009 275);
-  --secondary-foreground: oklch(.27 .025 270);
-  --muted: oklch(.95 .009 275);
-  --muted-foreground: oklch(.49 .025 270);
-  --accent: oklch(.952 .027 281);
-  --accent-foreground: oklch(.42 .16 281);
-  --destructive: oklch(.62 .22 27);
+  --primary: #5240e8;
+  --primary-foreground: #ffffff;
+  --primary-dark: #3f2fc4;
+  --primary-soft: #eeecfd;
+  --secondary: #eeeff5;
+  --secondary-foreground: #3e435a;
+  --muted: #ecedf4;
+  --muted-foreground: #5c6178;
+  --accent: #f3f2fd;
+  --accent-foreground: #3f2fc4;
+  --destructive: #b3261e;
   --destructive-foreground: oklch(.99 0 0);
-  --border: oklch(.905 .012 275);
-  --input: oklch(.89 .014 275);
-  --ring: oklch(.56 .20 281);
+  --border: #e4e5ee;
+  --border-strong: #c9cbda;
+  --input: #d5d7e3;
+  --control: 2rem;
+  --ring: #5240e8;
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: var(--foreground);
-  --sidebar-accent: oklch(.955 .03 281);
-  --sidebar-accent-foreground: oklch(.45 .18 281);
-  --surface-subtle: oklch(.956 .009 275);
-  --positive: oklch(.52 .17 145);
-  --positive-soft: oklch(.958 .043 145);
-  --warning: oklch(.68 .16 72);
-  --warning-soft: oklch(.965 .05 82);
-  --danger-soft: oklch(.96 .042 27);
-  --info: oklch(.58 .18 255);
-  --info-soft: oklch(.96 .035 255);
+  --sidebar-accent: #eeecfd;
+  --sidebar-accent-foreground: #3f2fc4;
+  --surface-subtle: #f7f7fb;
+  --positive: #17663a;
+  --positive-soft: #e6f6ea;
+  --warning: #7a4b00;
+  --warning-soft: #fff1d6;
+  --danger-soft: #fdebe8;
+  --info: #1257a8;
+  --info-soft: #e5f1fe;
   --cost-soft: oklch(.97 .025 80);
-  --chart-revenue: oklch(.56 .20 281);
-  --chart-cost: oklch(.50 .09 251);
+  --chart-revenue: #5240e8;
+  --chart-cost: #2a9bf0;
   --chart-profit: oklch(.55 .17 145);
   --chart-warning: oklch(.68 .16 72);
-  --primary-light: oklch(.94 .04 281);
+  --primary-light: #eeecfd;
   --success: var(--positive);
   --success-foreground: oklch(.99 0 0);
   --success-muted: var(--positive-soft);
@@ -116,9 +132,11 @@
   --avatar: var(--sidebar-accent);
   --avatar-foreground: var(--primary-dark);
   --app: var(--background);
-  --chart-2: var(--info);
-  --shadow-soft: 0 0 0 1px oklch(.2 .03 275 / .035), 0 2px 10px oklch(.2 .03 265 / .04);
+  --shadow-soft: 0 0 0 1px var(--border);
 }
+
+/* Fingers need bigger targets than a mouse pointer. */
+@media (pointer: coarse) { :root { --control: 2.75rem; } }
 
 @layer base {
   * { border-color: var(--border); }
@@ -132,16 +150,15 @@
 }
 
 /* Employee view utilities */
-@utility surface { background-color: var(--card); border-radius: 1rem; box-shadow: var(--shadow-soft); }
-@utility gradient-soft { background-image: linear-gradient(135deg, var(--primary-soft) 0%, var(--primary-light) 100%); }
+@utility surface { background-color: var(--card); border-radius: var(--radius-2xl); box-shadow: var(--shadow-soft); }
 @utility field-label { font-size: .6875rem; line-height: 1rem; font-weight: 600; text-transform: uppercase; color: var(--muted-foreground); }
 @utility mobile-list { display: none; }
 @media (max-width: 767px) { .desktop-table { display: none; } .mobile-list { display: block; } }
 
 @utility num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-@utility toolbar { margin-bottom: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; border-radius: var(--radius-lg); background: var(--card); padding: .625rem; box-shadow: var(--shadow-card); }
-@utility metric-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .75rem; @media (min-width: 640px) { gap: 1rem; } @media (min-width: 1280px) { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 1.25rem; } }
-@utility insight { border-radius: var(--radius-lg); background: linear-gradient(135deg, var(--primary-soft), var(--accent)); padding: 1rem; font-size: .875rem; line-height: 1.6; }
+@utility toolbar { margin-bottom: .75rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+@utility metric-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .75rem; @media (min-width: 1280px) { grid-template-columns: repeat(auto-fit, minmax(11rem,1fr)); } }
+@utility insight { border-radius: var(--radius-lg); background: var(--primary-soft); padding: .875rem 1rem; font-size: .875rem; line-height: 1.6; }
 @utility avatar { display: grid; width: 2rem; height: 2rem; flex: none; place-items: center; border-radius: 999px; background: var(--secondary); font-size: .68rem; font-weight: 600; }
 @utility eyebrow { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--primary); }
 

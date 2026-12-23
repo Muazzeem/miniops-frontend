@@ -184,7 +184,7 @@ function fileSize(bytes: number) {
  */
 export function ChatPage({
   initial,
-  className = "-m-4 md:-m-6 lg:-m-8",
+  className = "-m-4 md:-m-6",
 }: {
   initial?: string | undefined;
   /** Negative margins that cancel the surrounding page padding. */
@@ -250,10 +250,10 @@ export function ChatPage({
 
   return (
     <div className={className}>
-      <div className="grid h-[calc(100dvh-4rem)] grid-cols-1 overflow-hidden bg-card md:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)]">
+      <div className="grid h-[calc(100dvh-3.5rem)] grid-cols-1 overflow-hidden bg-card md:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)]">
         <aside className={cn("flex min-h-0 flex-col border-r", mobileOpen && "hidden md:flex")}>
           <div className="flex items-center justify-between gap-2 px-4 pb-3 pt-5">
-            <h1 className="font-display text-2xl font-bold">Chat</h1>
+            <h1 className="text-title font-semibold tracking-tight">Chat</h1>
             <div className="flex gap-1.5">
               <Button
                 size="icon"
@@ -271,8 +271,8 @@ export function ChatPage({
               )}
             </div>
           </div>
-          <div className="relative px-4 pb-3">
-            <Search className="absolute left-7 top-2.5 size-4 text-muted-foreground" />
+          <div className="relative mx-4 mb-3">
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -867,7 +867,7 @@ function Thread({
             maxLength={5000}
             placeholder={`Message ${convo.name}…`}
             aria-label="Message"
-            className="max-h-32 min-h-10 flex-1 resize-none rounded-[10px] border border-input bg-secondary px-3 py-2.5 text-sm outline-none transition focus:border-primary focus:bg-card focus:ring-3 focus:ring-primary/15"
+            className="max-h-32 min-h-10 flex-1 resize-none rounded-lg border border-input bg-secondary px-3 py-2.5 text-sm outline-none transition focus:border-primary focus:bg-card focus:ring-3 focus:ring-primary/15"
           />
           <Popover>
             <PopoverTrigger asChild>

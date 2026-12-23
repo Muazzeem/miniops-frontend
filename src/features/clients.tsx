@@ -170,7 +170,7 @@ export function Clients() {
           {showMoney ? (
             <>
               <Metric label="Contract revenue" value={money(totals.revenue)} />
-              <Metric label="Profit" value={money(totals.profit)} tone="profit" />
+              <Metric label="Profit" value={money(totals.profit)} />
               <Metric label="Average margin" value={`${totals.margin}%`} />
             </>
           ) : (
@@ -189,7 +189,7 @@ export function Clients() {
         </div>
         <div className="toolbar">
           <div className="relative w-full sm:w-auto">
-            <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               className="w-full pl-9 sm:w-64"
               value={q}
@@ -465,7 +465,7 @@ export function ClientDetail({ slug }: { slug: string }) {
           <>
             <Metric label="Total revenue" value={money(c.revenue)} />
             <Metric label="Total cost" value={money(c.cost)} />
-            <Metric label="Total profit" value={money(c.profit)} tone="profit" />
+            <Metric label="Total profit" value={money(c.profit)} />
             <Metric label="Average margin" value={c.revenue ? `${c.margin}%` : "—"} />
           </>
         )}

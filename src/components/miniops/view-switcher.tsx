@@ -11,7 +11,7 @@ export function ViewSwitcher({ currentView }: { currentView: "employer" | "emplo
   if (employeeOnly) return null;
 
   return (
-    <Button asChild variant="outline" size="sm" className="shrink-0 rounded-lg">
+    <Button asChild variant="outline" size="sm" className="shrink-0">
       <Link
         to={destination}
         aria-label={`Switch to ${nextView} View`}
