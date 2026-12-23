@@ -247,7 +247,10 @@ export function Section({
 }) {
   return (
     <Panel title={title} description={subtitle} action={action} className={className}>
-      <div className="p-4">{children}</div>
+      {/* A table inside runs to the edges of the card. */}
+      <div className="px-6 pb-6 [&_[data-table]]:-mx-6 [&_[data-table]]:max-w-none [&_[data-table]]:rounded-none">
+        {children}
+      </div>
     </Panel>
   );
 }

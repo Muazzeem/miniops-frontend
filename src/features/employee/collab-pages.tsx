@@ -60,10 +60,10 @@ export function TeamPage() {
   return (
     <>
       <PageHeader title="Team" description={`The people you work with at ${me.workspace}.`} />
-      <div className="relative mb-5 max-w-md">
+      <div className="relative mb-4 max-w-md">
         <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          className="rounded-xl pl-9"
+          className="rounded-full border-transparent pl-9"
           placeholder="Search people..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -83,20 +83,24 @@ export function TeamPage() {
             <button
               key={p.slug}
               onClick={() => setOpen(p)}
-              className="surface flex items-center gap-4 p-5 text-left transition-all hover:shadow-md"
+              className="flex min-w-0 cursor-pointer flex-col rounded-3xl bg-card p-5 text-left transition-[translate] duration-200 hover:-translate-y-1 motion-reduce:transition-none"
             >
-              <Avatar initials={initialsOf(p.name)} photo={p.avatarUrl} size="md" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">
-                  {p.name}
-                  {p.isMe && (
-                    <span className="ml-1.5 text-xs font-normal text-muted-foreground">(You)</span>
-                  )}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">{p.title || p.role}</p>
-                <p className="mt-2 truncate text-xs text-muted-foreground">{current(p)}</p>
-              </div>
-              <StatusBadge status={p.role} />
+              <span className="flex w-full items-start gap-3">
+                <Avatar initials={initialsOf(p.name)} photo={p.avatarUrl} size="md" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-lg font-bold leading-tight">
+                    {p.name}
+                    {p.isMe && <span className="font-medium text-muted-foreground"> (you)</span>}
+                  </span>
+                  <span className="block truncate text-sm text-muted-foreground">
+                    {p.title || p.role}
+                  </span>
+                </span>
+                <StatusBadge status={p.role} />
+              </span>
+              <span className="mt-4 block w-full truncate rounded-2xl bg-secondary px-4 py-2.5 text-sm font-medium">
+                {current(p)}
+              </span>
             </button>
           ))}
         </div>
@@ -111,13 +115,13 @@ export function TeamPage() {
               </SheetHeader>
               <div className="mt-2 flex flex-col items-center text-center">
                 <Avatar initials={initialsOf(open.name)} photo={open.avatarUrl} size="lg" />
-                <h2 className="mt-4 text-xl font-semibold">{open.name}</h2>
+                <h2 className="mt-4 text-2xl font-bold tracking-tight">{open.name}</h2>
                 <p className="text-sm text-muted-foreground">{open.title || "No job title"}</p>
                 <div className="mt-3">
                   <StatusBadge status={open.role} />
                 </div>
               </div>
-              <dl className="mt-8 grid gap-4 rounded-2xl bg-secondary/60 p-5 text-sm">
+              <dl className="mt-8 grid gap-4 rounded-3xl bg-surface-subtle p-6 text-sm">
                 <div>
                   <dt className="field-label">Current work</dt>
                   <dd className="mt-1 font-medium">
@@ -143,7 +147,7 @@ export function TeamPage() {
                 </div>
               </dl>
               {!open.isMe && (
-                <Button asChild variant="outline" className="mt-6 w-full rounded-xl">
+                <Button asChild variant="outline" className="mt-6 w-full">
                   <a href={`mailto:${open.email}`}>
                     <Mail />
                     Email {open.name.split(" ")[0]}
@@ -175,24 +179,16 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" description="Your personal MiniOps preferences." />
-      <Tabs defaultValue="profile" className="mx-auto max-w-3xl">
-        <TabsList className="mb-5 rounded-xl bg-secondary p-1">
-          <TabsTrigger value="profile" className="rounded-lg">
-            Profile
-          </TabsTrigger>
-          <TabsTrigger value="notifications" className="rounded-lg">
-            Notifications
-          </TabsTrigger>
-          <TabsTrigger value="access" className="rounded-lg">
-            Access
-          </TabsTrigger>
-          <TabsTrigger value="account" className="rounded-lg">
-            Account
-          </TabsTrigger>
+      <Tabs defaultValue="profile" className="max-w-3xl">
+        <TabsList>
+          <TabsTrigger value="profile">Profile</TabsTrigger>
+          <TabsTrigger value="notifications">Notifications</TabsTrigger>
+          <TabsTrigger value="access">Access</TabsTrigger>
+          <TabsTrigger value="account">Account</TabsTrigger>
         </TabsList>
         <TabsContent value="profile">
           <Section title="Profile" caption="Your name, photo, and contact details">
-            <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-center">
+            <div className="flex flex-col gap-4 px-6 pb-5 sm:flex-row sm:items-center">
               <Avatar initials={me.initials} photo={me.photo} size="lg" />
               <div className="flex-1">
                 <p className="font-semibold">{me.name}</p>
@@ -202,7 +198,7 @@ export function SettingsPage() {
               </div>
               <Button
                 variant="outline"
-                className="rounded-xl"
+
                 onClick={() => navigate({ to: "/employee/profile" })}
               >
                 Edit profile
@@ -215,7 +211,7 @@ export function SettingsPage() {
             title="Notifications"
             caption="Choose what you're notified about. Applies to all your workspaces."
           >
-            <NotificationPrefsList className="px-5 pb-2" />
+            <NotificationPrefsList className="px-6 pb-2" />
           </Section>
         </TabsContent>
         <TabsContent value="access">
@@ -223,12 +219,12 @@ export function SettingsPage() {
             title={`Your access in ${activeWorkspace.name}`}
             caption="Set by a workspace owner or admin on the Team page"
           >
-            <div className="px-5 pb-5">
+            <div className="px-6 pb-5">
               <div className="mb-4 flex items-center gap-2 text-sm">
                 <ShieldCheck className="size-4 text-primary" />
                 Role: <StatusBadge status={me.roleLabel} />
               </div>
-              <dl className="divide-y rounded-xl border">
+              <dl className="divide-y">
                 {Object.entries(activeWorkspace.permissions ?? {}).map(([module, level]) => (
                   <div
                     key={module}
@@ -237,7 +233,7 @@ export function SettingsPage() {
                     <dt>{MODULE_LABELS[module] ?? module}</dt>
                     <dd
                       className={cn(
-                        "rounded-md px-2 py-0.5 text-xs font-medium",
+                        "rounded-full px-2.5 py-1 text-xs font-semibold",
                         level === "edit"
                           ? "bg-success-muted text-success"
                           : level === "view"
@@ -255,8 +251,8 @@ export function SettingsPage() {
         </TabsContent>
         <TabsContent value="account">
           <Section title="Account" caption="How you sign in to MiniOps">
-            <div className="grid gap-4 px-5 pb-5">
-              <div className="rounded-xl bg-secondary/60 p-4 text-sm">
+            <div className="grid gap-4 px-6 pb-5">
+              <div className="rounded-2xl bg-tile-plan p-4 text-base">
                 <p className="font-medium">{me.email}</p>
                 <p className="mt-1 text-muted-foreground">
                   {user?.auth_provider === "google"
@@ -273,7 +269,7 @@ export function SettingsPage() {
               <div>
                 <Button
                   variant="outline"
-                  className="rounded-xl"
+
                   onClick={() =>
                     void signOut()
                       .then(() => toast.success("Signed out"))

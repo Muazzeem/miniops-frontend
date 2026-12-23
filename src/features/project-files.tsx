@@ -617,7 +617,7 @@ function ProjectLinks({ project }: { project: string }) {
           </Button>
         </div>
       )}
-      <div className="rounded-xl border">
+      <div className="rounded-2xl border">
         {links.error ? (
           <p className="p-8 text-center text-sm text-destructive">
             {links.error instanceof Error ? links.error.message : "Couldn't load links."}
@@ -927,7 +927,7 @@ function UploadTile({
   const failed = u.status === "error";
   return (
     <li
-      className="relative min-w-0 overflow-hidden rounded-xl border bg-card"
+      className="relative min-w-0 overflow-hidden rounded-2xl bg-surface-subtle"
       aria-busy={!failed}
       aria-label={failed ? `${u.file.name} failed to upload` : `Uploading ${u.file.name}`}
     >
@@ -1041,7 +1041,7 @@ function Tile({
   menu: ReactNode;
 }) {
   return (
-    <li className="group relative min-w-0 overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-card">
+    <li className="group relative min-w-0 overflow-hidden rounded-2xl bg-surface-subtle transition-shadow hover:shadow-card-hover">
       <button type="button" onClick={onOpen} className="block w-full text-left" title={label}>
         <span className="relative grid aspect-[4/3] place-items-center overflow-hidden bg-muted">
           {preview}

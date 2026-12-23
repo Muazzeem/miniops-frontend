@@ -6,6 +6,7 @@ import { BriefcaseBusiness, Download, Network, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Segmented } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
@@ -184,19 +185,16 @@ function GroupToggle({
   options: TaskReportGroup[];
 }) {
   return (
-    <div className="flex flex-wrap gap-2">
-      {options.map((key) => (
-        <Button
-          key={key}
-          type="button"
-          variant={value === key ? "selected" : "ghost"}
-          onClick={() => onChange(key)}
-          aria-pressed={value === key}
-        >
-          {GROUP_ICONS[key]} {GROUP_LABELS[key]}
-        </Button>
-      ))}
-    </div>
+    <Segmented
+      label="Group by"
+      value={value}
+      onChange={onChange}
+      options={options.map((key) => ({
+        value: key,
+        label: GROUP_LABELS[key],
+        icon: GROUP_ICONS[key],
+      }))}
+    />
   );
 }
 
@@ -274,7 +272,7 @@ function ReportBody({ report }: { report: ApiTaskReport }) {
   const rowKey = (g: ReportGroup) => dimensions.map((d) => String(g[d])).join(":");
   if (totals.total === 0)
     return (
-      <div className="rounded-2xl bg-card p-10 text-center shadow-card">
+      <div className="rounded-3xl bg-card p-10 text-center">
         <p className="font-medium">No tasks match these filters.</p>
       </div>
     );
@@ -282,9 +280,13 @@ function ReportBody({ report }: { report: ApiTaskReport }) {
   return (
     <>
       <div className="metric-grid">
-        <Metric label="Tasks" value={String(totals.total)} />
-        <Metric label="Done" value={String(totals.done)} />
-        <Metric label="Overdue" value={String(totals.overdue)} />
+        <Metric tone="lead" label="Tasks" value={String(totals.total)} />
+        <Metric tone="good" label="Done" value={String(totals.done)} />
+        <Metric
+          tone={totals.overdue ? "late" : "plain"}
+          label="Overdue"
+          value={String(totals.overdue)}
+        />
         {showHours ? (
           <Metric label="Hours logged" value={fmtHours(totals.hours)} />
         ) : (
@@ -479,8 +481,8 @@ export function TaskExportDialog({
                   <label
                     key={value}
                     className={cn(
-                      "cursor-pointer rounded-xl p-3 text-sm shadow-[0_0_0_1px_var(--input)] transition-shadow",
-                      file === value && "bg-primary-soft shadow-[0_0_0_1px_var(--primary)]",
+                      "cursor-pointer rounded-2xl p-4 text-sm shadow-[0_0_0_1px_var(--input)] transition-shadow",
+                      file === value && "bg-primary-soft shadow-[0_0_0_2px_var(--primary)]",
                     )}
                   >
                     <input

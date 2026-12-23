@@ -68,7 +68,7 @@ export function TagInput({
 
   return (
     <div className="relative">
-      <div className="flex min-h-control flex-wrap items-center gap-1.5 rounded-lg border border-input bg-card px-2 py-1 focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/15">
+      <div className="flex min-h-control flex-wrap items-center gap-1.5 rounded-xl border border-input bg-card px-2.5 py-1 focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/15">
         {value.map((t) => (
           <span
             key={t}

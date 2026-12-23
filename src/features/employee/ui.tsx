@@ -266,7 +266,7 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
             <>
               <button
                 onClick={() => setSearchOpen(true)}
-                className="hidden h-control w-full max-w-80 items-center gap-2 rounded-lg border border-input bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-border-strong hover:bg-accent sm:flex"
+                className="hidden h-control w-full max-w-80 items-center gap-2 rounded-full bg-card px-4 text-sm text-muted-foreground transition-colors hover:bg-accent sm:flex"
               >
                 <Search className="size-4" />
                 Search projects, tasks, time…
@@ -290,7 +290,7 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
           )}
         </header>
         <main className={cn("min-h-screen pt-16 transition-[padding] duration-200", offset)}>
-          <div className="mx-auto max-w-[1500px] p-4 md:p-6">
+          <div className="mx-auto max-w-[2200px] p-4 md:px-6 md:pb-8 md:pt-2">
             {status === "signedOut" ? (
               <Section title="My work">
                 <EmptyState
@@ -388,12 +388,12 @@ function NotificationMenu() {
         <Button
           variant="ghost"
           size="icon"
-          className="relative rounded-xl"
+          className="relative bg-card"
           aria-label={`Notifications, ${unread} unread`}
         >
           <Bell />
           {unread > 0 && (
-            <span className="absolute right-1.5 top-1.5 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-semibold leading-4 text-primary-foreground ring-2 ring-app">
+            <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold leading-5 text-primary-foreground ring-2 ring-app">
               {unread > 9 ? "9+" : unread}
             </span>
           )}
@@ -402,10 +402,10 @@ function NotificationMenu() {
       <PopoverContent
         align="end"
         sideOffset={8}
-        className="w-[min(380px,calc(100vw-1.5rem))] rounded-2xl p-0"
+        className="w-[min(380px,calc(100vw-1.5rem))] rounded-3xl border-0 p-0"
       >
-        <div className="flex items-center justify-between px-4 pt-4">
-          <h2 className="text-sm font-semibold">Notifications</h2>
+        <div className="flex items-center justify-between px-5 pt-4">
+          <h2 className="text-xl font-bold tracking-tight">Notifications</h2>
           {unread > 0 && (
             <button
               onClick={markAllNotifications}
@@ -415,16 +415,16 @@ function NotificationMenu() {
             </button>
           )}
         </div>
-        <div className="flex gap-1 px-4 pb-2 pt-3">
+        <div className="flex gap-1.5 px-5 pb-2 pt-3">
           {(["all", "unread"] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
               className={cn(
-                "rounded-lg px-2.5 py-1 text-xs font-medium",
+                "h-8 cursor-pointer rounded-full px-3.5 text-sm font-semibold transition-colors",
                 tab === t
-                  ? "bg-primary-light text-primary-dark"
-                  : "text-muted-foreground hover:bg-secondary",
+                  ? "bg-foreground text-white"
+                  : "bg-secondary text-secondary-foreground hover:bg-muted",
               )}
             >
               {t === "all" ? "All" : `Unread${unread ? ` (${unread})` : ""}`}
@@ -498,7 +498,11 @@ function ProfileMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button className="ml-1 rounded-full" aria-label="Open profile menu">
-          <Avatar initials={me.initials} photo={me.photo} />
+          <Avatar
+            initials={me.initials}
+            photo={me.photo}
+            className="bg-primary text-primary-foreground"
+          />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="w-64">
@@ -552,7 +556,9 @@ export function Avatar({
   initials,
   photo,
   size = "sm",
+  className,
 }: {
+  className?: string | undefined;
   initials: string;
   photo?: string | null | undefined;
   size?: "xs" | "sm" | "md" | "lg";
@@ -561,10 +567,10 @@ export function Avatar({
     size === "lg"
       ? "size-20 text-xl"
       : size === "md"
-        ? "size-10 text-sm"
+        ? "size-12 text-base"
         : size === "xs"
           ? "size-6 text-[10px]"
-          : "size-8 text-xs";
+          : "size-9 text-xs";
   return photo ? (
     <img
       src={photo}
@@ -577,6 +583,7 @@ export function Avatar({
       className={cn(
         "grid shrink-0 place-items-center rounded-full bg-avatar font-semibold text-avatar-foreground",
         s,
+        className,
       )}
     >
       {initials}
@@ -628,7 +635,7 @@ export function PriorityBadge({ priority }: { priority: TaskPriority }) {
 
 export function ProgressBar({ value }: { value: number }) {
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-primary-light">
+    <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
       <div
         className="h-full rounded-full bg-primary transition-[width]"
         style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
@@ -650,11 +657,11 @@ export function EmptyState({
 }) {
   return (
     <div className="flex min-h-56 flex-col items-center justify-center px-6 text-center">
-      <span className="mb-4 grid size-11 place-items-center rounded-2xl bg-primary-light text-primary">
-        <Icon className="size-5" />
+      <span className="mb-4 grid size-14 place-items-center rounded-3xl bg-tile-plan">
+        <Icon className="size-6" />
       </span>
-      <h3 className="text-sm font-semibold">{title}</h3>
-      <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>
+      <h3 className="text-xl font-bold tracking-tight">{title}</h3>
+      <p className="mt-1.5 max-w-md text-base text-muted-foreground">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );

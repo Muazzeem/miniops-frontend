@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
   ({ className, ...props }, ref) => (
-    <div className="relative min-w-0 max-w-full overflow-auto rounded-2xl border bg-card">
+    <div className="relative min-w-0 max-w-full overflow-auto rounded-3xl bg-card" data-table>
       <table ref={ref} className={cn("w-full caption-bottom text-sm", className)} {...props} />
     </div>
   ),
@@ -15,11 +15,7 @@ const TableHeader = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
-  <thead
-    ref={ref}
-    className={cn("sticky top-0 z-10 bg-surface-subtle [&_tr]:border-0", className)}
-    {...props}
-  />
+  <thead ref={ref} className={cn("sticky top-0 z-10 bg-card", className)} {...props} />
 ));
 TableHeader.displayName = "TableHeader";
 
@@ -48,7 +44,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
     <tr
       ref={ref}
       className={cn(
-        "border-b border-border/60 transition-colors duration-150 hover:bg-surface-subtle data-[state=selected]:bg-primary-soft",
+        "border-b border-border transition-colors duration-150 hover:bg-surface-subtle data-[state=selected]:bg-primary-soft",
         className,
       )}
       {...props}
@@ -64,7 +60,7 @@ const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-9 px-3 text-left align-middle text-xs font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+      "h-12 whitespace-nowrap px-2 text-left align-middle text-sm xl:px-3 font-medium first:pl-6 last:pr-6 text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
       className,
     )}
     {...props}
@@ -79,7 +75,7 @@ const TableCell = React.forwardRef<
   <td
     ref={ref}
     className={cn(
-      "px-3 py-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+      "px-2 py-3.5 xl:px-3 align-middle first:pl-6 last:pr-6 [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
       className,
     )}
     {...props}

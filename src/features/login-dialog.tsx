@@ -133,9 +133,7 @@ export function GoogleButton({
     };
   }, [navigate]);
   return error ? (
-    <p className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-      {error}
-    </p>
+    <p className="rounded-2xl bg-danger-soft p-4 text-sm text-destructive">{error}</p>
   ) : (
     <div className="relative">
       <div ref={ref} className="flex min-h-11 w-full justify-center" aria-busy={pending} />

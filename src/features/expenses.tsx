@@ -126,7 +126,7 @@ export function ExpensesPage() {
         <div aria-busy="true" aria-label="Loading expenses">
           <div className="mb-6 metric-grid">
             {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-24 rounded-2xl" />
+              <Skeleton key={i} className="h-24 rounded-3xl" />
             ))}
           </div>
           <div className="space-y-2">
@@ -143,7 +143,7 @@ export function ExpensesPage() {
       );
     return (
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="mb-6">
+        <TabsList>
           <TabsTrigger value="expenses">All Expenses</TabsTrigger>
           <TabsTrigger value="subscriptions">Subscriptions</TabsTrigger>
         </TabsList>
@@ -243,200 +243,190 @@ function ExpensesTab({ canEdit }: { canEdit: boolean }) {
 
   return (
     <>
-      <div className="mb-8 metric-grid">
-        <Metric label="Approved spend" value={money(sum(approved))} />
+      <div className="mb-6 metric-grid">
+        <Metric tone="lead" label="Approved spend" value={money(sum(approved))} />
         <Metric label="Project expenses" value={money(sum(approved.filter((e) => e.project)))} />
         <Metric label="Agency overhead" value={money(sum(approved.filter((e) => !e.project)))} />
         <Metric label="Recurring" value={`${money(monthlyRecurring)}/mo`} />
         {canReviewExpenses && pending.length > 0 && (
-          <Metric label="Awaiting approval" value={`${pending.length} · ${money(sum(pending))}`} />
+          <Metric
+            tone="wait"
+            label={`Awaiting approval (${pending.length})`}
+            value={money(sum(pending))}
+          />
         )}
       </div>
-      <Section title="All expenses">
-        <div className="toolbar">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              className="w-56 pl-9"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search expenses…"
-              aria-label="Search expenses"
-            />
-          </div>
-          <SearchableSelect
-            variant="filter"
-            clearable
-            aria-label="Category"
-            placeholder="All categories"
-            options={[...EXPENSE_CATEGORIES]}
-            value={category}
-            onChange={setCategory}
+      <div className="toolbar">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            className="w-56 pl-9"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search expenses…"
+            aria-label="Search expenses"
           />
-          <SearchableSelect
-            variant="filter"
-            clearable
-            aria-label="Project"
-            placeholder="All projects"
-            searchPlaceholder="Search projects…"
-            options={[
-              { value: OVERHEAD, label: "Agency overhead" },
-              ...projects.map((p) => ({ value: p.id, label: p.name })),
-            ]}
-            value={project}
-            onChange={setProject}
-          />
-          <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger className="w-36" aria-label="Status">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
-              {EXPENSE_STATUSES.map((s) => (
-                <SelectItem key={s} value={s}>
-                  {s}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <DateRangePicker value={range} onChange={setRange} />
-          {filtered && (
-            <Button variant="ghost" onClick={clear}>
+        </div>
+        <SearchableSelect
+          variant="filter"
+          clearable
+          aria-label="Category"
+          placeholder="All categories"
+          options={[...EXPENSE_CATEGORIES]}
+          value={category}
+          onChange={setCategory}
+        />
+        <SearchableSelect
+          variant="filter"
+          clearable
+          aria-label="Project"
+          placeholder="All projects"
+          searchPlaceholder="Search projects…"
+          options={[
+            { value: OVERHEAD, label: "Agency overhead" },
+            ...projects.map((p) => ({ value: p.id, label: p.name })),
+          ]}
+          value={project}
+          onChange={setProject}
+        />
+        <Select value={status} onValueChange={setStatus}>
+          <SelectTrigger className="w-36" aria-label="Status">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All statuses</SelectItem>
+            {EXPENSE_STATUSES.map((s) => (
+              <SelectItem key={s} value={s}>
+                {s}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <DateRangePicker value={range} onChange={setRange} />
+        {filtered && (
+          <Button variant="ghost" onClick={clear}>
+            Clear filters
+          </Button>
+        )}
+      </div>
+      <div className="desktop-table">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Expense</TableHead>
+              <TableHead>Category</TableHead>
+              <TableHead>Project</TableHead>
+              <TableHead className="text-right">Amount</TableHead>
+              <TableHead>Date</TableHead>
+              <TableHead>Recurring</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="w-8">
+                <span className="sr-only">Receipt</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={8} className="py-10 text-center text-sm text-muted-foreground">
+                  No expenses match these filters.{" "}
+                  <Button variant="link" className="h-auto p-0" onClick={clear}>
+                    Clear filters
+                  </Button>
+                </TableCell>
+              </TableRow>
+            )}
+            {rows.map((e) => (
+              <TableRow key={e.slug} className="cursor-pointer" onClick={() => setSelected(e.slug)}>
+                <TableCell>
+                  <button
+                    type="button"
+                    className="text-left font-medium hover:text-primary"
+                    onClick={(ev) => {
+                      ev.stopPropagation();
+                      setSelected(e.slug);
+                    }}
+                  >
+                    {e.title}
+                  </button>
+                  {e.vendor && (
+                    <small className="block text-xs text-muted-foreground">{e.vendor}</small>
+                  )}
+                </TableCell>
+                <TableCell>{e.category}</TableCell>
+                <TableCell>
+                  {e.projectName || <span className="text-muted-foreground">Agency overhead</span>}
+                </TableCell>
+                <TableCell className="num">{cash(e.amount)}</TableCell>
+                <TableCell className="whitespace-nowrap tabular-nums">
+                  {formatDisplayDate(e.date)}
+                </TableCell>
+                <TableCell>
+                  {e.isRecurring ? (
+                    <span className="inline-flex items-center gap-1 text-sm">
+                      <Repeat className="size-3.5 text-primary" /> {e.subscriptionName}
+                    </span>
+                  ) : (
+                    <span className="text-muted-foreground">No</span>
+                  )}
+                </TableCell>
+                <TableCell>
+                  <Status>{e.status}</Status>
+                </TableCell>
+                <TableCell>
+                  {e.receiptUrl && (
+                    <Paperclip className="size-4 text-muted-foreground" aria-label="Has receipt" />
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      <div className="mobile-list space-y-3">
+        {rows.length === 0 && (
+          <p className="py-10 text-center text-sm text-muted-foreground">
+            No expenses match these filters.{" "}
+            <Button variant="link" className="h-auto p-0" onClick={clear}>
               Clear filters
             </Button>
-          )}
-        </div>
-        <div className="desktop-table">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Expense</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Project</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Recurring</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="w-8">
-                  <span className="sr-only">Receipt</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.length === 0 && (
-                <TableRow>
-                  <TableCell
-                    colSpan={8}
-                    className="py-10 text-center text-sm text-muted-foreground"
-                  >
-                    No expenses match these filters.{" "}
-                    <Button variant="link" className="h-auto p-0" onClick={clear}>
-                      Clear filters
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              )}
-              {rows.map((e) => (
-                <TableRow
-                  key={e.slug}
-                  className="cursor-pointer"
-                  onClick={() => setSelected(e.slug)}
-                >
-                  <TableCell>
-                    <button
-                      type="button"
-                      className="text-left font-medium hover:text-primary"
-                      onClick={(ev) => {
-                        ev.stopPropagation();
-                        setSelected(e.slug);
-                      }}
-                    >
-                      {e.title}
-                    </button>
-                    {e.vendor && (
-                      <small className="block text-xs text-muted-foreground">{e.vendor}</small>
-                    )}
-                  </TableCell>
-                  <TableCell>{e.category}</TableCell>
-                  <TableCell>
-                    {e.projectName || (
-                      <span className="text-muted-foreground">Agency overhead</span>
-                    )}
-                  </TableCell>
-                  <TableCell className="num">{cash(e.amount)}</TableCell>
-                  <TableCell className="whitespace-nowrap tabular-nums">
-                    {formatDisplayDate(e.date)}
-                  </TableCell>
-                  <TableCell>
-                    {e.isRecurring ? (
-                      <span className="inline-flex items-center gap-1 text-sm">
-                        <Repeat className="size-3.5 text-primary" /> {e.subscriptionName}
-                      </span>
-                    ) : (
-                      <span className="text-muted-foreground">No</span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <Status>{e.status}</Status>
-                  </TableCell>
-                  <TableCell>
-                    {e.receiptUrl && (
-                      <Paperclip
-                        className="size-4 text-muted-foreground"
-                        aria-label="Has receipt"
-                      />
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-        <div className="mobile-list space-y-3">
-          {rows.length === 0 && (
-            <p className="py-10 text-center text-sm text-muted-foreground">
-              No expenses match these filters.{" "}
-              <Button variant="link" className="h-auto p-0" onClick={clear}>
-                Clear filters
-              </Button>
-            </p>
-          )}
-          {rows.map((expense) => (
-            <button
-              key={expense.slug}
-              type="button"
-              className="block w-full text-left"
-              onClick={() => setSelected(expense.slug)}
-            >
-              <MobileCard>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate font-medium">{expense.title}</p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {expense.vendor || expense.category}
-                    </p>
-                  </div>
-                  <span className="num font-semibold">{cash(expense.amount)}</span>
+          </p>
+        )}
+        {rows.map((expense) => (
+          <button
+            key={expense.slug}
+            type="button"
+            className="block w-full text-left"
+            onClick={() => setSelected(expense.slug)}
+          >
+            <MobileCard>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate font-medium">{expense.title}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {expense.vendor || expense.category}
+                  </p>
                 </div>
-                <dl className="mt-4 grid grid-cols-2 gap-3">
-                  <MobileField label="Category">{expense.category}</MobileField>
-                  <MobileField label="Project">
-                    {expense.projectName || "Agency overhead"}
-                  </MobileField>
-                  <MobileField label="Date">{formatDisplayDate(expense.date)}</MobileField>
-                  <MobileField label="Recurring">
-                    {expense.isRecurring ? expense.subscriptionName : "No"}
-                  </MobileField>
-                  <MobileField label="Status">
-                    <Status>{expense.status}</Status>
-                  </MobileField>
-                  {expense.receiptUrl && <MobileField label="Receipt">Attached</MobileField>}
-                </dl>
-              </MobileCard>
-            </button>
-          ))}
-        </div>
-      </Section>
+                <span className="num font-semibold">{cash(expense.amount)}</span>
+              </div>
+              <dl className="mt-4 grid grid-cols-2 gap-3">
+                <MobileField label="Category">{expense.category}</MobileField>
+                <MobileField label="Project">
+                  {expense.projectName || "Agency overhead"}
+                </MobileField>
+                <MobileField label="Date">{formatDisplayDate(expense.date)}</MobileField>
+                <MobileField label="Recurring">
+                  {expense.isRecurring ? expense.subscriptionName : "No"}
+                </MobileField>
+                <MobileField label="Status">
+                  <Status>{expense.status}</Status>
+                </MobileField>
+                {expense.receiptUrl && <MobileField label="Receipt">Attached</MobileField>}
+              </dl>
+            </MobileCard>
+          </button>
+        ))}
+      </div>
       <ExpenseSheet expense={current} onClose={() => setSelected(null)} />
     </>
   );
@@ -494,7 +484,7 @@ function ExpenseSheet({ expense, onClose }: { expense: ExpenseItem | null; onClo
                 </span>
               </div>
             )}
-            <dl className="mt-6 divide-y border-y text-sm">
+            <dl className="mt-6 divide-y text-sm">
               {(
                 [
                   ["Category", expense.category],
@@ -848,7 +838,7 @@ function SubscriptionsTab({ canEdit }: { canEdit: boolean }) {
 
   return (
     <>
-      <div className="mb-8 metric-grid">
+      <div className="mb-6 metric-grid">
         <BreakdownCard
           label="Total cost"
           rows={[
@@ -879,45 +869,50 @@ function SubscriptionsTab({ canEdit }: { canEdit: boolean }) {
           empty={summary ? "No upcoming renewals" : "—"}
         />
       </div>
-      <Section title="Subscriptions" subtitle="Recurring agency software and services">
-        <div className="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 xl:grid-cols-4">
-          {subscriptionList.map((s) => (
-            <Button
-              variant="ghost"
-              className="h-auto min-w-0 justify-start rounded-none bg-card p-5 text-left hover:bg-accent"
+      <h2 className="sr-only">Subscriptions</h2>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {subscriptionList.map((s) => {
+          const days = daysUntil(s.nextRenewal);
+          const active = s.status === "Active";
+          const soon = active && days >= 0 && days <= 7;
+          return (
+            <button
+              type="button"
               onClick={() => setSelected(s.slug)}
               key={s.slug}
+              className={cn(
+                "flex min-h-48 min-w-0 cursor-pointer flex-col rounded-3xl p-5 text-left transition-[translate] duration-200 hover:-translate-y-1 motion-reduce:transition-none",
+                !active ? "bg-tile-idle" : soon ? "bg-tile-wait" : "bg-card",
+              )}
             >
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center justify-between gap-2">
-                  <b className="truncate">{s.name}</b>
-                  {s.status !== "Active" && <Status>{s.status}</Status>}
+              <span className="flex w-full items-start justify-between gap-2">
+                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-foreground text-lg font-extrabold text-white">
+                  {s.name.charAt(0).toUpperCase()}
                 </span>
-                <small className="mt-1 block text-muted-foreground">
-                  {s.status !== "Active"
-                    ? `${s.status} · ${s.vendor || s.category}`
-                    : isOneTime(s)
-                      ? `${daysUntil(s.nextRenewal) > 0 ? "Due" : "Paid"} ${formatDisplayDate(s.nextRenewal)}${
-                          s.nextPaymentDate
-                            ? ` · Next payment ${formatDisplayDate(s.nextPaymentDate)}`
-                            : ""
-                        }`
-                      : `Renews ${formatDisplayDate(s.nextRenewal)}`}
-                </small>
-                <span className="mt-5 flex items-center justify-between">
-                  <strong className="font-mono text-lg">
-                    {cash(s.amount)}
-                    <small className="font-sans font-normal text-muted-foreground">
-                      {CYCLE_SUFFIX[s.billingCycle]}
-                    </small>
-                  </strong>
-                  <ArrowRight className="size-4 text-muted-foreground" />
-                </span>
+                {!active && <Status>{s.status}</Status>}
               </span>
-            </Button>
-          ))}
-        </div>
-      </Section>
+              <b className="mt-3 block w-full truncate text-lg font-bold">{s.name}</b>
+              <span className="block w-full text-sm text-foreground/75">
+                {!active
+                  ? s.vendor || s.category
+                  : isOneTime(s)
+                    ? `${days > 0 ? "Due" : "Paid"} ${formatDisplayDate(s.nextRenewal)}${
+                        s.nextPaymentDate
+                          ? `, next payment ${formatDisplayDate(s.nextPaymentDate)}`
+                          : ""
+                      }`
+                    : `Renews ${formatDisplayDate(s.nextRenewal)}`}
+              </span>
+              <strong className="mt-auto block pt-4 text-3xl font-extrabold tracking-tight">
+                {cash(s.amount)}
+                <span className="text-base font-medium text-foreground/75">
+                  {CYCLE_SUFFIX[s.billingCycle]}
+                </span>
+              </strong>
+            </button>
+          );
+        })}
+      </div>
       <SubscriptionSheet
         subscription={current}
         canEdit={canEdit}
@@ -938,14 +933,14 @@ function BreakdownCard({
   empty?: string;
 }) {
   return (
-    <div className="min-w-0 rounded-2xl border bg-card px-4 py-3.5">
+    <div className="min-w-0 rounded-3xl bg-card p-5">
       <p className="truncate text-sm font-medium text-muted-foreground">{label}</p>
       {rows.length ? (
-        <dl className="mt-1.5 grid gap-1">
+        <dl className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-1.5">
           {rows.map(([k, v]) => (
             <div key={k} className="flex items-baseline justify-between gap-3">
               <dt className="min-w-0 truncate text-sm text-muted-foreground">{k}</dt>
-              <dd className="shrink-0 font-mono text-sm font-semibold tabular-nums">{v}</dd>
+              <dd className="shrink-0 text-lg font-bold tabular-nums">{v}</dd>
             </div>
           ))}
         </dl>
@@ -1013,7 +1008,7 @@ function SubscriptionSheet({
                 <b>{s.status}.</b> No renewals are recorded while it isn't active.
               </div>
             )}
-            <dl className="mt-6 divide-y border-y text-sm">
+            <dl className="mt-6 divide-y text-sm">
               {(
                 [
                   ...(isOneTime(s)
@@ -1575,12 +1570,12 @@ function Empty({
   action?: ReactNode;
 }) {
   return (
-    <div className="rounded-2xl bg-card p-12 text-center shadow-card">
-      <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary-soft text-primary [&_svg]:size-6">
+    <div className="rounded-3xl bg-card p-12 text-center">
+      <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-tile-plan text-foreground [&_svg]:size-7">
         {icon}
       </span>
-      <h2 className="mt-4 font-display text-lg font-semibold">{title}</h2>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">{text}</p>
+      <h2 className="mt-5 text-2xl font-bold tracking-tight">{title}</h2>
+      <p className="mx-auto mt-2 max-w-md text-base text-muted-foreground">{text}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
   );

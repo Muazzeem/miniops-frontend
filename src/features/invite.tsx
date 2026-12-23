@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, CheckCircle2, Clock3, MailX, UserRound, XCircle } from "lucide-react";
 import { toast } from "sonner";
+import { Brand } from "@/components/ui/brand";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDisplayDate, toIso } from "@/components/miniops/date-time";
@@ -22,9 +23,9 @@ export function InvitePage({ token }: { token: string }) {
     <main className="min-h-screen bg-background px-4 py-10 sm:grid sm:place-items-center">
       <div className="w-full max-w-md">
         <div className="mb-8 flex items-center justify-center">
-          <img src="/miniops-logo.png" alt="MiniOps" className="h-9 w-auto" />
+          <Brand />
         </div>
-        <section className="rounded-2xl bg-card p-6 shadow-card sm:p-8">
+        <section className="rounded-3xl bg-card p-6 sm:p-8">
           {query.isPending ? (
             <div aria-busy="true" aria-label="Loading invitation" className="space-y-4">
               <Skeleton className="mx-auto size-12 rounded-full" />
@@ -55,7 +56,7 @@ export function InvitePage({ token }: { token: string }) {
           )}
         </section>
         <p className="mt-5 text-center text-xs text-muted-foreground">
-          MiniOps · Know exactly where your agency makes money.
+          Know exactly where your agency makes money.
         </p>
       </div>
     </main>

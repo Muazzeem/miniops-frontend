@@ -448,14 +448,14 @@ export const Status = StatusPill;
 
 /** One card in the phone list that replaces a table on small screens. */
 export function MobileCard({ children }: { children: ReactNode }) {
-  return <div className="rounded-2xl border bg-card p-4">{children}</div>;
+  return <div className="rounded-3xl bg-card p-5">{children}</div>;
 }
 
 /** A small label with its value, shown inside a MobileCard. */
 export function MobileField({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className="mt-0.5 truncate text-sm font-medium">{children}</dd>
     </div>
   );

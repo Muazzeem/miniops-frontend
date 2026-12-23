@@ -736,13 +736,15 @@ export type DataKey =
 /** What each page shows (first match wins; a trailing "/" means "and everything below"). */
 const ROUTE_NEEDS: [string, DataKey[]][] = [
   ["/app", ["projects", "tasks", "members", "expenses", "time"]],
-  ["/projects/", ["projects", "clients", "tasks", "members"]],
-  ["/projects", ["projects", "clients"]],
+  ["/projects/", ["projects", "clients", "tasks", "members", "time", "expenses"]],
+  ["/projects", ["projects", "clients", "tasks", "members"]],
   ["/tasks", ["tasks", "projects", "members"]],
   ["/time", ["time", "projects", "members"]],
-  ["/clients", ["clients", "projects"]],
-  ["/team", ["members", "invitations"]],
+  ["/clients", ["clients", "projects", "tasks", "members"]],
+  ["/team", ["members", "invitations", "time"]],
   ["/expenses", ["expenses", "projects"]],
+  // The people you can message.
+  ["/chat", ["members"]],
   ["/settings", ["members", "invitations"]],
   ["/reports", ["members", "expenses"]],
   ["/billing", ["members", "expenses"]],
@@ -755,7 +757,7 @@ const ROUTE_NEEDS: [string, DataKey[]][] = [
   ["/employee/team", ["members", "tasks"]],
   ["/employee/activity", []],
   ["/employee/notifications", []],
-  ["/employee/chat", []],
+  ["/employee/chat", ["members"]],
   ["/employee/profile", []],
   ["/employee/settings", []],
   ["/employee", ["tasks", "time", "projects", "members"]],

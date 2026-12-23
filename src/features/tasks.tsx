@@ -29,6 +29,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Segmented } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
@@ -76,6 +77,7 @@ import {
   TaskStatus as TaskStatusPill,
 } from "@/components/miniops/inline-edit";
 import { MobileCard, MobileField, PageHeader, Status } from "@/components/miniops/core";
+import { UserAvatar } from "@/components/miniops/header";
 import { Section } from "@/components/miniops/forms";
 import { RichText, RichTextEditor } from "@/components/miniops/rich-text";
 import { SearchableSelect } from "@/components/miniops/select-search";
@@ -94,6 +96,7 @@ import {
   type TaskPriority,
   type TaskStatus,
 } from "@/lib/api";
+import { STATUS_COLUMN } from "@/lib/status-column";
 import { cn } from "@/lib/utils";
 import { ErrorState, NoAccess, SignInPrompt } from "./projects";
 import { useMiniOps, useTaskTags, type TaskInput, type TaskItem } from "./store";
@@ -220,25 +223,17 @@ export function Tasks() {
     return (
       <>
         <div className="toolbar justify-between">
-          <div className="flex flex-wrap gap-2">
-            {(
-              [
-                ["list", "List", <List key="i" />],
-                ["board", "Board", <LayoutGrid key="i" />],
-                ["calendar", "Calendar", <CalendarDays key="i" />],
-                ["report", "Report", <ChartColumn key="i" />],
-              ] as const
-            ).map(([key, label, icon]) => (
-              <Button
-                key={key}
-                variant={view === key ? "selected" : "ghost"}
-                onClick={() => setView(key)}
-                aria-pressed={view === key}
-              >
-                {icon} {label}
-              </Button>
-            ))}
-          </div>
+          <Segmented
+            label="View"
+            value={view}
+            onChange={setView}
+            options={[
+              { value: "list", label: "List", icon: <List /> },
+              { value: "board", label: "Board", icon: <LayoutGrid /> },
+              { value: "calendar", label: "Calendar", icon: <CalendarDays /> },
+              { value: "report", label: "Report", icon: <ChartColumn /> },
+            ]}
+          />
           <div className="flex flex-wrap gap-2">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -326,7 +321,7 @@ export function Tasks() {
         {view === "report" ? (
           <TaskReport filters={serverFilters} />
         ) : rows.length === 0 ? (
-          <div className="rounded-2xl bg-card p-10 text-center shadow-card">
+          <div className="rounded-3xl bg-card p-10 text-center">
             <p className="font-medium">No tasks match these filters.</p>
             <Button variant="link" onClick={clearFilters}>
               Clear filters
@@ -429,13 +424,19 @@ function Assignees({ task }: { task: TaskItem }) {
     task.assigneeName ||
     [...new Set(task.subtasks.map((s) => s.assigneeName).filter(Boolean))].join(", ");
   return (
-    <span>
-      {names || <span className="text-muted-foreground">Unassigned</span>}
-      {task.subtasks.length > 0 && (
-        <small className="block text-xs text-muted-foreground">
-          {done}/{task.subtasks.length} sub-tasks done
-        </small>
+    <span className="flex items-center gap-2.5">
+      {task.assigneeName && (
+        <UserAvatar id={String(task.assignee)} name={task.assigneeName} className="max-md:hidden" />
       )}
+      {/* Between tablet and small laptop the avatar stands in for the name. */}
+      <span className={cn(task.assigneeName && "md:max-xl:sr-only")} title={names}>
+        {names || <span className="text-muted-foreground">Unassigned</span>}
+        {task.subtasks.length > 0 && (
+          <small className="block text-xs text-muted-foreground">
+            {done}/{task.subtasks.length} sub-tasks done
+          </small>
+        )}
+      </span>
     </span>
   );
 }
@@ -445,7 +446,7 @@ function TaskLink({ task, className }: { task: TaskItem; className?: string }) {
     <Link
       to="/tasks/$taskSlug"
       params={{ taskSlug: task.slug }}
-      className={cn("font-medium hover:text-primary", className)}
+      className={cn("font-semibold hover:text-primary", className)}
     >
       {task.title}
     </Link>
@@ -687,8 +688,9 @@ function TaskBoard({ rows, canEdit }: { rows: TaskItem[]; canEdit: boolean }) {
           <div
             key={status}
             className={cn(
-              "rounded-xl bg-muted/60 p-3 transition-shadow",
-              over === status && "ring-2 ring-primary/40",
+              "min-w-0 rounded-3xl p-3 transition-shadow",
+              STATUS_COLUMN[status],
+              over === status && "ring-4 ring-primary/50",
             )}
             onDragOver={(e) => {
               if (!canEdit) return;
@@ -698,9 +700,11 @@ function TaskBoard({ rows, canEdit }: { rows: TaskItem[]; canEdit: boolean }) {
             onDragLeave={() => setOver((s) => (s === status ? null : s))}
             onDrop={(e) => void drop(e, status)}
           >
-            <h2 className="mb-3 flex justify-between text-sm font-semibold">
+            <h2 className="mb-3 flex items-center justify-between px-2 pt-1 text-lg font-bold">
               {status}
-              <span className="text-muted-foreground">{column.length}</span>
+              <span className="text-3xl font-extrabold leading-none tracking-tight">
+                {column.length}
+              </span>
             </h2>
             <div className="space-y-2">
               {column.map((t) => (
@@ -709,29 +713,36 @@ function TaskBoard({ rows, canEdit }: { rows: TaskItem[]; canEdit: boolean }) {
                   draggable={canEdit && t.canEdit && !t.subtasks.length}
                   onDragStart={(e) => e.dataTransfer.setData("text/plain", t.slug)}
                   className={cn(
-                    "rounded-lg border bg-card p-3 shadow-xs",
+                    "rounded-2xl bg-card p-4",
                     canEdit &&
                       t.canEdit &&
                       !t.subtasks.length &&
                       "cursor-grab active:cursor-grabbing",
                   )}
                 >
-                  <TaskLink task={t} className="text-sm" />
+                  <div className="flex items-start justify-between gap-2">
+                    <TaskLink task={t} className="min-w-0 text-base leading-snug" />
+                    {t.assigneeName && (
+                      <span title={t.assigneeName} className="shrink-0">
+                        <UserAvatar id={String(t.assignee)} name={t.assigneeName} />
+                        <span className="sr-only">{t.assigneeName}</span>
+                      </span>
+                    )}
+                  </div>
                   <TagList tags={t.tags} className="mt-1.5" />
                   <p className="mt-1 text-xs text-muted-foreground">
                     {t.projectName || "No project"}
-                    {t.assigneeName && ` · ${t.assigneeName}`}
                     {t.subtasks.length > 0 &&
-                      ` · ${t.subtasks.filter((s) => s.status === "Done").length}/${t.subtasks.length} sub-tasks done`}
+                      `, ${t.subtasks.filter((s) => s.status === "Done").length}/${t.subtasks.length} sub-tasks done`}
                   </p>
-                  <div className="mt-3 flex items-center justify-between text-xs">
+                  <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs">
                     <TaskPriorityPill task={t} />
                     <DueDate task={t} />
                   </div>
                 </div>
               ))}
               {column.length === 0 && (
-                <p className="rounded-lg border border-dashed p-4 text-center text-xs text-muted-foreground">
+                <p className="rounded-2xl border-2 border-dashed border-foreground/20 px-4 py-8 text-center text-sm font-medium text-foreground/70">
                   {canEdit ? "Drop a task here" : "No tasks"}
                 </p>
               )}
@@ -769,9 +780,11 @@ function TaskCalendar({ rows }: { rows: TaskItem[] }) {
   const shift = (n: number) => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + n, 1));
 
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b p-4">
-        <b>{month.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</b>
+    <div className="overflow-hidden rounded-3xl bg-card p-4 md:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
+        <b className="text-2xl font-bold tracking-tight">
+          {month.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+        </b>
         <div className="flex items-center gap-2">
           {undated > 0 && (
             <small className="mr-2 text-muted-foreground">{undated} without a due date</small>
@@ -800,9 +813,9 @@ function TaskCalendar({ rows }: { rows: TaskItem[] }) {
         </div>
       </div>
       <div className="overflow-x-auto">
-        <div className="grid min-w-[560px] grid-cols-7">
+        <div className="grid min-w-[640px] grid-cols-7 gap-1.5">
           {WEEKDAYS.map((d) => (
-            <div key={d} className="border-b p-2 text-xs font-medium text-muted-foreground">
+            <div key={d} className="px-2 text-sm font-medium text-muted-foreground">
               {d}
             </div>
           ))}
@@ -812,13 +825,14 @@ function TaskCalendar({ rows }: { rows: TaskItem[] }) {
               <div
                 key={d.iso}
                 className={cn(
-                  "min-h-24 border-b border-r p-1.5 text-xs",
-                  !d.inMonth && "bg-muted/40 text-muted-foreground",
+                  "min-h-28 rounded-2xl bg-surface-subtle p-1.5 text-xs",
+                  !d.inMonth && "bg-transparent text-muted-foreground",
+                  d.iso === today && "bg-primary-soft",
                 )}
               >
                 <span
                   className={cn(
-                    "inline-grid size-6 place-items-center rounded-full",
+                    "inline-grid size-7 place-items-center rounded-full text-sm font-semibold",
                     d.iso === today && "bg-primary font-semibold text-primary-foreground",
                   )}
                 >
@@ -832,12 +846,12 @@ function TaskCalendar({ rows }: { rows: TaskItem[] }) {
                       params={{ taskSlug: t.slug }}
                       title={t.title}
                       className={cn(
-                        "block truncate rounded px-1.5 py-1 hover:ring-1 hover:ring-primary/40",
+                        "block truncate rounded-lg px-2 py-1 font-semibold hover:ring-2 hover:ring-primary/40",
                         t.status === "Done"
-                          ? "bg-muted text-muted-foreground line-through"
+                          ? "bg-tile-good line-through"
                           : t.isOverdue
-                            ? "bg-danger-soft text-destructive"
-                            : "bg-accent text-accent-foreground",
+                            ? "bg-tile-late"
+                            : "bg-tile-plan",
                       )}
                     >
                       {t.title}
@@ -860,12 +874,12 @@ function TaskCalendar({ rows }: { rows: TaskItem[] }) {
 
 function EmptyTasks({ canEdit }: { canEdit: boolean }) {
   return (
-    <div className="rounded-2xl bg-card p-12 text-center shadow-card">
-      <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary-soft text-primary">
-        <ClipboardList className="size-6" />
+    <div className="rounded-3xl bg-card p-12 text-center">
+      <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-tile-plan text-foreground">
+        <ClipboardList className="size-7" />
       </span>
-      <h2 className="mt-4 font-display text-lg font-semibold">No tasks yet</h2>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
+      <h2 className="mt-5 text-2xl font-bold tracking-tight">No tasks yet</h2>
+      <p className="mx-auto mt-2 max-w-md text-base text-muted-foreground">
         Add a task, assign it to someone, and give it a due date to keep work moving.
       </p>
       {canEdit && (
@@ -897,8 +911,8 @@ export function TaskDetail({ slug }: { slug: string }) {
     );
   if (!task)
     return (
-      <div className="rounded-2xl bg-card p-12 text-center shadow-card">
-        <h1 className="font-display text-xl font-semibold">Task not found</h1>
+      <div className="rounded-3xl bg-card p-12 text-center">
+        <h1 className="text-2xl font-bold tracking-tight">Task not found</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           It may have been deleted, or it belongs to another workspace.
         </p>
@@ -921,7 +935,7 @@ export function TaskDetail({ slug }: { slug: string }) {
         }
         action={(task.canEdit || task.canDelete) && <TaskActions task={task} />}
       />
-      <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
+      <div className="grid items-start gap-4 lg:grid-cols-[2fr_1fr]">
         <Section title="Description">
           <RichText
             html={task.description}
@@ -974,6 +988,12 @@ export function TaskDetail({ slug }: { slug: string }) {
   );
 }
 
+function SubtaskStatus({ slug, status }: { slug: string; status: string }) {
+  const { taskList } = useMiniOps();
+  const item = taskList.find((t) => t.slug === slug);
+  return item ? <TaskStatusPill task={item} /> : <Status>{status}</Status>;
+}
+
 /** A task's sub-tasks, each with its own assignee, status and deadline. */
 function Subtasks({ task }: { task: TaskItem }) {
   const { rescheduleTask } = useMiniOps();
@@ -1005,7 +1025,7 @@ function Subtasks({ task }: { task: TaskItem }) {
           </TaskFormDialog>
         )
       }
-      className="mt-8"
+      className="mt-4"
     >
       {task.subtasks.length > 0 && (
         <Table>
@@ -1033,7 +1053,7 @@ function Subtasks({ task }: { task: TaskItem }) {
                   {s.assigneeName || <span className="text-muted-foreground">Unassigned</span>}
                 </TableCell>
                 <TableCell>
-                  <Status>{s.status}</Status>
+                  <SubtaskStatus slug={s.slug} status={s.status} />
                 </TableCell>
                 <TableCell className="w-52">
                   {task.canEdit ? (
