@@ -901,7 +901,7 @@ function SubscriptionsTab({ canEdit }: { canEdit: boolean }) {
                       }`
                     : `Renews ${formatDisplayDate(s.nextRenewal)}`}
               </span>
-              <strong className="mt-auto block pt-4 text-3xl font-extrabold tracking-tight">
+              <strong className="mt-auto block pt-4 text-3xl figure">
                 {cash(s.amount)}
                 <span className="text-base font-medium text-muted-foreground">
                   {CYCLE_SUFFIX[s.billingCycle]}
@@ -938,7 +938,7 @@ function BreakdownCard({
           {rows.map(([k, v]) => (
             <div key={k} className="flex items-baseline justify-between gap-3">
               <dt className="min-w-0 truncate text-sm text-muted-foreground">{k}</dt>
-              <dd className="shrink-0 text-lg font-bold tabular-nums">{v}</dd>
+              <dd className="shrink-0 text-lg font-medium tabular-nums">{v}</dd>
             </div>
           ))}
         </dl>

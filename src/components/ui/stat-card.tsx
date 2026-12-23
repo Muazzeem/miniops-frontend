@@ -32,7 +32,7 @@ export function StatCard({
       {/* Scales with the tile, so long amounts such as "BDT 2,500,000" still fit. */}
       <strong
         className={cn(
-          "mt-auto block truncate pt-4 text-[clamp(1.375rem,14cqw,2.5rem)] font-extrabold leading-tight tracking-tight tabular-nums",
+          "mt-auto block truncate pt-4 text-[clamp(1.375rem,14cqw,2.5rem)] figure leading-tight tabular-nums",
           tone === "late" && "text-destructive",
         )}
       >

@@ -255,9 +255,7 @@ function WeekHours({ hours, capacity }: { hours: number; capacity: number }) {
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-3xl font-extrabold leading-none tracking-tight">
-          {fmtHours(hours)}
-        </span>
+        <span className="text-3xl figure leading-none">{fmtHours(hours)}</span>
         <span className="text-sm font-medium">
           {capacity ? `of ${capacity}h${over ? ", over capacity" : ""}` : "this week"}
         </span>

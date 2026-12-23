@@ -150,7 +150,7 @@ export function ProjectTile({
       <div className="mt-auto flex items-end justify-between gap-3 pt-5">
         <span className="relative z-10 flex">
           <ProjectProgressEdit project={p} shown={percent}>
-            <span className="text-5xl font-extrabold leading-none tracking-tighter">
+            <span className="text-5xl figure leading-none">
               {percent}
               <span className="text-2xl">%</span>
             </span>

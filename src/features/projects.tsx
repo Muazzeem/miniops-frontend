@@ -891,7 +891,7 @@ function ProjectProgressPanel({ project, className }: { project: Project; classN
       </div>
       <div className="mt-auto flex flex-wrap items-end justify-between gap-4 pt-6">
         <ProjectProgressEdit project={project} shown={percent}>
-          <span className="text-7xl font-extrabold leading-none tracking-tighter">
+          <span className="text-7xl figure leading-none">
             {percent}
             <span className="text-4xl">%</span>
           </span>

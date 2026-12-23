@@ -808,7 +808,7 @@ function BillingPanel() {
               {i === 1 && <Status>Current</Status>}
             </div>
             <p className="mt-4">
-              <b className="text-4xl font-extrabold tracking-tight">{p[1]}</b>
+              <b className="text-4xl figure">{p[1]}</b>
               <span className="text-sm text-muted-foreground">/month</span>
             </p>
             <p className="mt-2 text-sm text-muted-foreground">{p[2]}</p>

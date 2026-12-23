@@ -247,6 +247,12 @@
   border-radius: var(--radius-3xl);
   box-shadow: var(--shadow-soft);
 }
+/* Large numbers: progress, amounts, hours, counts. Their size gives the emphasis, so the weight
+   stays lighter than the headings. */
+@utility figure {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
 @utility field-label {
   font-size: 0.8125rem;
   line-height: 1.125rem;

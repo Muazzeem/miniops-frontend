@@ -324,7 +324,7 @@ export function HomePage() {
                           month: "short",
                         })}
                       </span>
-                      <span className="text-xl font-extrabold leading-none">
+                      <span className="text-xl figure leading-none">
                         {Number(t.dueDate!.slice(8))}
                       </span>
                     </span>
@@ -356,9 +356,7 @@ export function HomePage() {
             >
               <div className="px-6 pb-6">
                 <div className="flex items-end justify-between">
-                  <p className="text-5xl font-extrabold leading-none tracking-tighter">
-                    {fmtHours(hours)}
-                  </p>
+                  <p className="text-5xl figure leading-none">{fmtHours(hours)}</p>
                   <p className="text-xs text-muted-foreground">of {capacity}h capacity</p>
                 </div>
                 <WeeklyBars entries={weekEntries} />
@@ -550,12 +548,7 @@ const isLate = (p: MyProject) =>
 function TileProgress({ value, large = false }: { value: number; large?: boolean }) {
   return (
     <>
-      <p
-        className={cn(
-          "font-extrabold leading-none tracking-tighter",
-          large ? "text-7xl" : "text-5xl",
-        )}
-      >
+      <p className={cn("figure leading-none", large ? "text-7xl" : "text-5xl")}>
         {value}
         <span className={large ? "text-4xl" : "text-2xl"}>%</span>
       </p>
@@ -1175,7 +1168,7 @@ function TaskBoard({
         >
           <div className="mb-3 flex items-center justify-between px-2 pt-1">
             <h2 className="text-lg font-bold">{status}</h2>
-            <span className="text-3xl font-extrabold leading-none tracking-tight">
+            <span className="text-3xl figure leading-none">
               {tasks.filter((t) => t.status === status).length}
             </span>
           </div>

@@ -216,7 +216,7 @@ export function Landing() {
                     )}
                   </div>
                   <p className="mt-8">
-                    <b className="text-6xl font-extrabold tracking-tighter">{p[1]}</b>
+                    <b className="text-6xl figure">{p[1]}</b>
                     <span className="text-muted-foreground">/month</span>
                   </p>
                   <p className="mt-3 text-base text-muted-foreground">{p[2]}</p>
@@ -322,7 +322,7 @@ function DashboardPreview() {
                 <div className="flex items-center justify-between text-sm font-semibold">
                   Utilization <Gauge className="size-4" />
                 </div>
-                <b className="mt-3 block text-4xl font-extrabold tracking-tight">81.1%</b>
+                <b className="mt-3 block text-4xl figure">81.1%</b>
                 <div className="mt-3 h-3 overflow-hidden rounded-full bg-muted">
                   <div className="h-full w-4/5 rounded-full bg-primary" />
                 </div>
@@ -331,9 +331,7 @@ function DashboardPreview() {
                 <div className="flex items-center justify-between text-sm font-semibold">
                   Overdue tasks <Clock3 className="size-4" />
                 </div>
-                <b className="mt-3 block text-4xl font-extrabold tracking-tight text-destructive">
-                  3
-                </b>
+                <b className="mt-3 block text-4xl figure text-destructive">3</b>
                 <span className="mt-auto text-sm font-medium">need attention</span>
               </div>
             </div>

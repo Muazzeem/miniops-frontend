@@ -309,7 +309,7 @@ export function ProjectProgressEdit({
       </PopoverTrigger>
       <PopoverContent align="start" sideOffset={8} className={cn(PANEL, "w-72 p-5")}>
         <div className="flex items-center justify-between">
-          <span className="text-4xl font-extrabold tracking-tight">{draft}%</span>
+          <span className="text-4xl figure">{draft}%</span>
           <button
             type="button"
             onClick={() => save(draft, `Progress set to ${draft}%`)}

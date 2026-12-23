@@ -145,7 +145,7 @@ function ProjectBoard({ cards, members }: { cards: ProjectCard[]; members: Membe
     <section aria-label="Projects" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       <div className="flex flex-col rounded-3xl bg-card p-6 md:col-span-2 xl:col-span-1 xl:row-span-2">
         <h2 className="text-xl font-bold">All projects</h2>
-        <p className="mt-4 text-7xl font-extrabold leading-none tracking-tighter xl:mt-auto xl:text-8xl">
+        <p className="mt-4 text-7xl figure leading-none xl:mt-auto xl:text-8xl">
           {average}
           <span className="text-4xl xl:text-5xl">%</span>
         </p>

@@ -701,9 +701,7 @@ function TaskBoard({ rows, canEdit }: { rows: TaskItem[]; canEdit: boolean }) {
           >
             <h2 className="mb-3 flex items-center justify-between px-2 pt-1 text-lg font-bold">
               {status}
-              <span className="text-3xl font-extrabold leading-none tracking-tight">
-                {column.length}
-              </span>
+              <span className="text-3xl figure leading-none">{column.length}</span>
             </h2>
             <div className="space-y-2">
               {column.map((t) => (
