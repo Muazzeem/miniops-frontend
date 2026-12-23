@@ -254,7 +254,7 @@ export function NotificationFeed({
       className={cn(
         "h-control shrink-0 cursor-pointer rounded-full px-3.5 text-sm font-semibold transition-colors",
         filter === value
-          ? "bg-foreground text-white"
+          ? "bg-foreground text-background"
           : "bg-secondary text-secondary-foreground hover:bg-muted",
       )}
     >

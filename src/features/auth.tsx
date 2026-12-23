@@ -12,6 +12,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/ui/brand";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useMiniOps } from "@/features/store";
@@ -45,7 +46,7 @@ export function AuthShell({
   footer?: ReactNode;
 }) {
   return (
-    <div className="grid min-h-screen bg-background p-3 lg:grid-cols-2">
+    <div className="relative grid min-h-screen bg-background p-3 lg:grid-cols-2">
       <aside className="hidden flex-col justify-between overflow-hidden rounded-3xl bg-primary-soft p-10 lg:flex xl:p-14">
         <Link to="/" className="w-fit">
           <Brand />
@@ -54,6 +55,7 @@ export function AuthShell({
           Run your agency. Manage your team. Understand your numbers.
         </p>
       </aside>
+      <ThemeToggle className="absolute right-5 top-5" />
       <div className="grid place-items-center px-2 py-10 sm:px-4">
         <div className="w-full max-w-md">
           <Link to="/" className="mb-8 flex w-fit lg:hidden">

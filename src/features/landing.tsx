@@ -9,6 +9,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { projects, money } from "@/data/mock";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Status } from "@/components/miniops/core";
 import { LoginDialog } from "@/features/login-dialog";
 import { cn } from "@/lib/utils";
@@ -82,6 +83,7 @@ export function Landing() {
             >
               Employee sign in
             </Link>
+            <ThemeToggle />
             <LoginDialog />
             <Button asChild size="sm">
               <Link to="/app">
@@ -355,8 +357,8 @@ function DashboardPreview() {
           </div>
         </div>
       </div>
-      <div className="absolute -bottom-12 -left-6 hidden items-center gap-3 rounded-2xl bg-foreground px-4 py-3 text-white xl:flex">
-        <span className="grid size-9 place-items-center rounded-xl bg-white/15">
+      <div className="absolute -bottom-12 -left-6 hidden items-center gap-3 rounded-2xl bg-foreground px-4 py-3 text-background xl:flex">
+        <span className="grid size-9 place-items-center rounded-xl bg-background/15">
           <Clock3 className="size-4" />
         </span>
         <span>

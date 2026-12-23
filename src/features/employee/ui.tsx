@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { ViewSwitcher } from "@/components/miniops/view-switcher";
 import {
   Dialog,
@@ -143,8 +144,8 @@ function WorkspaceSwitcher() {
     .slice(0, 2)
     .toUpperCase();
   const badge = (
-    <span className="flex w-full items-center gap-2.5 rounded-2xl bg-secondary p-2 text-left">
-      <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-card text-sm font-bold">
+    <span className="flex w-full items-center gap-2.5 rounded-2xl bg-white/10 p-2 text-left text-white">
+      <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white text-sm font-bold text-sidebar">
         {initials}
       </span>
       <span className="min-w-0 flex-1">
@@ -217,12 +218,12 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
               wide ? "justify-between px-2" : "justify-center",
             )}
           >
-            <Brand compact={!wide} />
+            <Brand compact={!wide} className="text-white" />
             {wide && (
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-8 text-sidebar-foreground hover:bg-secondary hover:text-foreground"
+                className="size-8 text-sidebar-foreground outline-white! hover:bg-white/10 hover:text-white"
                 onClick={() => setCollapsed(true)}
                 aria-label="Collapse sidebar"
               >
@@ -234,7 +235,7 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
             <Button
               variant="ghost"
               size="icon"
-              className="mx-auto mb-2 size-8 text-sidebar-foreground hover:bg-secondary hover:text-foreground"
+              className="mx-auto mb-2 size-8 text-sidebar-foreground outline-white! hover:bg-white/10 hover:text-white"
               onClick={() => setCollapsed(false)}
               aria-label="Expand sidebar"
             >
@@ -283,6 +284,7 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
                   <Search />
                 </Button>
                 <ViewSwitcher currentView="employee" />
+                <ThemeToggle />
                 <NotificationMenu />
                 <ProfileMenu />
               </div>
@@ -322,12 +324,17 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
           </div>
         </main>
         <Sheet open={navOpen} onOpenChange={setNavOpen}>
-          <SheetContent side="left" className="flex w-72 flex-col border-0 bg-sidebar p-0">
+          <SheetContent
+            side="left"
+            className="flex w-72 flex-col border-0 bg-sidebar p-0 text-white"
+          >
             <SheetHeader className="p-5 text-left">
               <SheetTitle>
-                <Brand />
+                <Brand className="text-white" />
               </SheetTitle>
-              <SheetDescription>{signedIn ? activeWorkspace.name : "MiniOps"}</SheetDescription>
+              <SheetDescription className="text-sidebar-foreground">
+                {signedIn ? activeWorkspace.name : "MiniOps"}
+              </SheetDescription>
             </SheetHeader>
             <div className="flex flex-1 flex-col px-3 pb-4">
               <Navigation wide onNavigate={() => setNavOpen(false)} />
@@ -420,7 +427,7 @@ function NotificationMenu() {
               className={cn(
                 "h-8 cursor-pointer rounded-full px-3.5 text-sm font-semibold transition-colors",
                 tab === t
-                  ? "bg-foreground text-white"
+                  ? "bg-foreground text-background"
                   : "bg-secondary text-secondary-foreground hover:bg-muted",
               )}
             >

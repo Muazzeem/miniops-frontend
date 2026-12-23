@@ -14,7 +14,7 @@ const buttonVariants = cva(
         outline: "border border-input bg-card hover:border-border-strong hover:bg-accent",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         // The chosen option in a row of view or filter buttons.
-        selected: "bg-foreground text-white hover:bg-foreground/90",
+        selected: "bg-foreground text-background hover:bg-foreground/90",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },

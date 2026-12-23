@@ -60,7 +60,7 @@ export function StatusGlyph({ label }: { label: string }) {
   if (step === 1)
     return (
       <span className="grid size-3.5 shrink-0 place-items-center rounded-full bg-current">
-        <Check aria-hidden="true" className="size-2.5 text-white" strokeWidth={4} />
+        <Check aria-hidden="true" className="size-2.5 text-card" strokeWidth={4} />
       </span>
     );
   return (

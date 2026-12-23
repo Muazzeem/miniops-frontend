@@ -21,7 +21,7 @@ export const displayShort=(s:string)=>{const d=shortToDate(s);return d?format(d,
 
 const shell='group flex h-control w-full items-center rounded-xl border border-input bg-card transition-[border-color,box-shadow] duration-150 hover:border-border-strong focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/15';
 const invalidShell='border-destructive hover:border-destructive focus-within:border-destructive focus-within:ring-destructive/15';
-const field='h-full min-w-0 flex-1 bg-transparent pl-2.5 text-base outline-none placeholder:text-muted-foreground/70 focus-visible:outline-none sm:text-sm';
+const field='h-full min-w-0 flex-1 bg-transparent pl-2.5 text-base outline-none placeholder:text-muted-foreground focus-visible:outline-none sm:text-sm';
 const iconBtn='mr-0.5 grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-primary focus-visible:outline-2 sm:size-7';
 const clearBtn='grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-[opacity,color] duration-150 hover:text-foreground sm:size-7 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100';
 const popover='data-[state=open]:duration-200';

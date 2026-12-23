@@ -93,7 +93,7 @@ export function StateLabel({ state, className }: { state: ProjectState; classNam
   return <span className={cn("font-semibold", STATE_TONE[state].text, className)}>{state}</span>;
 }
 
-/** Progress as a filled bar, with a dark line at today when the dates are known. */
+/** Progress as a filled bar, with an upright line at today when the dates are known. */
 export function ProjectProgressBar({
   state,
   percent,

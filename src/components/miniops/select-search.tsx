@@ -75,7 +75,7 @@ export function SearchableSelect({
           <span
             className={cn(
               "min-w-0 flex-1 truncate",
-              !current && !filter && "text-muted-foreground/70",
+              !current && !filter && "text-muted-foreground",
             )}
           >
             {current?.label ?? placeholder}
@@ -182,7 +182,7 @@ export function SearchableMultiSelect({
           )}
         >
           <span
-            className={cn("min-w-0 flex-1 truncate", !chosen.length && "text-muted-foreground/70")}
+            className={cn("min-w-0 flex-1 truncate", !chosen.length && "text-muted-foreground")}
           >
             {chosen.length ? chosen.map((o) => o.label).join(", ") : placeholder}
           </span>

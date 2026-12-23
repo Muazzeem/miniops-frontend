@@ -103,7 +103,7 @@ export function TagInput({
           aria-expanded={focused && matches.length > 0}
           aria-controls={listId}
           autoComplete="off"
-          className="h-7 min-w-24 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground/70"
+          className="h-7 min-w-24 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground"
         />
       </div>
       {focused && matches.length > 0 && (

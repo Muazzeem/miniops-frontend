@@ -455,7 +455,7 @@ function InvitationActions({
           <AlertDialogFooter>
             <AlertDialogCancel>Keep it</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-white hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={onCancel}
             >
               Cancel invitation
@@ -535,7 +535,7 @@ function PermissionEditor({
                     className={cn(
                       "rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed",
                       active
-                        ? "bg-foreground text-white"
+                        ? "bg-foreground text-background"
                         : "text-muted-foreground hover:text-foreground disabled:hover:text-muted-foreground",
                     )}
                   >
@@ -1138,7 +1138,7 @@ function RemoveMember({ member }: { member: Member }) {
               e.preventDefault();
               void remove();
             }}
-            className="bg-destructive text-white hover:bg-destructive/90"
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
             <Trash2 /> {removing ? "Removing…" : "Remove"}
           </AlertDialogAction>

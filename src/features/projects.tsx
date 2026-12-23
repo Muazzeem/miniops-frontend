@@ -918,7 +918,7 @@ function ProjectProgressPanel({ project, className }: { project: Project; classN
         <span className="shrink-0">{timing}</span>
       </div>
       {elapsed !== null && (
-        <p className="mt-1 text-sm text-foreground/75">The dark line marks today.</p>
+        <p className="mt-1 text-sm text-foreground/75">The upright line marks today.</p>
       )}
     </section>
   );
@@ -1044,7 +1044,7 @@ function ProjectActions({ project }: { project: Project }) {
                 e.preventDefault();
                 void remove();
               }}
-              className="bg-destructive text-white hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {deleting ? "Deleting…" : "Delete"}
             </AlertDialogAction>

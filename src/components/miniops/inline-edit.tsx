@@ -92,7 +92,7 @@ export function InlineSelect<T extends string>({
 }
 
 const QUICK =
-  "h-9 flex-1 whitespace-nowrap rounded-full bg-secondary px-3 text-sm font-semibold transition-colors hover:bg-primary hover:text-white";
+  "h-9 flex-1 whitespace-nowrap rounded-full bg-secondary px-3 text-sm font-semibold transition-colors hover:bg-primary hover:text-primary-foreground";
 const QUICK_DAYS = [
   ["Today", 0],
   ["Tomorrow", 1],
@@ -313,7 +313,7 @@ export function ProjectProgressEdit({
           <button
             type="button"
             onClick={() => save(draft, `Progress set to ${draft}%`)}
-            className="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-dark"
+            className="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-dark"
           >
             Save
           </button>

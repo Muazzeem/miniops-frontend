@@ -350,7 +350,7 @@ export function SettingsPage({ section: initial }: { section?: string | undefine
               className={cn(
                 "flex h-11 shrink-0 cursor-pointer items-center rounded-full px-4 text-left text-base font-semibold transition-colors",
                 section === x
-                  ? "bg-foreground text-white"
+                  ? "bg-foreground text-background"
                   : "text-secondary-foreground hover:bg-card",
               )}
             >
@@ -760,7 +760,7 @@ function DeleteWorkspace() {
                 e.preventDefault();
                 void remove();
               }}
-              className="bg-destructive text-white hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {busy ? "Deleting…" : "Delete workspace"}
             </AlertDialogAction>

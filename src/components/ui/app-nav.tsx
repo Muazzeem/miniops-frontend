@@ -30,13 +30,13 @@ function NavItem({
       onClick={onNavigate}
       aria-label={badge ? `${label}, ${badge} unread` : label}
       activeProps={{
-        className: "bg-sidebar-accent text-sidebar-accent-foreground [&>svg]:text-primary",
+        className: "bg-sidebar-accent text-sidebar-accent-foreground",
       }}
       inactiveProps={{
-        className: "text-sidebar-foreground hover:bg-surface-subtle hover:text-foreground",
+        className: "text-sidebar-foreground hover:bg-white/10 hover:text-white",
       }}
       className={cn(
-        "relative flex h-11 items-center gap-3 rounded-2xl text-base font-semibold transition-colors",
+        "relative flex h-11 items-center gap-3 rounded-2xl text-base font-semibold outline-white! transition-colors",
         compact ? "mx-auto w-11 justify-center" : "px-3.5",
       )}
     >
@@ -44,9 +44,9 @@ function NavItem({
       {!compact && <span className="truncate">{label}</span>}
       {badge > 0 &&
         (compact ? (
-          <span className="absolute right-1.5 top-1 size-2 rounded-full bg-primary ring-2 ring-sidebar" />
+          <span className="absolute right-1.5 top-1 size-2 rounded-full bg-white ring-2 ring-sidebar" />
         ) : (
-          <span className="ml-auto min-w-5 rounded-full bg-primary px-1.5 text-center text-xs font-bold leading-5 text-primary-foreground">
+          <span className="ml-auto min-w-5 rounded-full bg-white px-1.5 text-center text-xs font-bold leading-5 text-sidebar">
             {badge > 99 ? "99+" : badge}
           </span>
         ))}
@@ -83,7 +83,7 @@ export function AppNav({
               <div key={group.label ?? i} role="group" aria-label={group.label}>
                 {group.label &&
                   (compact ? (
-                    <span className="mx-3 my-2 block h-px bg-border" />
+                    <span className="mx-3 my-2 block h-px bg-white/15" />
                   ) : (
                     <p className="px-3.5 pb-1 pt-4 text-xs font-medium text-sidebar-foreground/75">
                       {group.label}

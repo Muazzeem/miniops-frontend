@@ -20,6 +20,7 @@ import {
   BriefcaseBusiness,
 } from "lucide-react";
 import { Brand } from "@/components/ui/brand";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { AppNav, type NavEntry } from "@/components/ui/app-nav";
 import { PageHeading } from "@/components/ui/page-heading";
 import { StatCard } from "@/components/ui/stat-card";
@@ -88,7 +89,13 @@ const SETTINGS_LINK: NavEntry = { to: "/settings", label: "Settings", icon: Sett
 
 function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link to="/app" className={cn("flex h-full items-center", compact && "justify-center")}>
+    <Link
+      to="/app"
+      className={cn(
+        "flex h-full items-center text-white outline-white!",
+        compact && "justify-center",
+      )}
+    >
       <Brand compact={compact} />
     </Link>
   );
@@ -117,12 +124,12 @@ function WorkspacePicker({ compact = false }: { compact?: boolean }) {
           <button
             type="button"
             className={cn(
-              "mb-3 flex w-full items-center gap-2.5 rounded-2xl bg-secondary p-2 text-left transition-colors hover:bg-muted",
+              "mb-3 flex w-full items-center gap-2.5 rounded-2xl bg-white/10 p-2 text-left text-white outline-white! transition-colors hover:bg-white/15",
               compact && "mx-auto size-11 justify-center p-0",
             )}
             title="Switch workspace"
           >
-            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-card text-sm font-bold">
+            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white text-sm font-bold text-sidebar">
               {activeWorkspace.name.charAt(0)}
             </span>
             {!compact && (
@@ -296,7 +303,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Button
             variant="ghost"
             size="icon"
-            className="w-full text-sidebar-foreground hover:bg-secondary hover:text-foreground"
+            className="w-full text-sidebar-foreground outline-white! hover:bg-white/10 hover:text-white"
             onClick={() => setCollapsed(!collapsed)}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
@@ -320,7 +327,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <Menu />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="flex w-72 flex-col border-0 bg-sidebar p-4">
+              <SheetContent
+                side="left"
+                className="flex w-72 flex-col border-0 bg-sidebar p-4 text-white"
+              >
                 <SheetTitle className="mb-2 h-10">
                   <Logo />
                 </SheetTitle>
@@ -348,6 +358,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Search className="size-4" />
             </Button>
             <ViewSwitcher currentView="employer" />
+            <ThemeToggle />
             <NotificationCenter />
             <ProfileMenu />
           </div>

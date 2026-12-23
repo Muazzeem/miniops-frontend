@@ -178,7 +178,9 @@ function ProjectBoard({
             : "No running projects"}
         </p>
         {cards.some((c) => c.elapsed !== null) && (
-          <p className="mt-1 text-sm text-muted-foreground">The dark line on a card marks today.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            The upright line on a card marks today.
+          </p>
         )}
         {counts.length > 0 && (
           <div
@@ -194,7 +196,7 @@ function ProjectBoard({
                 onClick={() => setFilter(active === state ? null : state)}
                 className={cn(
                   "flex h-11 items-center gap-2.5 rounded-2xl px-3.5 text-base font-semibold transition-colors",
-                  active === state ? "bg-foreground text-white" : "bg-card hover:bg-card/60",
+                  active === state ? "bg-foreground text-background" : "bg-card hover:bg-card/60",
                 )}
               >
                 {state}
@@ -294,7 +296,7 @@ function WorkList({ tasks, today }: { tasks: TaskItem[]; today: string }) {
             className={cn(
               "h-control rounded-full px-3.5 text-sm font-medium transition-colors",
               f === filter
-                ? "bg-foreground text-white"
+                ? "bg-foreground text-background"
                 : "bg-secondary text-secondary-foreground hover:bg-muted",
             )}
           >
@@ -387,8 +389,8 @@ function hourTone(hours: number) {
   if (!hours) return "bg-secondary text-transparent";
   if (hours < 3) return "bg-primary/15 text-foreground";
   if (hours < 6) return "bg-primary/40 text-foreground";
-  if (hours <= 9) return "bg-primary text-white";
-  return "bg-foreground text-white";
+  if (hours <= 9) return "bg-primary text-primary-foreground";
+  return "bg-foreground text-background";
 }
 
 /** Who worked when: one row per person, one cell per day. */

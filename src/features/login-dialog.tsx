@@ -136,7 +136,12 @@ export function GoogleButton({
     <p className="rounded-2xl bg-danger-soft p-4 text-sm text-destructive">{error}</p>
   ) : (
     <div className="relative">
-      <div ref={ref} className="flex min-h-11 w-full justify-center" aria-busy={pending} />
+      {/* Google draws this button for a light page. */}
+      <div
+        ref={ref}
+        className="scheme-light flex min-h-11 w-full justify-center"
+        aria-busy={pending}
+      />
       {pending && (
         <p className="absolute inset-0 grid place-items-center rounded-md bg-background/80 text-sm text-muted-foreground">
           Signing in…

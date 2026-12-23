@@ -126,7 +126,7 @@ export function NotificationCenter() {
               className={cn(
                 "h-8 cursor-pointer rounded-full px-3.5 text-sm font-semibold capitalize transition-colors",
                 tab === t
-                  ? "bg-foreground text-white"
+                  ? "bg-foreground text-background"
                   : "bg-secondary text-secondary-foreground hover:bg-muted",
               )}
             >

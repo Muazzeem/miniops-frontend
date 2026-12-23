@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { MiniOpsProvider } from "@/features/store";
 import { BrowserPushPrompt } from "@/features/notifications";
+import { THEME_SCRIPT } from "@/hooks/use-theme";
 import { ListStateProvider } from "@/hooks/use-list-state";
 import { Toaster } from "@/components/ui/sonner";
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -56,8 +57,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <HeadContent />
       </head>
       <body>

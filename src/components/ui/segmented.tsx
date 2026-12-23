@@ -43,7 +43,7 @@ export function Segmented<T extends string>({
             "flex h-control shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-colors [&_svg]:size-4",
             iconOnly ? "w-control" : "px-4",
             o.value === value
-              ? "bg-foreground text-white"
+              ? "bg-foreground text-background"
               : "text-secondary-foreground hover:bg-secondary",
           )}
         >
