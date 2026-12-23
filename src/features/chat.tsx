@@ -184,7 +184,7 @@ function fileSize(bytes: number) {
  */
 export function ChatPage({
   initial,
-  className = "-m-4 md:-mx-6 md:-mb-8",
+  className = "-m-4 md:-mx-6 md:-mb-8 md:-mt-2",
 }: {
   initial?: string | undefined;
   /** Negative margins that cancel the surrounding page padding. */
@@ -250,7 +250,7 @@ export function ChatPage({
 
   return (
     <div className={className}>
-      <div className="grid h-[calc(100dvh-3.5rem)] grid-cols-1 overflow-hidden bg-card md:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)]">
+      <div className="grid h-[calc(100dvh-4rem)] grid-cols-1 overflow-hidden bg-card md:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)]">
         <aside className={cn("flex min-h-0 flex-col border-r", mobileOpen && "hidden md:flex")}>
           <div className="flex items-center justify-between gap-2 px-4 pb-3 pt-5">
             <h1 className="text-title font-semibold tracking-tight">Chat</h1>

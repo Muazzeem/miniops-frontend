@@ -65,6 +65,7 @@ import {
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Brand } from "@/components/ui/brand";
 import { AppNav, type NavEntry } from "@/components/ui/app-nav";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Panel } from "@/components/ui/panel";
@@ -107,24 +108,6 @@ const NAV_GROUPS: { label?: string; items: EmployeeLink[] }[] = [
 ];
 const SETTINGS_LINK: NavEntry = { to: "/employee/settings", label: "Settings", icon: Settings };
 
-export function MiniOpsMark({
-  compact = false,
-  labelClass,
-}: {
-  compact?: boolean;
-  labelClass?: string;
-}) {
-  return (
-    <div className="flex items-center">
-      {compact ? (
-        <img src="/apple-touch-icon.png" alt="MiniOps" className="size-8 shrink-0 rounded-lg" />
-      ) : (
-        <img src="/miniops-logo.png" alt="MiniOps" className={cn("h-7 w-auto", labelClass)} />
-      )}
-    </div>
-  );
-}
-
 function Navigation({ wide, onNavigate }: { wide: boolean; onNavigate?: () => void }) {
   const { can, status } = useEmployee();
   const { chatUnread } = useMiniOps();
@@ -160,8 +143,8 @@ function WorkspaceSwitcher() {
     .slice(0, 2)
     .toUpperCase();
   const badge = (
-    <span className="flex w-full items-center gap-2.5 rounded-lg border px-2 py-1.5 text-left">
-      <span className="grid size-6.5 shrink-0 place-items-center rounded-md bg-primary text-[11px] font-semibold text-primary-foreground">
+    <span className="flex w-full items-center gap-2.5 rounded-2xl bg-white/10 p-2 text-left text-white">
+      <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white text-sm font-bold text-primary">
         {initials}
       </span>
       <span className="min-w-0 flex-1">
@@ -169,10 +152,10 @@ function WorkspaceSwitcher() {
           {activeWorkspace.name}
         </span>
         {/* This is the employee view, so label the role by view rather than workspace membership. */}
-        <span className="block text-xs text-muted-foreground">Employee</span>
+        <span className="block text-xs text-sidebar-foreground">Employee</span>
       </span>
       {live && workspaces.length > 1 && (
-        <ChevronsUpDown className="size-3.5 text-muted-foreground" />
+        <ChevronsUpDown className="size-4 text-sidebar-foreground" />
       )}
     </span>
   );
@@ -180,7 +163,7 @@ function WorkspaceSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className="mb-2 w-full rounded-lg" aria-label="Switch workspace">
+        <button className="mb-2 w-full rounded-2xl outline-white!" aria-label="Switch workspace">
           {badge}
         </button>
       </DropdownMenuTrigger>
@@ -215,16 +198,16 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, []);
-  const offset = wide ? "md:pl-60" : "md:pl-[72px]";
+  const offset = wide ? "md:pl-[252px]" : "md:pl-[84px]";
   // The sidebar's width plus the page gutter, so the search box starts beside it.
-  const headerOffset = wide ? "md:pl-66" : "md:pl-24";
+  const headerOffset = wide ? "md:pl-69" : "md:pl-27";
   const signedIn = status !== "signedOut";
   return (
     <TooltipProvider delayDuration={150}>
       <div className="min-h-screen overflow-x-hidden bg-app">
         <aside
           className={cn(
-            "fixed inset-y-0 left-0 z-30 hidden flex-col bg-sidebar px-3 pb-2 transition-[width] duration-200 md:flex",
+            "fixed inset-y-3 left-3 z-30 hidden flex-col rounded-3xl bg-sidebar px-3 pb-3 pt-2 transition-[width] duration-200 md:flex",
             wide ? "w-60" : "w-[72px]",
           )}
         >
@@ -234,12 +217,12 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
               wide ? "justify-between px-2" : "justify-center",
             )}
           >
-            <MiniOpsMark compact={!wide} />
+            <Brand compact={!wide} className="text-white" />
             {wide && (
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-8 text-muted-foreground"
+                className="size-8 text-sidebar-foreground outline-white! hover:bg-white/10 hover:text-white"
                 onClick={() => setCollapsed(true)}
                 aria-label="Collapse sidebar"
               >
@@ -251,7 +234,7 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
             <Button
               variant="ghost"
               size="icon"
-              className="mx-auto mb-2 size-8 text-muted-foreground"
+              className="mx-auto mb-2 size-8 text-sidebar-foreground outline-white! hover:bg-white/10 hover:text-white"
               onClick={() => setCollapsed(false)}
               aria-label="Expand sidebar"
             >
@@ -263,7 +246,7 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
         </aside>
         <header
           className={cn(
-            "fixed inset-x-0 top-0 z-20 flex h-14 items-center gap-2 bg-app/90 px-4 backdrop-blur transition-[padding] duration-200 md:pr-6",
+            "fixed inset-x-0 top-0 z-20 flex h-16 items-center gap-2 bg-app/90 px-4 backdrop-blur transition-[padding] duration-200 md:pr-6",
             headerOffset,
           )}
         >
@@ -277,7 +260,7 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
             <Menu />
           </Button>
           <div className="md:hidden">
-            <MiniOpsMark compact />
+            <Brand compact />
           </div>
           {signedIn && (
             <>
@@ -306,7 +289,7 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
             </>
           )}
         </header>
-        <main className={cn("min-h-screen pt-14 transition-[padding] duration-200", offset)}>
+        <main className={cn("min-h-screen pt-16 transition-[padding] duration-200", offset)}>
           <div className="mx-auto max-w-[1500px] p-4 md:p-6">
             {status === "signedOut" ? (
               <Section title="My work">
@@ -339,10 +322,13 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
           </div>
         </main>
         <Sheet open={navOpen} onOpenChange={setNavOpen}>
-          <SheetContent side="left" className="flex w-72 flex-col p-0">
+          <SheetContent
+            side="left"
+            className="flex w-72 flex-col border-0 bg-sidebar p-0 text-white"
+          >
             <SheetHeader className="p-5 text-left">
               <SheetTitle>
-                <MiniOpsMark />
+                <Brand className="text-white" />
               </SheetTitle>
               <SheetDescription>{signedIn ? activeWorkspace.name : "MiniOps"}</SheetDescription>
             </SheetHeader>

@@ -19,6 +19,7 @@ import {
   Users,
   BriefcaseBusiness,
 } from "lucide-react";
+import { Brand } from "@/components/ui/brand";
 import { AppNav, type NavEntry } from "@/components/ui/app-nav";
 import { PageHeading } from "@/components/ui/page-heading";
 import { StatCard } from "@/components/ui/stat-card";
@@ -89,13 +90,12 @@ function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <Link
       to="/app"
-      className={cn("flex h-full items-center gap-2.5 font-semibold", compact && "justify-center")}
-    >
-      {compact ? (
-        <img src="/apple-touch-icon.png" alt="MiniOps" className="size-8 shrink-0 rounded-lg" />
-      ) : (
-        <img src="/miniops-logo.png" alt="MiniOps" className="h-7 w-auto" />
+      className={cn(
+        "flex h-full items-center text-white outline-white!",
+        compact && "justify-center",
       )}
+    >
+      <Brand compact={compact} />
     </Link>
   );
 }
@@ -120,15 +120,15 @@ function WorkspacePicker({ compact = false }: { compact?: boolean }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
-            variant="outline"
+          <button
+            type="button"
             className={cn(
-              "mb-2 h-auto w-full justify-start gap-2.5 px-2 py-1.5 text-left",
-              compact && "mx-auto size-10 justify-center p-0",
+              "mb-3 flex w-full items-center gap-2.5 rounded-2xl bg-white/10 p-2 text-left text-white outline-white! transition-colors hover:bg-white/15",
+              compact && "mx-auto size-11 justify-center p-0",
             )}
             title="Switch workspace"
           >
-            <span className="grid size-6.5 shrink-0 place-items-center rounded-md bg-primary text-xs font-semibold text-primary-foreground">
+            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white text-sm font-bold text-primary">
               {activeWorkspace.name.charAt(0)}
             </span>
             {!compact && (
@@ -137,14 +137,14 @@ function WorkspacePicker({ compact = false }: { compact?: boolean }) {
                   <b className="block truncate text-sm font-semibold leading-tight">
                     {activeWorkspace.name}
                   </b>
-                  <small className="block text-xs font-normal text-muted-foreground">
+                  <small className="block text-xs font-normal text-sidebar-foreground">
                     {activeWorkspace.role}
                   </small>
                 </span>
-                <ChevronsUpDown className="size-3.5 text-muted-foreground" />
+                <ChevronsUpDown className="size-4 text-sidebar-foreground" />
               </>
             )}
-          </Button>
+          </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-60">
           <DropdownMenuLabel>Your Workspaces</DropdownMenuLabel>
@@ -289,11 +289,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-background">
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-30 hidden overflow-hidden bg-sidebar py-3 transition-[width] duration-200 ease-out lg:flex lg:flex-col",
-          collapsed ? "w-[72px] px-2" : "w-60 px-3",
+          "fixed inset-y-3 left-3 z-30 hidden overflow-hidden rounded-3xl bg-sidebar py-4 transition-[width] duration-200 ease-out lg:flex lg:flex-col",
+          collapsed ? "w-[72px] px-3" : "w-60 px-3",
         )}
       >
-        <div className={cn("mb-2 h-10", !collapsed && "px-1.5")}>
+        <div className={cn("mb-4 h-10", !collapsed && "px-1.5")}>
           <Logo compact={collapsed} />
         </div>
         <WorkspacePicker compact={collapsed} />
@@ -302,7 +302,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Button
             variant="ghost"
             size="icon"
-            className="w-full"
+            className="w-full text-sidebar-foreground outline-white! hover:bg-white/10 hover:text-white"
             onClick={() => setCollapsed(!collapsed)}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
@@ -315,10 +315,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div
         className={cn(
           "min-w-0 transition-[padding] duration-200 ease-out",
-          collapsed ? "lg:pl-[72px]" : "lg:pl-60",
+          collapsed ? "lg:pl-[84px]" : "lg:pl-[252px]",
         )}
       >
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between bg-background/90 px-4 backdrop-blur md:px-6">
+        <header className="sticky top-0 z-20 mx-auto flex h-16 max-w-[2200px] items-center justify-between bg-background/90 px-4 backdrop-blur md:px-6">
           <div className="lg:hidden">
             <Sheet open={navOpen} onOpenChange={setNavOpen}>
               <SheetTrigger asChild>
@@ -326,7 +326,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <Menu />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="flex w-72 flex-col p-4">
+              <SheetContent
+                side="left"
+                className="flex w-72 flex-col border-0 bg-sidebar p-4 text-white"
+              >
                 <SheetTitle className="mb-2 h-10">
                   <Logo />
                 </SheetTitle>
@@ -358,7 +361,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <ProfileMenu />
           </div>
         </header>
-        <main className="mx-auto max-w-[1500px] p-4 md:px-6 md:pb-8 md:pt-4">{children}</main>
+        <main className="mx-auto max-w-[2200px] p-4 md:px-6 md:pb-8 md:pt-2">{children}</main>
       </div>
       <CommandSearch open={search} setOpen={setSearch} />
     </div>

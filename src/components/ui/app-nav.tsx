@@ -31,20 +31,20 @@ function NavItem({
       aria-label={badge ? `${label}, ${badge} unread` : label}
       activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground" }}
       inactiveProps={{
-        className: "text-secondary-foreground hover:bg-card/70 hover:text-foreground",
+        className: "text-sidebar-foreground hover:bg-white/10 hover:text-white",
       }}
       className={cn(
-        "relative flex h-control items-center gap-2.5 rounded-lg text-sm font-medium transition-colors",
-        compact ? "mx-auto w-10 justify-center" : "px-2",
+        "relative flex h-11 items-center gap-3 rounded-2xl text-base font-semibold outline-white! transition-colors",
+        compact ? "mx-auto w-11 justify-center" : "px-3.5",
       )}
     >
-      <Icon className="size-4 shrink-0" strokeWidth={1.8} />
+      <Icon className="size-5 shrink-0" strokeWidth={2.2} />
       {!compact && <span className="truncate">{label}</span>}
       {badge > 0 &&
         (compact ? (
-          <span className="absolute right-1.5 top-1 size-2 rounded-full bg-primary ring-2 ring-sidebar" />
+          <span className="absolute right-1.5 top-1 size-2 rounded-full bg-[#ff7a59] ring-2 ring-sidebar" />
         ) : (
-          <span className="ml-auto min-w-5 rounded-full bg-primary px-1.5 text-center text-xs font-medium leading-5 text-primary-foreground">
+          <span className="ml-auto min-w-5 rounded-full bg-[#ff7a59] px-1.5 text-center text-xs font-bold leading-5 text-[#1a1533]">
             {badge > 99 ? "99+" : badge}
           </span>
         ))}
@@ -74,20 +74,20 @@ export function AppNav({
   return (
     <TooltipProvider delayDuration={150}>
       <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col">
-        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden [scrollbar-width:none]">
           {groups
             .filter((group) => group.items.length)
             .map((group, i) => (
               <div key={group.label ?? i} role="group" aria-label={group.label}>
                 {group.label &&
                   (compact ? (
-                    <span className="mx-2 my-2 block h-px bg-border" />
+                    <span className="mx-3 my-2 block h-px bg-white/15" />
                   ) : (
-                    <p className="px-2 pb-1 pt-3 text-xs font-medium text-muted-foreground">
+                    <p className="px-3.5 pb-1 pt-4 text-xs font-medium text-sidebar-foreground/75">
                       {group.label}
                     </p>
                   ))}
-                <div className="space-y-px">
+                <div className="space-y-0.5">
                   {group.items.map((item) => (
                     <NavItem key={item.to} item={item} compact={compact} onNavigate={onNavigate} />
                   ))}
@@ -95,7 +95,7 @@ export function AppNav({
               </div>
             ))}
         </div>
-        <div className="border-t pt-2">
+        <div className="pt-2">
           <NavItem item={footer} compact={compact} onNavigate={onNavigate} />
         </div>
       </nav>

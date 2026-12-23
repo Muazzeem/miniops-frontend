@@ -136,6 +136,7 @@ export type TaskItem = {
   canEdit: boolean;
   canDelete: boolean;
 };
+export type ProjectPatch = Partial<Pick<ApiProject, "status" | "progress">>;
 export type TaskPatch = Partial<Pick<TaskItem, "status" | "priority" | "dueDate">>;
 export type Subtask = {
   slug: string;
@@ -330,6 +331,8 @@ type Store = WorkspaceData & {
   saveSubscription: (input: SubscriptionWrite, slug?: string) => Promise<SubscriptionItem>;
   deleteSubscription: (slug: string) => Promise<void>;
   saveProject: (input: ProjectInput, slug?: string) => Promise<Project>;
+  /** Change status or progress in place; shown at once and rolled back if the save fails. */
+  patchProject: (slug: string, change: ProjectPatch) => Promise<void>;
   deleteProject: (slug: string) => Promise<void>;
   taskList: TaskItem[];
   tasksState: LoadState;
@@ -1246,6 +1249,25 @@ export function MiniOpsProvider({ children }: { children: ReactNode }) {
     void queryClient.invalidateQueries({ queryKey: ["time", apiWid] });
     return saved;
   }
+  async function patchProject(slug: string, change: ProjectPatch) {
+    if (apiWid === null) throw notSignedIn();
+    const key = ["projects", apiWid];
+    await queryClient.cancelQueries({ queryKey: key, exact: true });
+    const before = queryClient.getQueryData<ApiProject[]>(key)?.find((p) => p.slug === slug);
+    const replace = (project: (p: ApiProject) => ApiProject) =>
+      queryClient.setQueryData<ApiProject[]>(key, (l) =>
+        l?.map((p) => (p.slug === slug ? project(p) : p)),
+      );
+    replace((p) => ({ ...p, ...change }));
+    try {
+      const saved = await projectsApi.update(apiWid, slug, change);
+      replace(() => saved);
+      void queryClient.invalidateQueries({ queryKey: ["clients", apiWid] });
+    } catch (e) {
+      if (before) replace(() => before);
+      throw e;
+    }
+  }
   async function deleteProject(slug: string) {
     if (apiWid === null) throw notSignedIn();
     await projectsApi.remove(apiWid, slug);
@@ -1517,6 +1539,7 @@ export function MiniOpsProvider({ children }: { children: ReactNode }) {
         acceptInvitation,
         projectsState,
         saveProject,
+        patchProject,
         deleteProject,
         timeList,
         timeState,

@@ -4,11 +4,16 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/miniops/core";
-import { TaskDueDate, TaskPriority, TaskStatus } from "@/components/miniops/inline-edit";
+import {
+  ProjectProgressEdit,
+  ProjectStatusEdit,
+  TaskDueDate,
+  TaskPriority,
+  TaskStatus,
+} from "@/components/miniops/inline-edit";
 import { formatDisplayDate, fromIso, thisWeek, toIso } from "@/components/miniops/date-time";
 import { UserAvatar } from "@/components/miniops/header";
-import { money, type Project } from "@/data/mock";
-import { TASK_STATUSES } from "@/lib/api";
+import type { Project } from "@/data/mock";
 import { fmtHours } from "@/lib/hours";
 import { cn } from "@/lib/utils";
 import { ErrorState } from "./projects";
@@ -16,8 +21,6 @@ import { useMiniOps, type Member, type TaskItem, type TimeItem } from "./store";
 
 const sum = (values: number[]) => values.reduce((total, v) => total + v, 0);
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const compactMoney = (v: number) => (v >= 10000 ? `${money(Math.round(v / 1000))}k` : money(v));
-const isOpen = (p: Project) => p.status !== "Completed" && p.status !== "Cancelled";
 
 export function Dashboard() {
   const {
@@ -29,14 +32,11 @@ export function Dashboard() {
     teamState,
     timeList,
     timeState,
-    expenseList,
-    expensesState,
     activeWorkspace,
     profile,
     live,
     can,
   } = useMiniOps();
-  const showMoney = can("financials") && can("projects");
 
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
@@ -57,7 +57,7 @@ export function Dashboard() {
         />
       </>
     );
-  if ([projectsState, tasksState, teamState, timeState, expensesState].some((s) => s.loading))
+  if ([projectsState, tasksState, teamState, timeState].some((s) => s.loading))
     return <DashboardSkeleton title={title} />;
 
   const today = toIso(new Date());
@@ -66,72 +66,48 @@ export function Dashboard() {
   const open = tasks.filter((t) => t.status !== "Done");
   const overdue = open.filter((t) => t.isOverdue);
 
-  const activeProjects = projects.filter(isOpen);
-  const attention = showMoney ? activeProjects.filter((p) => p.health !== "Healthy") : [];
+  const showProjects = !live || can("projects");
+  const showTasks = !live || can("tasks");
+  const cards = projects
+    .filter((p) => p.status !== "Cancelled")
+    .map((p) => projectCard(p, tasks, today))
+    .sort(
+      (a, b) =>
+        RANK.indexOf(a.state) - RANK.indexOf(b.state) || a.sortDate.localeCompare(b.sortDate),
+    );
+  const running = cards.filter((c) => c.state !== "Finished");
+  const behind = running.filter((c) => c.state === "Behind").length;
 
   const week = thisWeek();
   const weekEntries = timeList.filter((e) => e.date >= week.from && e.date <= week.to);
-  const weekHours = sum(weekEntries.map((e) => e.hours));
-  const capacity = sum(members.map((m) => m.weeklyCapacity));
-  const pending = expenseList.filter((e) => e.status === "Pending");
-  const monthSpend = sum(
-    expenseList
-      .filter((e) => e.date.slice(0, 7) === today.slice(0, 7) && e.status !== "Rejected")
-      .map((e) => e.amount),
-  );
-
-  const issues = overdue.length + attention.length;
-  const showTasks = !live || can("tasks");
+  const summary = [
+    showProjects && running.length
+      ? `${plural(running.length, "project")} running${behind ? `, ${behind} behind` : ", all on track"}.`
+      : "",
+    showTasks && overdue.length ? `${plural(overdue.length, "task")} past the due date.` : "",
+  ].filter(Boolean);
 
   return (
-    <div className="space-y-4">
-      <header className="flex flex-wrap items-end justify-between gap-4 pb-1">
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-4 pt-2">
         <div>
-          <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight md:text-[2rem]">
+          <h1 className="text-4xl font-extrabold leading-none tracking-tight md:text-5xl">
             {title}
           </h1>
-          <p className="mt-0.5 text-base text-muted-foreground">
-            {issues
-              ? `${plural(issues, "thing")} ${issues === 1 ? "needs" : "need"} your attention today.`
-              : "Nothing is late or at risk today."}
+          <p className="mt-3 text-lg text-muted-foreground">
+            {summary.join(" ") || "Nothing is late today."}
           </p>
         </div>
-        <Button asChild>
+        <Button asChild size="lg" className="text-base">
           <Link to="/tasks">
-            <Plus /> New task
+            <Plus strokeWidth={3} /> New task
           </Link>
         </Button>
       </header>
 
-      <div className="grid gap-4 xl:grid-cols-12">
-        <div className="min-w-0 xl:col-span-8">
-          {showMoney ? <ProfitPanel projects={projects} /> : <WorkloadPanel tasks={open} />}
-        </div>
-        <div className="grid min-w-0 grid-cols-2 content-start gap-4 xl:col-span-4 xl:grid-rows-[1fr_auto]">
-          <NeedsAttention
-            projects={attention}
-            overdue={overdue}
-            allClear={
-              showMoney ? "Every project is within budget and no task is late." : "No task is late."
-            }
-          />
-          <Tile to="/time" label="Logged this week" value={fmtHours(weekHours)}>
-            <Meter value={weekHours} max={capacity} />
-            {fmtHours(capacity)} available
-          </Tile>
-          {!live || can("expenses") ? (
-            <Tile to="/expenses" label="Expenses this month" value={money(monthSpend)}>
-              {pending.length
-                ? `${pending.length} waiting for approval`
-                : "Nothing waiting for approval"}
-            </Tile>
-          ) : (
-            <Tile to="/projects" label="Active projects" value={activeProjects.length}>
-              {plural(members.length, "team member")}
-            </Tile>
-          )}
-        </div>
+      {showProjects && <ProjectBoard cards={cards} members={members} />}
 
+      <div className="grid gap-4 xl:grid-cols-12">
         {showTasks && (
           <div className="min-w-0 xl:col-span-7">
             <WorkList tasks={open} today={today} />
@@ -146,12 +122,252 @@ export function Dashboard() {
   );
 }
 
+const DAY = 86_400_000;
+const RANK = ["Behind", "On track", "Not started", "Paused", "Finished"] as const;
+type ProjectState = (typeof RANK)[number];
+const TILE: Record<ProjectState, string> = {
+  Behind: "bg-tile-late",
+  "On track": "bg-tile-good",
+  "Not started": "bg-tile-plan",
+  Paused: "bg-tile-idle",
+  Finished: "bg-tile-done",
+};
+type ProjectCard = {
+  project: Project;
+  state: ProjectState;
+  percent: number;
+  /** How much of the planned time has passed, when both dates are set. */
+  elapsed: number | null;
+  done: number;
+  total: number;
+  late: number;
+  timing: string;
+  sortDate: string;
+};
+
+/** Progress set by hand wins; otherwise it is the share of finished tasks. */
+function projectCard(project: Project, tasks: TaskItem[], today: string): ProjectCard {
+  const own = tasks.filter((t) => t.project === project.id);
+  const done = own.filter((t) => t.status === "Done").length;
+  const late = own.filter((t) => t.isOverdue && t.status !== "Done").length;
+  const finished = project.status === "Completed";
+  const percent = finished
+    ? 100
+    : project.progress || (own.length ? Math.round((done / own.length) * 100) : 0);
+  const now = Date.parse(today);
+  const start = project.startDate ? Date.parse(project.startDate) : null;
+  const end = project.endDate ? Date.parse(project.endDate) : null;
+  const elapsed =
+    start !== null && end !== null && end > start
+      ? Math.round(Math.min(100, Math.max(0, ((now - start) / (end - start)) * 100)))
+      : null;
+  const daysLeft = end === null ? null : Math.round((end - now) / DAY);
+  const isBehind =
+    (daysLeft !== null && daysLeft < 0) ||
+    (elapsed !== null && elapsed - percent > 15) ||
+    // At least a quarter of the open tasks are late.
+    (late > 0 && late * 4 >= own.length - done);
+  const state: ProjectState = finished
+    ? "Finished"
+    : project.status === "On Hold"
+      ? "Paused"
+      : project.status === "Planning" || (!percent && !late)
+        ? "Not started"
+        : isBehind
+          ? "Behind"
+          : "On track";
+  const timing = finished
+    ? "Finished"
+    : daysLeft === null
+      ? "No end date"
+      : daysLeft < 0
+        ? `${plural(-daysLeft, "day")} over`
+        : daysLeft === 0
+          ? "Ends today"
+          : `${plural(daysLeft, "day")} left`;
+  return {
+    project,
+    state,
+    percent,
+    elapsed: finished ? null : elapsed,
+    done,
+    total: own.length,
+    late,
+    timing,
+    sortDate: project.endDate ?? "9999",
+  };
+}
+
+const MAX_CARDS = 6;
+
+/** Every project at a glance: one summary tile that filters, then a card per project. */
+function ProjectBoard({ cards, members }: { cards: ProjectCard[]; members: Member[] }) {
+  const [filter, setFilter] = useState<ProjectState | null>(null);
+  const running = cards.filter((c) => c.state !== "Finished");
+  const average = running.length
+    ? Math.round(sum(running.map((c) => c.percent)) / running.length)
+    : 0;
+  const counts = RANK.map((state) => ({
+    state,
+    count: cards.filter((c) => c.state === state).length,
+  })).filter((c) => c.count);
+  // The filtered state can empty out when a status is changed.
+  const active = counts.some((c) => c.state === filter) ? filter : null;
+  const matching = active ? cards.filter((c) => c.state === active) : cards;
+  const shown = matching.slice(0, MAX_CARDS);
+
+  return (
+    <section aria-label="Projects" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="flex flex-col rounded-3xl bg-lead p-6 text-white md:col-span-2 xl:col-span-1 xl:row-span-2">
+        <h2 className="text-xl font-bold">All projects</h2>
+        <p className="mt-4 text-7xl font-extrabold leading-none tracking-tighter xl:mt-auto xl:text-8xl">
+          {average}
+          <span className="text-4xl xl:text-5xl">%</span>
+        </p>
+        <p className="mt-2 text-base text-lead-muted">
+          {running.length
+            ? `Average progress of ${plural(running.length, "running project")}`
+            : "No running projects"}
+        </p>
+        {cards.some((c) => c.elapsed !== null) && (
+          <p className="mt-1 text-sm text-lead-muted">The violet line on a card marks today.</p>
+        )}
+        {counts.length > 0 && (
+          <div
+            role="group"
+            aria-label="Filter projects"
+            className="mt-6 flex flex-wrap gap-2 xl:grid xl:gap-1.5"
+          >
+            {counts.map(({ state, count }) => (
+              <button
+                key={state}
+                type="button"
+                aria-pressed={active === state}
+                onClick={() => setFilter(active === state ? null : state)}
+                className={cn(
+                  "flex h-11 items-center gap-2.5 rounded-2xl px-3.5 text-base font-semibold outline-white! transition-colors",
+                  active === state ? "bg-white text-foreground" : "bg-white/12 hover:bg-white/20",
+                )}
+              >
+                <span className={cn("size-3 rounded-full", TILE[state])} />
+                {state}
+                <span className="ml-auto pl-1">{count}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {shown.map((card) => (
+        <ProjectTile key={card.project.id} card={card} members={members} />
+      ))}
+      {matching.length > MAX_CARDS ? (
+        <Link
+          to="/projects"
+          className="rounded-full text-center text-base font-semibold text-primary hover:underline md:col-span-2 xl:col-span-4"
+        >
+          See all {cards.length} projects
+        </Link>
+      ) : (
+        !active &&
+        shown.length < MAX_CARDS && (
+          <Link
+            to="/projects"
+            className="grid min-h-32 place-items-center rounded-3xl border-2 border-dashed border-border-strong p-6 text-center text-base font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+          >
+            <span className="flex items-center gap-2">
+              <Plus className="size-5" strokeWidth={3} /> Add a project
+            </span>
+          </Link>
+        )
+      )}
+    </section>
+  );
+}
+
+function ProjectTile({ card, members }: { card: ProjectCard; members: Member[] }) {
+  const { project: p, state, percent, elapsed, done, total, late, timing } = card;
+  const people = members.filter((m) => p.team?.includes(m.id));
+  return (
+    <article
+      className={cn(
+        "relative flex min-w-0 flex-col rounded-3xl p-5 transition-[translate] duration-200 hover:-translate-y-1 motion-reduce:transition-none",
+        TILE[state],
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-sm font-semibold">{state}</span>
+        <span className="relative z-10 flex">
+          <ProjectStatusEdit project={p} className="bg-white text-foreground" />
+        </span>
+      </div>
+      <h3 className="mt-3 line-clamp-2 text-xl font-bold leading-tight">
+        <Link
+          to="/projects/$projectSlug"
+          params={{ projectSlug: p.id }}
+          className="after:absolute after:inset-0 after:rounded-3xl"
+        >
+          {p.name}
+        </Link>
+      </h3>
+      {p.client && <p className="truncate text-sm text-foreground/75">{p.client}</p>}
+
+      <div className="mt-auto flex items-end justify-between gap-3 pt-5">
+        <span className="relative z-10 flex">
+          <ProjectProgressEdit project={p} shown={percent}>
+            <span className="text-5xl font-extrabold leading-none tracking-tighter">
+              {percent}
+              <span className="text-2xl">%</span>
+            </span>
+          </ProjectProgressEdit>
+        </span>
+        <span className="flex gap-1 pb-0.5">
+          {people.slice(0, 3).map((m) => (
+            <span key={m.id} title={m.name}>
+              <UserAvatar
+                id={String(m.id)}
+                name={m.name}
+                className="size-8 bg-white text-xs text-foreground"
+              />
+            </span>
+          ))}
+          {people.length > 3 && (
+            <span className="grid size-8 place-items-center rounded-full bg-foreground text-xs font-semibold text-white">
+              +{people.length - 3}
+            </span>
+          )}
+        </span>
+      </div>
+      <div className="relative mt-3 h-3.5 rounded-full bg-white/70">
+        <span
+          className={cn("block h-full rounded-full bg-foreground", percent > 0 && "min-w-3.5")}
+          style={{ width: `${percent}%` }}
+        />
+        {elapsed !== null && (
+          <span
+            title={`${elapsed}% of the planned time has passed`}
+            className="absolute -inset-y-1 w-1 -translate-x-1/2 rounded-full bg-primary ring-2 ring-white"
+            style={{ left: `${elapsed}%` }}
+          />
+        )}
+      </div>
+      <div className="mt-2.5 flex justify-between gap-3 text-sm font-medium">
+        <span className="truncate">
+          {total ? `${done} of ${total} done` : "No tasks yet"}
+          {late > 0 && `, ${late} late`}
+        </span>
+        <span className="shrink-0">{timing}</span>
+      </div>
+    </article>
+  );
+}
+
 const CARD = "min-w-0 rounded-3xl bg-card";
 
 function CardHeader({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+      <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
       {children}
     </div>
   );
@@ -172,284 +388,6 @@ function Empty({ children }: { children: ReactNode }) {
   return <p className="py-8 text-center text-sm text-muted-foreground">{children}</p>;
 }
 
-function Tile({
-  to,
-  label,
-  value,
-  children,
-}: {
-  to: string;
-  label: string;
-  value: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <Link
-      to={to}
-      className={cn(CARD, "flex flex-col p-5 transition-shadow hover:ring-2 hover:ring-primary/25")}
-    >
-      <span className="text-sm font-medium text-muted-foreground">{label}</span>
-      <strong className="mt-1 text-[1.75rem] font-semibold leading-9 tracking-tight">
-        {value}
-      </strong>
-      <span className="mt-auto pt-2 text-xs text-muted-foreground">{children}</span>
-    </Link>
-  );
-}
-
-function Meter({ value, max }: { value: number; max: number }) {
-  return (
-    <span className="mb-1.5 block h-2 overflow-hidden rounded-full bg-primary-soft">
-      <span
-        className="block h-full rounded-full bg-primary"
-        style={{ width: `${max ? Math.min(100, (value / max) * 100) : 0}%` }}
-      />
-    </span>
-  );
-}
-
-/** The one saturated panel: a headline on the left, one column per item on the right. */
-function LeadPanel({
-  label,
-  value,
-  detail,
-  legend,
-  children,
-}: {
-  label: string;
-  value: string;
-  detail: ReactNode;
-  legend?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section className="flex h-full flex-col gap-6 rounded-3xl bg-lead p-5 text-white md:p-7 lg:flex-row lg:gap-8">
-      <div className="flex shrink-0 flex-col lg:w-60">
-        <h2 className="text-base font-medium text-lead-muted lg:line-clamp-2">{label}</h2>
-        <p className="mt-1 text-5xl font-semibold leading-none tracking-tighter md:text-[3.5rem]">
-          {value}
-        </p>
-        <div className="mt-4 text-sm leading-relaxed text-lead-muted">{detail}</div>
-        {legend && <div className="mt-4 flex gap-4 text-xs lg:mt-auto lg:pt-4">{legend}</div>}
-      </div>
-      <div className="flex h-64 min-w-0 items-stretch gap-1.5 sm:gap-3 lg:h-auto lg:min-h-72 lg:flex-1">
-        {children}
-      </div>
-    </section>
-  );
-}
-
-function Swatch({ className, children }: { className: string; children: ReactNode }) {
-  return (
-    <span className="flex items-center gap-1.5">
-      <i className={cn("size-2.5 rounded-full", className)} />
-      {children}
-    </span>
-  );
-}
-
-/** Each column is a project's revenue, split into what it cost and what is left. */
-function ProfitPanel({ projects }: { projects: Project[] }) {
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const rows = [...projects]
-    .filter((p) => p.status !== "Cancelled")
-    .sort((a, b) => b.revenue - a.revenue)
-    .slice(0, 6);
-  const active = rows.find((p) => p.id === activeId);
-  const revenue = active?.revenue ?? sum(projects.map((p) => p.revenue));
-  const cost = active?.cost ?? sum(projects.map((p) => p.cost));
-  const profit = revenue - cost;
-  const max = Math.max(...rows.flatMap((p) => [p.revenue, p.cost]), 1);
-  const height = (v: number) => `${(v / max) * 100}%`;
-
-  return (
-    <LeadPanel
-      label={active ? active.name : "Profit across all projects"}
-      value={money(profit)}
-      detail={
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-          {[
-            ["Revenue", money(revenue)],
-            ["Cost", money(cost)],
-            ["Margin", revenue ? `${((profit / revenue) * 100).toFixed(1)}%` : "No revenue yet"],
-            ...(active
-              ? []
-              : [["Active projects", `${projects.filter(isOpen).length} of ${projects.length}`]]),
-          ].map(([term, amount]) => (
-            <div key={term} className="contents">
-              <dt>{term}</dt>
-              <dd className="font-semibold text-white">{amount}</dd>
-            </div>
-          ))}
-        </dl>
-      }
-      legend={
-        <>
-          <Swatch className="bg-white">Profit</Swatch>
-          <Swatch className="bg-lead-cost">Cost</Swatch>
-          {rows.some((p) => p.cost > p.revenue) && (
-            <Swatch className="bg-lead-loss">Over revenue</Swatch>
-          )}
-          {projects.length > rows.length && <span>Largest {rows.length} shown</span>}
-        </>
-      }
-    >
-      {rows.length ? (
-        rows.map((p) => (
-          <Link
-            key={p.id}
-            to="/projects/$projectSlug"
-            params={{ projectSlug: p.id }}
-            aria-label={`${p.name}: ${money(p.revenue)} revenue, ${money(p.cost)} cost, ${money(p.revenue - p.cost)} profit`}
-            onMouseEnter={() => setActiveId(p.id)}
-            onMouseLeave={() => setActiveId(null)}
-            onFocus={() => setActiveId(p.id)}
-            onBlur={() => setActiveId(null)}
-            className={cn(
-              "flex min-w-0 flex-1 flex-col rounded-2xl outline-offset-4 outline-white! transition-opacity",
-              active && active.id !== p.id && "opacity-45",
-            )}
-          >
-            <span className="flex min-h-0 flex-1 flex-col justify-end gap-0.5">
-              <span className="pb-1.5 text-center text-xs font-semibold sm:text-sm">
-                {compactMoney(p.revenue)}
-              </span>
-              <span
-                className="block shrink rounded-t-xl rounded-b-sm bg-white"
-                style={{ height: height(Math.max(p.revenue - p.cost, 0)) }}
-              />
-              {p.cost > p.revenue && (
-                <span
-                  className="block shrink rounded-t-xl rounded-b-sm bg-lead-loss"
-                  style={{ height: height(p.cost - p.revenue) }}
-                />
-              )}
-              <span
-                className="block shrink rounded-b-xl rounded-t-sm bg-lead-cost"
-                style={{ height: height(Math.min(p.cost, p.revenue)) }}
-              />
-            </span>
-            <span className="mt-2.5 line-clamp-3 h-12 text-center text-xs leading-4 text-lead-muted max-sm:text-[11px]">
-              {p.name}
-            </span>
-          </Link>
-        ))
-      ) : (
-        <LeadEmpty to="/projects">Add a project to see what it earns.</LeadEmpty>
-      )}
-    </LeadPanel>
-  );
-}
-
-function LeadEmpty({ to, children }: { to: string; children: ReactNode }) {
-  return (
-    <Link
-      to={to}
-      className="grid w-full place-items-center rounded-2xl border-2 border-dashed border-lead-cost p-6 text-center text-sm font-medium hover:border-white"
-    >
-      {children}
-    </Link>
-  );
-}
-
-/** Shown instead of profit to people who can't see financials: open tasks by status. */
-function WorkloadPanel({ tasks }: { tasks: TaskItem[] }) {
-  const columns = TASK_STATUSES.filter((s) => s !== "Done").map((status) => ({
-    status,
-    count: tasks.filter((t) => t.status === status).length,
-  }));
-  const max = Math.max(...columns.map((c) => c.count), 1);
-  return (
-    <LeadPanel
-      label="Open tasks"
-      value={String(tasks.length)}
-      detail="Everything that isn't done yet, by status."
-    >
-      {tasks.length ? (
-        columns.map(({ status, count }) => (
-          <div key={status} className="flex min-w-0 flex-1 flex-col">
-            <span className="flex min-h-0 flex-1 flex-col justify-end">
-              <span className="pb-1.5 text-center text-sm font-semibold tabular-nums">{count}</span>
-              <span
-                className="block min-h-1 shrink rounded-xl bg-white"
-                style={{ height: `${(count / max) * 100}%` }}
-              />
-            </span>
-            <span className="mt-2.5 text-center text-xs text-lead-muted">{status}</span>
-          </div>
-        ))
-      ) : (
-        <LeadEmpty to="/tasks">No open tasks. Add one to get going.</LeadEmpty>
-      )}
-    </LeadPanel>
-  );
-}
-
-function attentionReason(p: Project) {
-  if (p.profit < 0) return `Cost is ${money(-p.profit)} over revenue`;
-  if (p.budgetUsed > 100 || p.budgetUsed > p.progress + 10)
-    return `${p.budgetUsed}% of budget used, ${p.progress}% done`;
-  return `Margin is down to ${p.margin}%`;
-}
-
-function NeedsAttention({
-  projects,
-  overdue,
-  allClear,
-}: {
-  projects: Project[];
-  overdue: TaskItem[];
-  /** Shown when the list is empty. */
-  allClear: string;
-}) {
-  const items = [
-    ...projects.map((p) => ({
-      key: p.id,
-      title: p.name,
-      reason: attentionReason(p),
-      link: { to: "/projects/$projectSlug" as const, params: { projectSlug: p.id } },
-    })),
-    ...overdue.map((t) => ({
-      key: t.slug,
-      title: t.title,
-      reason: `Was due ${formatDisplayDate(t.dueDate ?? undefined)}`,
-      link: { to: "/tasks/$taskSlug" as const, params: { taskSlug: t.slug } },
-    })),
-  ];
-  const shown = items.slice(0, 4);
-  return (
-    <section
-      className={cn(
-        "min-w-0 col-span-2 rounded-3xl p-5",
-        items.length ? "bg-notice" : "bg-positive-soft",
-      )}
-    >
-      <CardHeader title="Needs attention">
-        {items.length > shown.length && (
-          <span className="text-sm font-medium">{items.length - shown.length} more</span>
-        )}
-      </CardHeader>
-      {shown.length ? (
-        <ul className="-mx-2 mt-2">
-          {shown.map((item) => (
-            <li key={item.key}>
-              <Link
-                {...item.link}
-                className="block rounded-xl px-2 py-1.5 transition-colors hover:bg-white/60"
-              >
-                <b className="block truncate text-sm font-semibold">{item.title}</b>
-                <span className="block truncate text-sm text-foreground/75">{item.reason}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-2 text-sm">{allClear}</p>
-      )}
-    </section>
-  );
-}
-
 const WORK_FILTERS = ["Next up", "Overdue", "Today", "No date"] as const;
 
 /** Open tasks; status, priority and due date change in place. */
@@ -465,7 +403,7 @@ function WorkList({ tasks, today }: { tasks: TaskItem[]; today: string }) {
   const rows = groups[filter].slice(0, 8);
   const editable = rows.some((t) => t.canEdit);
   return (
-    <section className={cn(CARD, "h-full p-5")}>
+    <section className={cn(CARD, "h-full p-6")}>
       <CardHeader title="Tasks">
         <More to="/tasks">All tasks</More>
       </CardHeader>
@@ -513,10 +451,10 @@ function WorkList({ tasks, today }: { tasks: TaskItem[]; today: string }) {
                   {t.projectName || "No project"}
                 </span>
               </Link>
-              <span className="flex w-20 shrink-0 max-sm:order-1 max-sm:ml-12">
+              <span className="flex shrink-0 sm:w-24 max-sm:order-1 max-sm:ml-12">
                 <TaskPriority task={t} />
               </span>
-              <span className="flex shrink-0 max-sm:order-1 sm:w-28">
+              <span className="flex shrink-0 max-sm:order-1 sm:w-32">
                 <TaskStatus task={t} />
               </span>
               <span
@@ -601,7 +539,7 @@ function TeamWeek({
     .sort((a, b) => b.total - a.total)
     .slice(0, 6);
   return (
-    <section className={cn(CARD, "p-5")}>
+    <section className={cn(CARD, "p-6")}>
       <CardHeader title="Team this week">
         <More to="/team">{plural(members.length, "person", "people")}</More>
       </CardHeader>
@@ -631,10 +569,13 @@ function TeamWeek({
                   <span
                     className={cn(
                       "block truncate text-muted-foreground",
-                      total > m.weeklyCapacity && "font-semibold text-destructive",
+                      m.weeklyCapacity > 0 &&
+                        total > m.weeklyCapacity &&
+                        "font-semibold text-destructive",
                     )}
                   >
-                    {fmtHours(total)} of {m.weeklyCapacity}h
+                    {fmtHours(total)}
+                    {m.weeklyCapacity > 0 && ` of ${m.weeklyCapacity}h`}
                   </span>
                 </th>
                 {byDay.map((hours, i) => (
@@ -690,7 +631,7 @@ function TeamActivity({ tasks, entries }: { tasks: TaskItem[]; entries: TimeItem
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
     .slice(0, 4);
   return (
-    <section className={cn(CARD, "p-5")}>
+    <section className={cn(CARD, "p-6")}>
       <CardHeader title="Latest activity">
         <More to="/activity">All activity</More>
       </CardHeader>
@@ -718,12 +659,12 @@ function TeamActivity({ tasks, entries }: { tasks: TaskItem[]; entries: TimeItem
 function DashboardSkeleton({ title }: { title: string }) {
   return (
     <div aria-busy="true" aria-label="Loading your overview">
-      <h1 className="pb-5 text-[1.75rem] font-semibold leading-tight tracking-tight md:text-[2rem]">
+      <h1 className="pb-6 pt-2 text-4xl font-extrabold leading-none tracking-tight md:text-5xl">
         {title}
       </h1>
       <div className="grid gap-4 xl:grid-cols-12">
-        <Skeleton className="h-96 rounded-3xl xl:col-span-8" />
-        <Skeleton className="h-96 rounded-3xl xl:col-span-4" />
+        <Skeleton className="h-96 rounded-3xl xl:col-span-3" />
+        <Skeleton className="h-96 rounded-3xl xl:col-span-9" />
         <Skeleton className="h-80 rounded-3xl xl:col-span-7" />
         <Skeleton className="h-80 rounded-3xl xl:col-span-5" />
       </div>

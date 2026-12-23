@@ -12,18 +12,23 @@
   --radius-xl: 14px;
   --radius-2xl: 20px;
   --radius-3xl: 28px;
-  /* Type: 13px body text in tables and forms, 22px page titles, 24px headline figures. */
-  --text-sm: .8125rem;
-  --text-sm--line-height: 1.25rem;
-  --text-title: 1.375rem;
-  --text-title--line-height: 1.75rem;
-  --text-stat: 1.5rem;
+  /* Type: 15px body text in tables and forms, 28px page titles, 28px headline figures.
+     Gabarito reads light at small sizes, so the weights are a step heavier than usual. */
+  --font-weight-medium: 550;
+  --font-weight-semibold: 700;
+  --text-xs: .8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: .9375rem;
+  --text-sm--line-height: 1.375rem;
+  --text-title: 1.75rem;
+  --text-title--line-height: 2.125rem;
+  --text-stat: 1.75rem;
   --text-stat--line-height: 2rem;
   /* Height of buttons, inputs and filters: h-control, size-control (44px on touch screens). */
   --spacing-control: var(--control);
-  --font-sans: "Onest", ui-sans-serif, sans-serif;
-  --font-display: "Onest", ui-sans-serif, sans-serif;
-  --font-mono: "Onest", ui-sans-serif, sans-serif;
+  --font-sans: "Gabarito", ui-sans-serif, sans-serif;
+  --font-display: "Gabarito", ui-sans-serif, sans-serif;
+  --font-mono: "Gabarito", ui-sans-serif, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -74,9 +79,12 @@
   --color-app: var(--app);
   --color-lead: var(--lead);
   --color-lead-muted: var(--lead-muted);
-  --color-lead-cost: var(--lead-cost);
-  --color-lead-loss: var(--lead-loss);
-  --color-notice: var(--notice);
+  --color-sun: var(--sun);
+  --color-tile-good: var(--tile-good);
+  --color-tile-late: var(--tile-late);
+  --color-tile-plan: var(--tile-plan);
+  --color-tile-idle: var(--tile-idle);
+  --color-tile-done: var(--tile-done);
   --color-chart-1: var(--chart-revenue);
   --color-chart-2: var(--chart-cost);
   /* Cards are flat: a hairline border. Only menus and dialogs cast a shadow. */
@@ -87,7 +95,7 @@
 }
 
 :root {
-  --background: #ecebf4;
+  --background: #f1effa;
   --foreground: #1a1533;
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
@@ -108,12 +116,12 @@
   --border: #e3e1ed;
   --border-strong: #c8c4da;
   --input: #d5d7e3;
-  --control: 2rem;
+  --control: 2.25rem;
   --ring: #5433eb;
-  --sidebar: var(--background);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-accent: var(--foreground);
-  --sidebar-accent-foreground: #ffffff;
+  --sidebar: #1d1147;
+  --sidebar-foreground: #cfc6f5;
+  --sidebar-accent: #ffd84d;
+  --sidebar-accent-foreground: #1a1533;
   --surface-subtle: #f7f6fb;
   --positive: #17663a;
   --positive-soft: #e6f6ea;
@@ -141,9 +149,13 @@
   /* Lead panel: the one saturated surface on a page. */
   --lead: #4527d6;
   --lead-muted: #d5ccff;
-  --lead-cost: #8f7bff;
-  --lead-loss: #ffb08f;
-  --notice: #ffdcc9;
+  --sun: #ffd84d;
+  /* Project cards, by how the project is doing. */
+  --tile-good: #bff0d1;
+  --tile-late: #ffc4b3;
+  --tile-plan: #dacfff;
+  --tile-idle: #e2dfee;
+  --tile-done: #c5e4ff;
   --shadow-soft: 0 0 0 1px var(--border);
 }
 
