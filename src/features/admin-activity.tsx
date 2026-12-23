@@ -1,7 +1,7 @@
 import { useListState } from "@/hooks/use-list-state";
 import { useState, type FormEvent } from "react";
 import {
-  Activity as ActivityIcon,
+  ActivityIcon,
   Building2,
   CircleDollarSign,
   Clock3,
@@ -9,7 +9,7 @@ import {
   Mail,
   ShieldCheck,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

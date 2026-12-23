@@ -8,7 +8,7 @@ import {
   Loader2,
   MailCheck,
   TriangleAlert,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/ui/brand";

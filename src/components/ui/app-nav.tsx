@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import type { LucideIcon } from "lucide-react";
+import type { AppIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
 
 export type NavEntry = {
   to: string;
   label: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   /** Highlight only on this exact path, not on pages below it. */
   exact?: boolean;
   /** Unread count. */
@@ -40,7 +40,7 @@ function NavItem({
         compact ? "mx-auto w-11 justify-center" : "px-3.5",
       )}
     >
-      <Icon className="size-5 shrink-0" strokeWidth={2.2} />
+      <Icon className="size-6 shrink-0" weight="fill" />
       {!compact && <span className="truncate">{label}</span>}
       {badge > 0 &&
         (compact ? (

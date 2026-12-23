@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { CalendarDays, Clock3, X } from "lucide-react";
+import { CalendarDays, Clock3, X } from "@/components/ui/icons";
 import { addDays, format, isValid, parse } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";

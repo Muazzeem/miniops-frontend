@@ -8,7 +8,7 @@ import {
 } from "@/components/miniops/date-time";
 import { SearchableSelect } from "@/components/miniops/select-search";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, BarChart3, Search } from "lucide-react";
+import { ArrowRight, BarChart3, Search } from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

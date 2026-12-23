@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/miniops/core";
@@ -105,14 +105,14 @@ export function Dashboard() {
           {can("projects", "edit") && (
             <ProjectFormDialog>
               <Button size="lg" variant="outline" className="text-base">
-                <Plus strokeWidth={3} /> New project
+                <Plus /> New project
               </Button>
             </ProjectFormDialog>
           )}
           {can("tasks", "edit") && (
             <TaskFormDialog>
               <Button size="lg" className="text-base">
-                <Plus strokeWidth={3} /> New task
+                <Plus /> New task
               </Button>
             </TaskFormDialog>
           )}
@@ -234,7 +234,7 @@ function ProjectBoard({
               className="grid min-h-32 cursor-pointer place-items-center rounded-3xl border-2 border-dashed border-border-strong p-6 text-center text-base font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-primary"
             >
               <span className="flex items-center gap-2">
-                <Plus className="size-5" strokeWidth={3} /> Add a project
+                <Plus className="size-5" /> Add a project
               </span>
             </button>
           </ProjectFormDialog>

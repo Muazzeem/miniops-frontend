@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, ChevronRight, Clock3, Gauge } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Clock3, Gauge } from "@/components/ui/icons";
 import { Brand } from "@/components/ui/brand";
 import { Button } from "@/components/ui/button";
 import {
@@ -159,7 +159,7 @@ export function Landing() {
               {capabilities.map((x) => (
                 <div className="rounded-3xl bg-card p-7" key={x[0]}>
                   <span className="grid size-12 place-items-center rounded-2xl bg-secondary">
-                    <Check className="size-6" strokeWidth={3} />
+                    <Check className="size-6" />
                   </span>
                   <h3 className="mt-8 text-2xl font-bold tracking-tight">{x[0]}</h3>
                   <p className="mt-2 max-w-md text-lg text-muted-foreground">{x[1]}</p>

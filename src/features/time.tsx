@@ -1,7 +1,7 @@
 import { useListState } from "@/hooks/use-list-state";
 import { Fragment, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Clock3, List, Pencil, Plus, Search, Trash2, Users } from "lucide-react";
+import { Clock3, List, Pencil, Plus, Search, Trash2, Users } from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

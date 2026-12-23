@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { RadioItem } from "@radix-ui/react-dropdown-menu";
-import { Check } from "lucide-react";
+import { Check } from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -80,9 +80,7 @@ export function InlineSelect<T extends string>({
                 <StatusGlyph label={option} />
               </span>
               {option}
-              {option === value && (
-                <Check className="ml-auto size-5 text-primary" strokeWidth={3} />
-              )}
+              {option === value && <Check className="ml-auto size-5 text-primary" />}
             </RadioItem>
           ))}
         </DropdownMenuRadioGroup>

@@ -9,7 +9,6 @@ import {
   ChevronsUpDown,
   ChevronLeft,
   Clock3,
-  Command,
   LayoutDashboard,
   Menu,
   Plus,
@@ -18,7 +17,7 @@ import {
   Settings,
   Users,
   BriefcaseBusiness,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { Brand } from "@/components/ui/brand";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { AppNav, type NavEntry } from "@/components/ui/app-nav";
@@ -393,12 +392,12 @@ function CommandSearch({ open, setOpen }: { open: boolean; setOpen: (v: boolean)
     .slice(0, 8);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="top-[20%] translate-y-0 p-0">
+      <DialogContent className="top-[20%] translate-y-0 gap-0 p-0">
         <DialogHeader className="sr-only">
           <DialogTitle>Search MiniOps</DialogTitle>
           <DialogDescription>Search the current workspace.</DialogDescription>
         </DialogHeader>
-        <div className="flex items-center border-b px-4">
+        <div className="flex h-19 items-center border-b pl-5 pr-16">
           <Search className="size-4 text-muted-foreground" />
           <Input
             autoFocus
@@ -407,7 +406,6 @@ function CommandSearch({ open, setOpen }: { open: boolean; setOpen: (v: boolean)
             placeholder="Search projects, clients, team, tasks and expenses…"
             className="border-0 shadow-none focus-visible:ring-0"
           />
-          <Command className="size-4" />
         </div>
         <div className="max-h-80 overflow-auto p-2">
           {results.length ? (

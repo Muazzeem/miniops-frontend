@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { Check, ChevronsUpDown, X } from "lucide-react";
+import { Check, ChevronsUpDown, X } from "@/components/ui/icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Command,
@@ -94,7 +94,7 @@ export function SearchableSelect({
               <X className="size-3.5" />
             </span>
           ) : (
-            <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+            <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
           )}
         </button>
       </PopoverTrigger>
@@ -200,7 +200,7 @@ export function SearchableMultiSelect({
               <X className="size-3.5" />
             </span>
           ) : (
-            <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+            <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
           )}
         </button>
       </PopoverTrigger>

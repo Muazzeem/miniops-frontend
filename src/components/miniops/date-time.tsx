@@ -1,7 +1,7 @@
 import {useEffect,useId,useRef,useState,type KeyboardEvent} from 'react';
 import {addDays,endOfMonth,endOfQuarter,endOfWeek,format,isValid,parse,startOfMonth,startOfQuarter,startOfWeek,startOfYear,subMonths,subQuarters} from 'date-fns';
 import type {DateRange} from 'react-day-picker';
-import {CalendarDays,CalendarRange,Clock3,X} from 'lucide-react';
+import {CalendarDays,CalendarRange,Clock3,X} from '@/components/ui/icons';
 import {Popover,PopoverContent,PopoverTrigger} from '@/components/ui/popover';
 import {Calendar} from '@/components/ui/calendar';
 import {cn} from '@/lib/utils';
@@ -58,7 +58,7 @@ export function DateInput({id,name,value,defaultValue,onChange,placeholder='MM/D
           onKeyDown={onKey} className={field}/>
         {name&&<input type="hidden" name={name} value={iso}/>}
         {iso&&<button type="button" aria-label="Clear date" onClick={()=>{commit('');inputRef.current?.focus()}} className={clearBtn}><X className="size-3.5"/></button>}
-        <PopoverTrigger asChild><button type="button" aria-label="Open calendar" aria-haspopup="dialog" className={iconBtn}><CalendarDays className="size-5" strokeWidth={1.75}/></button></PopoverTrigger>
+        <PopoverTrigger asChild><button type="button" aria-label="Open calendar" aria-haspopup="dialog" className={iconBtn}><CalendarDays className="size-5"/></button></PopoverTrigger>
       </div>
       <PopoverContent align="end" sideOffset={6} collisionPadding={8} onCloseAutoFocus={e=>{e.preventDefault();inputRef.current?.focus()}} className={cn(popover,'w-auto max-w-[calc(100vw-16px)] p-0')}>
         <Calendar mode="single" selected={selected} defaultMonth={selected??today} captionLayout="dropdown" startMonth={new Date(today.getFullYear()-5,0)} endMonth={new Date(today.getFullYear()+5,11)} disabled={disabled}
@@ -104,7 +104,7 @@ export function TimeInput({id,name,value,defaultValue,onChange,placeholder='e.g.
           onKeyDown={onKey} className={field}/>
         {name&&<input type="hidden" name={name} value={v}/>}
         {v&&<button type="button" aria-label="Clear time" onClick={()=>{commit('');inputRef.current?.focus()}} className={clearBtn}><X className="size-3.5"/></button>}
-        <PopoverTrigger asChild><button type="button" aria-label="Open time picker" aria-haspopup="listbox" className={iconBtn}><Clock3 className="size-5" strokeWidth={1.75}/></button></PopoverTrigger>
+        <PopoverTrigger asChild><button type="button" aria-label="Open time picker" aria-haspopup="listbox" className={iconBtn}><Clock3 className="size-5"/></button></PopoverTrigger>
       </div>
       <PopoverContent align="end" sideOffset={6} collisionPadding={8} onOpenAutoFocus={e=>{e.preventDefault();requestAnimationFrame(focusInitial)}} onCloseAutoFocus={e=>{e.preventDefault();inputRef.current?.focus()}} className={cn(popover,'w-[min(12rem,calc(100vw-16px))] p-1.5')}>
         <div ref={listRef} role="listbox" aria-label="Choose a time" onKeyDown={onListKey} className="max-h-72 overflow-y-auto overscroll-contain sm:max-h-64">
@@ -133,7 +133,7 @@ export function DateRangePicker({value,onChange,className}:{value:IsoRange;onCha
   const active=!!value.from;
   return <Popover open={open} onOpenChange={setOpen}>
     <PopoverTrigger asChild><button type="button" aria-label={`Date range: ${rangeLabel(value)}`} className={cn('inline-flex h-control max-w-full items-center gap-2 rounded-xl border border-input bg-card px-2.5 text-sm transition-colors duration-150 hover:border-border-strong',active&&'border-primary/50 bg-accent text-accent-foreground',className)}>
-      <CalendarRange className="size-4 shrink-0" strokeWidth={1.75}/><span className="truncate tabular-nums">{rangeLabel(value)}</span></button></PopoverTrigger>
+      <CalendarRange className="size-4 shrink-0"/><span className="truncate tabular-nums">{rangeLabel(value)}</span></button></PopoverTrigger>
     <PopoverContent align="start" sideOffset={6} collisionPadding={8} className={cn(popover,'w-auto max-w-[calc(100vw-16px)] p-0')}>
       <div className="flex flex-col sm:flex-row">
         <div className="flex gap-1 overflow-x-auto border-b border-border/60 p-2 sm:w-36 sm:flex-col sm:border-b-0 sm:border-r">

@@ -15,7 +15,7 @@ import {
   ArrowLeftRight,
   Check,
   Repeat,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {

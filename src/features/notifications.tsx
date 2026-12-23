@@ -14,7 +14,7 @@ import {
   Receipt,
   Trash2,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { toast } from "sonner";
 import {
   AlertDialog,

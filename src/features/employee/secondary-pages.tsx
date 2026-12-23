@@ -1,7 +1,7 @@
 import { useListState } from "@/hooks/use-list-state";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Camera, Pencil } from "lucide-react";
+import { Camera, Pencil } from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {

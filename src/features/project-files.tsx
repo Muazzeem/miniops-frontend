@@ -15,7 +15,7 @@ import {
   ArrowDown,
   ArrowUp,
   ExternalLink,
-  File as FileIcon,
+  FileIcon,
   FileArchive,
   FileAudio,
   FileImage,
@@ -33,7 +33,7 @@ import {
   Trash2,
   Upload,
   X,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1085,7 +1085,7 @@ function FolderRow({
       onOpen={onOpen}
       preview={
         <span className="grid size-full place-items-center bg-secondary">
-          <Folder className="size-12" strokeWidth={1.5} />
+          <Folder className="size-12" />
         </span>
       }
       menu={<RowMenu label={folder.name} canEdit={canEdit} onEdit={onEdit} onDelete={onDelete} />}
@@ -1128,7 +1128,7 @@ function FileRow({
     </>
   ) : (
     <span className="grid place-items-center gap-1.5 text-muted-foreground">
-      <Icon className="size-10" strokeWidth={1.5} />
+      <Icon className="size-10" />
       {ext && <span className="text-[11px] font-semibold tracking-wide">{ext}</span>}
     </span>
   );

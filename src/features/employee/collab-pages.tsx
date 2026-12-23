@@ -1,7 +1,7 @@
 import { useListState } from "@/hooks/use-list-state";
 import { useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { LogOut, Mail, Search, ShieldCheck, Users } from "lucide-react";
+import { LogOut, Mail, Search, ShieldCheck, Users } from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

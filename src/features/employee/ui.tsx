@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  Activity as ActivityIcon,
+  ActivityIcon,
   Bell,
   BriefcaseBusiness,
   CalendarClock,
@@ -13,7 +13,6 @@ import {
   ChevronsRight,
   CircleAlert,
   Clock3,
-  Command,
   FolderKanban,
   LayoutDashboard,
   ListTodo,
@@ -26,7 +25,7 @@ import {
   Settings,
   UserRound,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -777,7 +776,7 @@ function GlobalSearch({
           <DialogTitle>Search MiniOps</DialogTitle>
           <DialogDescription>Search your projects, tasks, and time entries.</DialogDescription>
         </DialogHeader>
-        <div className="flex items-center border-b px-4">
+        <div className="flex h-19 items-center border-b pl-5 pr-16">
           <Search className="size-4 text-muted-foreground" />
           <Input
             autoFocus
@@ -786,7 +785,6 @@ function GlobalSearch({
             placeholder="Search projects, tasks, and time…"
             className="h-12 border-0 shadow-none focus-visible:ring-0"
           />
-          <Command className="size-4 text-muted-foreground" />
         </div>
         <div className="max-h-96 overflow-auto p-2">
           {query && !results.length ? (

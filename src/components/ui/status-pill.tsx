@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Check, Pause, X } from "lucide-react";
+import { Check, Pause, X } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 /** One light tint per meaning. Labels not listed here are grey. */
@@ -53,14 +53,14 @@ export function StatusGlyph({ label }: { label: string }) {
         ))}
       </svg>
     );
-  if (label === "On Hold") return <Pause aria-hidden="true" className="size-3.5" strokeWidth={3} />;
-  if (label === "Cancelled") return <X aria-hidden="true" className="size-3.5" strokeWidth={3} />;
+  if (label === "On Hold") return <Pause aria-hidden="true" className="size-3.5" />;
+  if (label === "Cancelled") return <X aria-hidden="true" className="size-3.5" />;
   const step = STEPS[label];
   if (step === undefined) return null;
   if (step === 1)
     return (
       <span className="grid size-3.5 shrink-0 place-items-center rounded-full bg-current">
-        <Check aria-hidden="true" className="size-2.5 text-card" strokeWidth={4} />
+        <Check aria-hidden="true" className="size-2.5 text-card" />
       </span>
     );
   return (

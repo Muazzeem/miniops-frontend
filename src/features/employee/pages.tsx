@@ -19,7 +19,7 @@ import {
   Trash2,
   UserRound,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -143,7 +143,7 @@ export function HomePage() {
               </Button>
               {can.createTasks && (
                 <Button size="lg" className="text-base" onClick={() => editTask(null)}>
-                  <Plus strokeWidth={3} /> New task
+                  <Plus /> New task
                 </Button>
               )}
             </div>

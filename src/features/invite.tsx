@@ -1,7 +1,14 @@
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, CheckCircle2, Clock3, MailX, UserRound, XCircle } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock3,
+  MailX,
+  UserRound,
+  XCircle,
+} from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Brand } from "@/components/ui/brand";
 import { Button } from "@/components/ui/button";

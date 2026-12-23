@@ -1,5 +1,5 @@
 import { useId, useState, type KeyboardEvent } from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 // Mirrors the API: tasks/models.py MAX_TAGS / MAX_TAG_LENGTH.

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Camera, Check, CreditCard, KeyRound, ShieldCheck, Trash2 } from "lucide-react";
+import { Camera, Check, CreditCard, KeyRound, ShieldCheck, Trash2 } from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
