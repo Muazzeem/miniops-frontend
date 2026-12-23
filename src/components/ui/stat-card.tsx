@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export type StatTone = "plain" | "late";
+/** "lead" is a page's headline figure; "good" and "late" colour the number itself. */
+export type StatTone = "plain" | "lead" | "good" | "late";
 
 /** One headline figure: label, value and an optional line of context. Clickable with `onClick`. */
 export function StatCard({
@@ -14,7 +15,6 @@ export function StatCard({
   label: string;
   value: ReactNode;
   hint?: ReactNode;
-  /** "late" turns the figure red: something is overdue, over budget or losing money. */
   tone?: StatTone;
   onClick?: (() => void) | undefined;
 }) {
@@ -23,7 +23,8 @@ export function StatCard({
     <Comp
       {...(onClick && { type: "button" as const, onClick })}
       className={cn(
-        "@container flex min-w-0 flex-col rounded-3xl bg-card p-5 text-left",
+        "@container flex min-w-0 flex-col rounded-3xl p-5 text-left",
+        tone === "lead" ? "bg-primary-soft" : "bg-card",
         onClick &&
           "cursor-pointer transition-[translate] duration-200 hover:-translate-y-1 motion-reduce:transition-none",
       )}
@@ -34,6 +35,7 @@ export function StatCard({
         className={cn(
           "mt-auto block truncate pt-4 text-[clamp(1.375rem,14cqw,2.5rem)] figure leading-tight tabular-nums",
           tone === "late" && "text-destructive",
+          tone === "good" && "text-positive",
         )}
       >
         {value}

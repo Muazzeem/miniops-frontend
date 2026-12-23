@@ -80,21 +80,27 @@ export function projectCard(project: Project, tasks: TaskItem[], today: string):
   };
 }
 
-/** How a project is doing, in words. Only "Behind" is coloured. */
+const STATE_TONE: Record<ProjectState, { text: string; bar: string }> = {
+  Behind: { text: "text-destructive", bar: "bg-[#ee8a7c]" },
+  "On track": { text: "text-primary-dark", bar: "bg-primary" },
+  "Not started": { text: "text-muted-foreground", bar: "bg-border-strong" },
+  Paused: { text: "text-muted-foreground", bar: "bg-border-strong" },
+  Finished: { text: "text-positive", bar: "bg-[#58b98a]" },
+};
+
+/** How a project is doing, in words and in the colour of its progress bar. */
 export function StateLabel({ state, className }: { state: ProjectState; className?: string }) {
-  return (
-    <span className={cn("font-semibold", state === "Behind" && "text-destructive", className)}>
-      {state}
-    </span>
-  );
+  return <span className={cn("font-semibold", STATE_TONE[state].text, className)}>{state}</span>;
 }
 
 /** Progress as a filled bar, with a dark line at today when the dates are known. */
 export function ProjectProgressBar({
+  state,
   percent,
   elapsed,
   className,
 }: {
+  state: ProjectState;
   percent: number;
   elapsed: number | null;
   className?: string;
@@ -102,7 +108,11 @@ export function ProjectProgressBar({
   return (
     <div className={cn("relative h-3.5 rounded-full bg-muted", className)}>
       <span
-        className={cn("block h-full rounded-full bg-primary", percent > 0 && "min-w-3.5")}
+        className={cn(
+          "block h-full rounded-full",
+          STATE_TONE[state].bar,
+          percent > 0 && "min-w-3.5",
+        )}
         style={{ width: `${percent}%` }}
       />
       {elapsed !== null && (
@@ -169,7 +179,7 @@ export function ProjectTile({
           )}
         </span>
       </div>
-      <ProjectProgressBar percent={percent} elapsed={elapsed} className="mt-3" />
+      <ProjectProgressBar state={state} percent={percent} elapsed={elapsed} className="mt-3" />
       <div className="mt-2.5 flex justify-between gap-3 text-sm font-medium">
         <span className="truncate">
           {total ? `${done} of ${total} done` : "No tasks yet"}

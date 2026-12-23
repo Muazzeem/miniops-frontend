@@ -221,9 +221,9 @@ export function Projects() {
         <>
           {showMoney ? (
             <div className="mb-6 metric-grid">
-              <Metric label="Contract revenue" value={money(totals.revenue)} />
+              <Metric tone="lead" label="Contract revenue" value={money(totals.revenue)} />
               <Metric
-                tone={totals.profit < 0 ? "late" : "plain"}
+                tone={totals.profit < 0 ? "late" : "good"}
                 label="Profit"
                 value={money(totals.profit)}
               />
@@ -237,7 +237,7 @@ export function Projects() {
             </div>
           ) : (
             <div className="mb-6 metric-grid">
-              <Metric label="Average progress" value={`${totals.progress}%`} />
+              <Metric tone="lead" label="Average progress" value={`${totals.progress}%`} />
               <Metric label="Active projects" value={`${totals.active} of ${projects.length}`} />
               <Metric label="In planning" value={String(totals.planning)} />
               <Metric label="Completed" value={String(totals.completed)} />
@@ -672,7 +672,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
               <Metric label="Budget" value={money(p.budget)} />
               <Metric label="Cost" value={money(p.cost)} />
               <Metric
-                tone={p.profit < 0 ? "late" : "plain"}
+                tone={p.profit < 0 ? "late" : "good"}
                 label="Profit"
                 value={money(p.profit)}
               />
@@ -909,7 +909,7 @@ function ProjectProgressPanel({ project, className }: { project: Project; classN
           )}
         </span>
       </div>
-      <ProjectProgressBar percent={percent} elapsed={elapsed} className="mt-5 h-5" />
+      <ProjectProgressBar state={state} percent={percent} elapsed={elapsed} className="mt-5 h-5" />
       <div className="mt-3 flex justify-between gap-3 text-base font-medium">
         <span>
           {total ? `${done} of ${total} tasks done` : "No tasks yet"}

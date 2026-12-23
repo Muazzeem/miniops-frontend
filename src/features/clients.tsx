@@ -170,12 +170,16 @@ export function Clients() {
     return (
       <>
         <div className="mb-6 metric-grid">
-          <Metric label="Active clients" value={`${totals.active} of ${clientList.length}`} />
+          <Metric
+            tone="lead"
+            label="Active clients"
+            value={`${totals.active} of ${clientList.length}`}
+          />
           {showMoney ? (
             <>
               <Metric label="Contract revenue" value={money(totals.revenue)} />
               <Metric
-                tone={totals.profit < 0 ? "late" : "plain"}
+                tone={totals.profit < 0 ? "late" : "good"}
                 label="Profit"
                 value={money(totals.profit)}
               />
@@ -516,7 +520,7 @@ export function ClientDetail({ slug }: { slug: string }) {
         action={canEdit && <ClientActions client={c} />}
       />
       <div className="mb-4 grid gap-4 xl:grid-cols-12">
-        <section className="flex min-w-0 flex-col gap-5 rounded-3xl bg-card p-6 xl:col-span-4">
+        <section className="flex min-w-0 flex-col gap-5 rounded-3xl bg-primary-soft p-6 xl:col-span-4">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl font-bold tracking-tight">Contact</h2>
             <ClientStatusEdit client={c} />
@@ -552,7 +556,7 @@ export function ClientDetail({ slug }: { slug: string }) {
                 <Metric label="Total revenue" value={money(c.revenue)} />
                 <Metric label="Total cost" value={money(c.cost)} />
                 <Metric
-                  tone={c.profit < 0 ? "late" : "plain"}
+                  tone={c.profit < 0 ? "late" : "good"}
                   label="Total profit"
                   value={money(c.profit)}
                 />
@@ -618,7 +622,7 @@ function ContactLine({
 }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary [&_svg]:size-5">
+      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-card [&_svg]:size-5">
         {icon}
       </span>
       <span className="min-w-0">

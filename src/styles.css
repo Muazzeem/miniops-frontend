@@ -88,9 +88,10 @@
 }
 
 :root {
-  /* Colour rules: surfaces, labels and statuses are grey. Violet marks what you can act on and
-     how far something is. Red marks what is late or wrong. */
-  --background: #f5f5f7;
+  /* Colour rules: surfaces are white and grey. Violet marks what you can act on and work under way.
+     Statuses use one light tint each: grey not started, violet under way, blue in review, amber
+     needs a look, green done, red late or wrong. */
+  --background: #f5f4fa;
   --foreground: #1c1c21;
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
@@ -99,7 +100,7 @@
   --primary: #5433eb;
   --primary-foreground: #ffffff;
   --primary-dark: #4322d1;
-  --primary-soft: #eeecfd;
+  --primary-soft: #eeebfe;
   --secondary: #f0f0f3;
   --secondary-foreground: #45454f;
   --muted: #e8e8ec;
@@ -115,8 +116,8 @@
   --ring: #5433eb;
   --sidebar: #ffffff;
   --sidebar-foreground: #55555f;
-  --sidebar-accent: #f0f0f3;
-  --sidebar-accent-foreground: #1c1c21;
+  --sidebar-accent: #eeebfe;
+  --sidebar-accent-foreground: #3a1fc0;
   --surface-subtle: #f8f8fa;
   --positive: #17663a;
   --positive-soft: #e6f6ea;
@@ -127,8 +128,8 @@
   --info-soft: #e5f1fe;
   --cost-soft: oklch(0.97 0.025 80);
   --chart-revenue: #5433eb;
-  --chart-cost: #b4b4bf;
-  --chart-profit: #1c1c21;
+  --chart-cost: #a9d3f5;
+  --chart-profit: #58b98a;
   --chart-warning: #8b8b97;
   --primary-light: #eeecfd;
   --success: var(--positive);
@@ -138,8 +139,8 @@
   --danger: var(--destructive);
   --danger-muted: var(--danger-soft);
   --info-muted: var(--primary-soft);
-  --avatar: #ececf0;
-  --avatar-foreground: #45454f;
+  --avatar: #eeebfe;
+  --avatar-foreground: #4322d1;
   --app: var(--background);
   --shadow-soft: 0 0 #0000;
 }

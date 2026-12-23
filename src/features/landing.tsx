@@ -93,7 +93,7 @@ export function Landing() {
       </header>
       <main>
         <section className="overflow-hidden px-3">
-          <div className="mx-auto grid max-w-[1500px] items-center gap-12 rounded-3xl bg-muted px-6 py-14 lg:grid-cols-[minmax(0,.82fr)_minmax(560px,1.18fr)] lg:px-14 lg:py-20">
+          <div className="mx-auto grid max-w-[1500px] items-center gap-12 rounded-3xl bg-primary-soft px-6 py-14 lg:grid-cols-[minmax(0,.82fr)_minmax(560px,1.18fr)] lg:px-14 lg:py-20">
             <div className="min-w-0">
               <h1 className="max-w-2xl text-5xl font-extrabold leading-none tracking-tight sm:text-6xl xl:text-7xl">
                 Run your agency's day in one simple workspace.
@@ -248,7 +248,7 @@ export function Landing() {
           </div>
         </section>
         <section className="px-3">
-          <div className="mx-auto flex max-w-[1500px] flex-col items-start justify-between gap-8 rounded-3xl bg-muted px-6 py-16 md:flex-row md:items-center lg:px-14">
+          <div className="mx-auto flex max-w-[1500px] flex-col items-start justify-between gap-8 rounded-3xl bg-primary-soft px-6 py-16 md:flex-row md:items-center lg:px-14">
             <div>
               <p className="text-4xl font-extrabold tracking-tight sm:text-5xl">
                 Run a more profitable agency.

@@ -244,7 +244,7 @@ function ExpensesTab({ canEdit }: { canEdit: boolean }) {
   return (
     <>
       <div className="mb-6 metric-grid">
-        <Metric label="Approved spend" value={money(sum(approved))} />
+        <Metric tone="lead" label="Approved spend" value={money(sum(approved))} />
         <Metric label="Project expenses" value={money(sum(approved.filter((e) => e.project)))} />
         <Metric label="Agency overhead" value={money(sum(approved.filter((e) => !e.project)))} />
         <Metric label="Recurring" value={`${money(monthlyRecurring)}/mo`} />

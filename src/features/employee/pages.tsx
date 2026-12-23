@@ -51,6 +51,7 @@ import { PAGE_SIZE, Pager } from "@/features/tasks";
 import { ProjectFiles } from "@/features/project-files";
 import { PROJECT_STATUSES, TASK_PRIORITIES, TASK_STATUSES, type TaskStatus } from "@/lib/api";
 import { fmtHours } from "@/lib/hours";
+import { STATUS_COLUMN } from "@/lib/status-column";
 import { cn } from "@/lib/utils";
 import { todayIso, useEmployee, type Activity, type MyProject } from "./store";
 import { InlineSelect } from "@/components/miniops/inline-edit";
@@ -104,6 +105,7 @@ export function HomePage() {
     teamActivity,
     people,
     openTask,
+    editTask,
     setTaskStatus,
     can,
   } = useEmployee();
@@ -135,16 +137,22 @@ export function HomePage() {
         description={`Here’s what you have on your plate in ${me.workspace}.`}
         actions={
           can.tasks && (
-            <Button asChild size="lg" className="text-base">
-              <Link to="/employee/tasks">
-                Open My Tasks <ChevronRight />
-              </Link>
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild size="lg" variant="outline" className="text-base">
+                <Link to="/employee/tasks">Open My Tasks</Link>
+              </Button>
+              {can.createTasks && (
+                <Button size="lg" className="text-base" onClick={() => editTask(null)}>
+                  <Plus strokeWidth={3} /> New task
+                </Button>
+              )}
+            </div>
           )
         }
       />
       <div className="mb-4 metric-grid">
         <SummaryCard
+          tone="lead"
           label="Tasks due today"
           value={dueToday}
           hint={dueToday ? "Due before end of day" : "Nothing due today"}
@@ -318,7 +326,7 @@ export function HomePage() {
                     onClick={() => openTask(t.slug)}
                     className="flex w-full items-center gap-3 rounded-xl p-3 text-left hover:bg-secondary"
                   >
-                    <span className="grid w-14 shrink-0 place-items-center rounded-2xl bg-secondary py-2 text-center">
+                    <span className="grid w-14 shrink-0 place-items-center rounded-2xl bg-primary-soft py-2 text-center">
                       <span className="text-xs font-semibold">
                         {new Date(`${t.dueDate}T12:00:00`).toLocaleDateString("en-US", {
                           month: "short",
@@ -1162,7 +1170,7 @@ function TaskBoard({
           onDrop={(e) => drop(e, status)}
           className={cn(
             "min-h-64 min-w-0 rounded-3xl p-3 transition-shadow",
-            "bg-muted",
+            STATUS_COLUMN[status],
             over === status && "ring-4 ring-primary/50",
           )}
         >
@@ -1285,7 +1293,7 @@ function TaskCalendar({ tasks, onOpen }: { tasks: TaskItem[]; onOpen: (slug: str
                         ? "text-muted-foreground line-through"
                         : isOverdue(t) || t.priority === "Urgent" || t.priority === "High"
                           ? "bg-danger-soft text-destructive"
-                          : "bg-muted",
+                          : "bg-primary-soft",
                     )}
                   >
                     {t.title}
@@ -1334,6 +1342,7 @@ export function TimePage() {
       />
       <div className="mb-4 metric-grid">
         <SummaryCard
+          tone="lead"
           label="Hours this week"
           value={fmtHours(total)}
           hint={`of ${capacity}h capacity`}

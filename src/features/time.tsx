@@ -145,7 +145,7 @@ export function TimePage() {
     return (
       <>
         <div className="mb-6 metric-grid">
-          <Metric label="Hours this week" value={fmtHours(sumHours(weekEntries))} />
+          <Metric tone="lead" label="Hours this week" value={fmtHours(sumHours(weekEntries))} />
           <Metric label="Billable this week" value={fmtHours(weekBillable)} />
           <Metric
             label="Non-billable"

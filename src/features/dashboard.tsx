@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/miniops/core";
 import { TaskDueDate, TaskPriority, TaskStatus } from "@/components/miniops/inline-edit";
 import { formatDisplayDate, fromIso, thisWeek, toIso } from "@/components/miniops/date-time";
 import { UserAvatar } from "@/components/miniops/header";
+import { DUE_LABELS, matchesDue, type DueFilter } from "@/lib/due-filter";
 import { fmtHours } from "@/lib/hours";
 import { plural } from "@/lib/plural";
 import { cn } from "@/lib/utils";
@@ -18,7 +19,8 @@ import {
   type ProjectCard,
   type ProjectState,
 } from "./project-tile";
-import { ErrorState } from "./projects";
+import { ErrorState, ProjectFormDialog } from "./projects";
+import { TaskFormDialog } from "./tasks";
 import { useMiniOps, type Member, type TaskItem, type TimeItem } from "./store";
 
 const sum = (values: number[]) => values.reduce((total, v) => total + v, 0);
@@ -99,14 +101,27 @@ export function Dashboard() {
             {summary.join(" ") || "Nothing is late today."}
           </p>
         </div>
-        <Button asChild size="lg" className="text-base">
-          <Link to="/tasks">
-            <Plus strokeWidth={3} /> New task
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {can("projects", "edit") && (
+            <ProjectFormDialog>
+              <Button size="lg" variant="outline" className="text-base">
+                <Plus strokeWidth={3} /> New project
+              </Button>
+            </ProjectFormDialog>
+          )}
+          {can("tasks", "edit") && (
+            <TaskFormDialog>
+              <Button size="lg" className="text-base">
+                <Plus strokeWidth={3} /> New task
+              </Button>
+            </TaskFormDialog>
+          )}
+        </div>
       </header>
 
-      {showProjects && <ProjectBoard cards={cards} members={members} />}
+      {showProjects && (
+        <ProjectBoard cards={cards} members={members} canAdd={can("projects", "edit")} />
+      )}
 
       <div className="grid gap-4 xl:grid-cols-12">
         {showTasks && (
@@ -126,7 +141,15 @@ export function Dashboard() {
 const MAX_CARDS = 6;
 
 /** Every project at a glance: one summary tile that filters, then a card per project. */
-function ProjectBoard({ cards, members }: { cards: ProjectCard[]; members: Member[] }) {
+function ProjectBoard({
+  cards,
+  members,
+  canAdd,
+}: {
+  cards: ProjectCard[];
+  members: Member[];
+  canAdd: boolean;
+}) {
   const [filter, setFilter] = useState<ProjectState | null>(null);
   const running = cards.filter((c) => c.state !== "Finished");
   const average = running.length
@@ -143,7 +166,7 @@ function ProjectBoard({ cards, members }: { cards: ProjectCard[]; members: Membe
 
   return (
     <section aria-label="Projects" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-      <div className="flex flex-col rounded-3xl bg-card p-6 md:col-span-2 xl:col-span-1 xl:row-span-2">
+      <div className="flex flex-col rounded-3xl bg-primary-soft p-6 md:col-span-2 xl:col-span-1 xl:row-span-2">
         <h2 className="text-xl font-bold">All projects</h2>
         <p className="mt-4 text-7xl figure leading-none xl:mt-auto xl:text-8xl">
           {average}
@@ -171,7 +194,7 @@ function ProjectBoard({ cards, members }: { cards: ProjectCard[]; members: Membe
                 onClick={() => setFilter(active === state ? null : state)}
                 className={cn(
                   "flex h-11 items-center gap-2.5 rounded-2xl px-3.5 text-base font-semibold transition-colors",
-                  active === state ? "bg-foreground text-white" : "bg-secondary hover:bg-muted",
+                  active === state ? "bg-foreground text-white" : "bg-card hover:bg-card/60",
                 )}
               >
                 {state}
@@ -200,16 +223,19 @@ function ProjectBoard({ cards, members }: { cards: ProjectCard[]; members: Membe
           See all {cards.length} projects
         </Link>
       ) : (
+        canAdd &&
         !active &&
         shown.length < MAX_CARDS && (
-          <Link
-            to="/projects"
-            className="grid min-h-32 place-items-center rounded-3xl border-2 border-dashed border-border-strong p-6 text-center text-base font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-primary"
-          >
-            <span className="flex items-center gap-2">
-              <Plus className="size-5" strokeWidth={3} /> Add a project
-            </span>
-          </Link>
+          <ProjectFormDialog>
+            <button
+              type="button"
+              className="grid min-h-32 cursor-pointer place-items-center rounded-3xl border-2 border-dashed border-border-strong p-6 text-center text-base font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+            >
+              <span className="flex items-center gap-2">
+                <Plus className="size-5" strokeWidth={3} /> Add a project
+              </span>
+            </button>
+          </ProjectFormDialog>
         )
       )}
     </section>
@@ -242,19 +268,16 @@ function Empty({ children }: { children: ReactNode }) {
   return <p className="py-8 text-center text-sm text-muted-foreground">{children}</p>;
 }
 
-const WORK_FILTERS = ["Next up", "Overdue", "Today", "No date"] as const;
+const WORK_FILTERS: DueFilter[] = ["all", "overdue", "today", "week", "none"];
 
 /** Open tasks; status, priority and due date change in place. */
 function WorkList({ tasks, today }: { tasks: TaskItem[]; today: string }) {
-  const [filter, setFilter] = useState<(typeof WORK_FILTERS)[number]>("Next up");
-  const groups: Record<(typeof WORK_FILTERS)[number], TaskItem[]> = {
-    // Late tasks first, then by due date; tasks without a date come last.
-    "Next up": [...tasks].sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999")),
-    Overdue: tasks.filter((t) => t.isOverdue),
-    Today: tasks.filter((t) => t.dueDate === today),
-    "No date": tasks.filter((t) => !t.dueDate),
-  };
-  const rows = groups[filter].slice(0, 8);
+  const [filter, setFilter] = useState<DueFilter>("all");
+  // Late tasks first, then by due date; tasks without a date come last.
+  const sorted = [...tasks].sort((a, b) =>
+    (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"),
+  );
+  const rows = sorted.filter((t) => matchesDue(t, filter, today)).slice(0, 8);
   const editable = rows.some((t) => t.canEdit);
   return (
     <section className={cn(CARD, "h-full p-6")}>
@@ -275,7 +298,10 @@ function WorkList({ tasks, today }: { tasks: TaskItem[]; today: string }) {
                 : "bg-secondary text-secondary-foreground hover:bg-muted",
             )}
           >
-            {f} <span className="opacity-70">{groups[f].length}</span>
+            {f === "all" ? "Next up" : DUE_LABELS[f]}{" "}
+            <span className="opacity-70">
+              {tasks.filter((t) => matchesDue(t, f, today)).length}
+            </span>
           </button>
         ))}
       </div>
@@ -328,7 +354,7 @@ function WorkList({ tasks, today }: { tasks: TaskItem[]; today: string }) {
           ))}
         </ul>
       ) : (
-        <Empty>{filter === "Next up" ? "No open tasks." : "Nothing here."}</Empty>
+        <Empty>{filter === "all" ? "No open tasks." : "Nothing here."}</Empty>
       )}
       {editable && (
         <p className="border-t pt-3 text-xs text-muted-foreground">

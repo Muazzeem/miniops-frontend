@@ -46,7 +46,7 @@ export function AuthShell({
 }) {
   return (
     <div className="grid min-h-screen bg-background p-3 lg:grid-cols-2">
-      <aside className="hidden flex-col justify-between overflow-hidden rounded-3xl bg-muted p-10 lg:flex xl:p-14">
+      <aside className="hidden flex-col justify-between overflow-hidden rounded-3xl bg-primary-soft p-10 lg:flex xl:p-14">
         <Link to="/" className="w-fit">
           <Brand />
         </Link>

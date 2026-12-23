@@ -2,12 +2,23 @@ import type { ReactNode } from "react";
 import { Check, Pause, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Labels that report a problem are red; every other label is grey and told apart by its picture. */
-const PROBLEMS = ["At Risk", "Loss", "Overdue", "Urgent", "Suspended", "Rejected"];
+/** One light tint per meaning. Labels not listed here are grey. */
+const TINTS: [string, string[]][] = [
+  ["bg-primary-soft text-primary-dark", ["In Progress", "Active"]],
+  ["bg-info-soft text-info", ["In Review"]],
+  [
+    "bg-warning-soft text-warning",
+    ["Feedback", "Attention", "Pending", "Invited", "High", "Due soon"],
+  ],
+  ["bg-positive-soft text-positive", ["Done", "Completed", "Approved", "Healthy"]],
+  [
+    "bg-danger-soft text-destructive",
+    ["At Risk", "Loss", "Overdue", "Urgent", "Suspended", "Rejected"],
+  ],
+];
 export const statusTone = (label: string) =>
-  PROBLEMS.includes(label)
-    ? "bg-danger-soft text-destructive"
-    : "bg-secondary text-secondary-foreground";
+  TINTS.find(([, labels]) => labels.includes(label))?.[0] ??
+  "bg-secondary text-secondary-foreground";
 
 /** How far along each status is, drawn as a filling circle. */
 const STEPS: Record<string, number> = {

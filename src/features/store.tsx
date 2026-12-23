@@ -735,7 +735,7 @@ export type DataKey =
   "projects" | "tasks" | "members" | "invitations" | "clients" | "time" | "expenses";
 /** What each page shows (first match wins; a trailing "/" means "and everything below"). */
 const ROUTE_NEEDS: [string, DataKey[]][] = [
-  ["/app", ["projects", "tasks", "members", "expenses", "time"]],
+  ["/app", ["projects", "clients", "tasks", "members", "expenses", "time"]],
   ["/projects/", ["projects", "clients", "tasks", "members", "time", "expenses"]],
   ["/projects", ["projects", "clients", "tasks", "members"]],
   ["/tasks", ["tasks", "projects", "members"]],

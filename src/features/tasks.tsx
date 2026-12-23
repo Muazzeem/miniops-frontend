@@ -23,6 +23,7 @@ import {
   Pencil,
   Plus,
   Search,
+  SlidersHorizontal,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -97,14 +98,16 @@ import {
   type TaskStatus,
 } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { DUE_LABELS, matchesDue, sevenDaysFrom, type DueFilter } from "@/lib/due-filter";
+import { STATUS_COLUMN } from "@/lib/status-column";
 import { ErrorState, NoAccess, SignInPrompt } from "./projects";
 import { useMiniOps, useTaskTags, type TaskInput, type TaskItem } from "./store";
 import { TaskExportDialog, TaskReport } from "./task-reports";
 
 const NO_PROJECT = "__none__";
 const UNASSIGNED = "__unassigned__";
-const OVERDUE = "__overdue__";
 export const PAGE_SIZE = 20;
+const DUE_FILTERS: DueFilter[] = ["all", "overdue", "today", "week", "none"];
 const PRIORITY_RANK = { Urgent: 0, High: 1, Medium: 2, Low: 3 } as const;
 
 /** Open work first, by due date (undated last), then priority; finished work at the end. */
@@ -144,11 +147,24 @@ export function Tasks() {
   const [status, setStatus] = useListState("Tasks.status", "all");
   const [priority, setPriority] = useListState("Tasks.priority", "all");
   const [range, setRange] = useListState<IsoRange>("Tasks.range", { from: "", to: "" });
+  // A due date filter and a date range would narrow each other, so choosing one resets the other.
+  const [due, setDue] = useListState<DueFilter>("Tasks.due", "all");
+  const chooseDue = (next: DueFilter) => {
+    setDue(next);
+    setRange({ from: "", to: "" });
+  };
+  const chooseRange = (next: IsoRange) => {
+    setRange(next);
+    setDue("all");
+  };
+  const [moreFilters, setMoreFilters] = useListState("Tasks.moreFilters", false);
   const [page, setPage] = useListState("Tasks.page", 1);
   // New filters start from the first page.
-  useResetPageOnFilterChange([q, project, assignee, tag, status, priority, range], setPage);
+  useResetPageOnFilterChange([q, project, assignee, tag, status, priority, range, due], setPage);
 
-  const rows = useMemo(() => {
+  const today = toIso(new Date());
+  /** Every filter except the due date one, whose counts come from this list. */
+  const matching = useMemo(() => {
     const term = q.trim().toLowerCase();
     // Shared tasks are listed once; each person's part is on the task's page.
     return taskList
@@ -162,9 +178,7 @@ export function Tasks() {
             ? !t.assignee && !t.subtasks.length
             : assigneeIds(t).includes(Number(assignee))),
       )
-      .filter((t) =>
-        status === "all" ? true : status === OVERDUE ? t.isOverdue : t.status === status,
-      )
+      .filter((t) => status === "all" || t.status === status)
       .filter((t) => !tag || t.tags.includes(tag))
       .filter((t) => priority === "all" || t.priority === priority)
       .filter((t) => {
@@ -173,28 +187,50 @@ export function Tasks() {
       })
       .sort(byUrgency);
   }, [taskList, q, project, assignee, tag, status, priority, range]);
-  // The same filters, as the API takes them (for the report and exports).
+  const rows = useMemo(
+    () => matching.filter((t) => matchesDue(t, due, today)),
+    [matching, due, today],
+  );
+  // The same filters, as the API takes them for the report. It has none for "no date".
   const serverFilters = useMemo<TaskFilters>(
     () => ({
       search: q.trim() || undefined,
       project: project === NO_PROJECT ? "none" : project || undefined,
       assignee: assignee === UNASSIGNED ? "none" : assignee || undefined,
       tag: tag || undefined,
-      status: status === "all" || status === OVERDUE ? undefined : (status as TaskStatus),
-      overdue: status === OVERDUE ? "true" : undefined,
+      status: status === "all" ? undefined : (status as TaskStatus),
+      overdue: due === "overdue" ? "true" : undefined,
       priority: priority === "all" ? undefined : (priority as TaskPriority),
-      due_after: range.from || undefined,
-      due_before: range.from ? range.to || range.from : undefined,
+      ...(due === "today" || due === "week"
+        ? {
+            open: "true",
+            due_after: today,
+            due_before: due === "today" ? today : sevenDaysFrom(today),
+          }
+        : {
+            due_after: range.from || undefined,
+            due_before: range.from ? range.to || range.from : undefined,
+          }),
     }),
-    [q, project, assignee, tag, status, priority, range],
+    [q, project, assignee, tag, status, priority, range, due, today],
   );
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
   const pageRows = rows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
   const allTags = useTaskTags();
   const filtered = Boolean(
-    q || project || assignee || tag || status !== "all" || priority !== "all" || range.from,
+    q ||
+    project ||
+    assignee ||
+    tag ||
+    status !== "all" ||
+    priority !== "all" ||
+    range.from ||
+    due !== "all",
   );
+  const hiddenCount = [tag, status !== "all", priority !== "all", range.from].filter(
+    Boolean,
+  ).length;
   const clearFilters = () => {
     setQ("");
     setProject("");
@@ -202,7 +238,7 @@ export function Tasks() {
     setTag("");
     setStatus("all");
     setPriority("all");
-    setRange({ from: "", to: "" });
+    chooseDue("all");
   };
 
   const body = () => {
@@ -223,6 +259,18 @@ export function Tasks() {
       <>
         <div className="toolbar justify-between">
           <Segmented
+            label="Due"
+            value={view === "report" && due === "none" ? "all" : due}
+            onChange={chooseDue}
+            options={DUE_FILTERS.filter((f) => view !== "report" || f !== "none").map((f) => ({
+              value: f,
+              label: DUE_LABELS[f],
+              ...(view !== "report" && {
+                count: matching.filter((t) => matchesDue(t, f, today)).length,
+              }),
+            }))}
+          />
+          <Segmented
             label="View"
             value={view}
             onChange={setView}
@@ -233,89 +281,105 @@ export function Tasks() {
               { value: "report", label: "Report", icon: <ChartColumn /> },
             ]}
           />
-          <div className="flex flex-wrap gap-2">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                className="w-56 pl-9"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Search tasks…"
-                aria-label="Search tasks"
-              />
-            </div>
-            <SearchableSelect
-              variant="filter"
-              clearable
-              aria-label="Project"
-              placeholder="All projects"
-              searchPlaceholder="Search projects…"
-              options={[
-                ...projects.map((p) => ({ value: p.id, label: p.name })),
-                { value: NO_PROJECT, label: "No project" },
-              ]}
-              value={project}
-              onChange={setProject}
+        </div>
+        <div className="toolbar">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              className="w-56 pl-9"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search tasks…"
+              aria-label="Search tasks"
             />
-            <SearchableSelect
-              variant="filter"
-              clearable
-              aria-label="Assignee"
-              placeholder="Anyone"
-              searchPlaceholder="Search people…"
-              options={[
-                ...members.map((m) => ({ value: String(m.id), label: m.name })),
-                { value: UNASSIGNED, label: "Unassigned" },
-              ]}
-              value={assignee}
-              onChange={setAssignee}
-            />
-            {allTags.length > 0 && (
-              <SearchableSelect
-                variant="filter"
-                clearable
-                aria-label="Tag"
-                placeholder="Any tag"
-                searchPlaceholder="Search tags…"
-                options={allTags}
-                value={tag}
-                onChange={setTag}
-              />
-            )}
-            <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger className="w-36" aria-label="Status">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All</SelectItem>
-                <SelectItem value={OVERDUE}>Overdue</SelectItem>
-                {TASK_STATUSES.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {s}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={priority} onValueChange={setPriority}>
-              <SelectTrigger className="w-36" aria-label="Priority">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Any priority</SelectItem>
-                {TASK_PRIORITIES.map((p) => (
-                  <SelectItem key={p} value={p}>
-                    {p}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <DateRangePicker value={range} onChange={setRange} />
-            {filtered && (
-              <Button variant="ghost" onClick={clearFilters}>
-                Clear filters
-              </Button>
-            )}
           </div>
+          <SearchableSelect
+            variant="filter"
+            clearable
+            aria-label="Project"
+            placeholder="All projects"
+            searchPlaceholder="Search projects…"
+            options={[
+              ...projects.map((p) => ({ value: p.id, label: p.name })),
+              { value: NO_PROJECT, label: "No project" },
+            ]}
+            value={project}
+            onChange={setProject}
+          />
+          <SearchableSelect
+            variant="filter"
+            clearable
+            aria-label="Assignee"
+            placeholder="Anyone"
+            searchPlaceholder="Search people…"
+            options={[
+              ...members.map((m) => ({ value: String(m.id), label: m.name })),
+              { value: UNASSIGNED, label: "Unassigned" },
+            ]}
+            value={assignee}
+            onChange={setAssignee}
+          />
+          <Button
+            variant="outline"
+            className="border-transparent"
+            aria-expanded={moreFilters}
+            onClick={() => setMoreFilters(!moreFilters)}
+          >
+            <SlidersHorizontal /> {moreFilters ? "Fewer filters" : "More filters"}
+            {!moreFilters && hiddenCount > 0 && (
+              <span className="grid min-w-5 place-items-center rounded-full bg-primary px-1 text-xs leading-5 text-primary-foreground">
+                {hiddenCount}
+              </span>
+            )}
+          </Button>
+          {moreFilters && (
+            <>
+              {allTags.length > 0 && (
+                <SearchableSelect
+                  variant="filter"
+                  clearable
+                  aria-label="Tag"
+                  placeholder="Any tag"
+                  searchPlaceholder="Search tags…"
+                  options={allTags}
+                  value={tag}
+                  onChange={setTag}
+                />
+              )}
+              <Select value={status} onValueChange={setStatus}>
+                <SelectTrigger className="w-36" aria-label="Status">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Any status</SelectItem>
+                  {TASK_STATUSES.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {s}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={priority} onValueChange={setPriority}>
+                <SelectTrigger className="w-36" aria-label="Priority">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Any priority</SelectItem>
+                  {TASK_PRIORITIES.map((p) => (
+                    <SelectItem key={p} value={p}>
+                      {p}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <DateRangePicker value={range} onChange={chooseRange} />
+            </>
+          )}
+          {filtered && (
+            <Button variant="ghost" onClick={clearFilters}>
+              Clear filters
+            </Button>
+          )}
         </div>
         {view === "report" ? (
           <TaskReport filters={serverFilters} />
@@ -688,7 +752,7 @@ function TaskBoard({ rows, canEdit }: { rows: TaskItem[]; canEdit: boolean }) {
             key={status}
             className={cn(
               "min-w-0 rounded-3xl p-3 transition-shadow",
-              "bg-muted",
+              STATUS_COLUMN[status],
               over === status && "ring-4 ring-primary/50",
             )}
             onDragOver={(e) => {
@@ -848,7 +912,7 @@ function TaskCalendar({ rows }: { rows: TaskItem[] }) {
                           ? "text-muted-foreground line-through"
                           : t.isOverdue
                             ? "bg-danger-soft text-destructive"
-                            : "bg-muted",
+                            : "bg-primary-soft",
                       )}
                     >
                       {t.title}

@@ -177,7 +177,7 @@ export function Team() {
     return (
       <>
         <div className="mb-6 metric-grid">
-          <Metric label="Team members" value={String(members.length)} />
+          <Metric tone="lead" label="Team members" value={String(members.length)} />
           <Metric
             label="Employers"
             value={String(members.filter((m) => FULL_ACCESS.includes(toRole(m.role))).length)}
