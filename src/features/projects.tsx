@@ -74,7 +74,7 @@ import {
   projectCard,
   ProjectProgressBar,
   ProjectTile,
-  STATE_TILE,
+  StateLabel,
 } from "./project-tile";
 import { SearchableMultiSelect, SearchableSelect } from "@/components/miniops/select-search";
 import {
@@ -221,9 +221,9 @@ export function Projects() {
         <>
           {showMoney ? (
             <div className="mb-6 metric-grid">
-              <Metric tone="lead" label="Contract revenue" value={money(totals.revenue)} />
+              <Metric label="Contract revenue" value={money(totals.revenue)} />
               <Metric
-                tone={totals.profit < 0 ? "late" : "good"}
+                tone={totals.profit < 0 ? "late" : "plain"}
                 label="Profit"
                 value={money(totals.profit)}
               />
@@ -237,14 +237,10 @@ export function Projects() {
             </div>
           ) : (
             <div className="mb-6 metric-grid">
-              <Metric tone="lead" label="Average progress" value={`${totals.progress}%`} />
-              <Metric
-                tone="good"
-                label="Active projects"
-                value={`${totals.active} of ${projects.length}`}
-              />
-              <Metric tone="plan" label="In planning" value={String(totals.planning)} />
-              <Metric tone="done" label="Completed" value={String(totals.completed)} />
+              <Metric label="Average progress" value={`${totals.progress}%`} />
+              <Metric label="Active projects" value={`${totals.active} of ${projects.length}`} />
+              <Metric label="In planning" value={String(totals.planning)} />
+              <Metric label="Completed" value={String(totals.completed)} />
             </div>
           )}
           <div className="toolbar">
@@ -349,7 +345,7 @@ export function ProjectCard({ project, showMoney }: { project: Project; showMone
 
   return (
     <ProjectTile card={card} members={members}>
-      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 rounded-2xl bg-white/55 p-4">
+      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 rounded-2xl bg-surface-subtle p-4">
         {showMoney && (
           <>
             <TileField label="Revenue">{money(project.revenue)}</TileField>
@@ -588,7 +584,7 @@ export function ErrorState({
 function EmptyState({ canEdit }: { canEdit: boolean }) {
   return (
     <div className="rounded-3xl bg-card p-12 text-center">
-      <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-tile-plan text-foreground">
+      <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
         <FolderKanban className="size-7" />
       </span>
       <h2 className="mt-5 text-2xl font-bold tracking-tight">No projects yet</h2>
@@ -676,7 +672,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
               <Metric label="Budget" value={money(p.budget)} />
               <Metric label="Cost" value={money(p.cost)} />
               <Metric
-                tone={p.profit < 0 ? "late" : "good"}
+                tone={p.profit < 0 ? "late" : "plain"}
                 label="Profit"
                 value={money(p.profit)}
               />
@@ -714,15 +710,10 @@ export function ProjectDetail({ slug }: { slug: string }) {
           <div className="grid gap-4 lg:grid-cols-2">
             <div className="grid min-w-0 content-start gap-4">
               {showMoney && (
-                <section
-                  className={cn(
-                    "rounded-3xl p-6",
-                    p.health === "Healthy" ? "bg-tile-good" : "bg-tile-late",
-                  )}
-                >
+                <section className="rounded-3xl bg-card p-6">
                   <div className="flex items-center justify-between gap-3">
                     <h2 className="text-xl font-bold tracking-tight">Profitability</h2>
-                    <Status className="bg-white text-foreground">{p.health}</Status>
+                    <Status>{p.health}</Status>
                   </div>
                   <p className="mt-3 text-lg font-medium">{insight}</p>
                 </section>
@@ -881,7 +872,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
   );
 }
 
-/** How far the project is, coloured by how it is doing. Status and progress change in place. */
+/** How far the project is. Status and progress change in place. */
 function ProjectProgressPanel({ project, className }: { project: Project; className?: string }) {
   const { taskList, members } = useMiniOps();
   const card = projectCard(project, leafTasks(taskList), toIso(new Date()));
@@ -890,11 +881,13 @@ function ProjectProgressPanel({ project, className }: { project: Project; classN
   return (
     <section
       aria-label="Progress"
-      className={cn("flex min-w-0 flex-col rounded-3xl p-6", STATE_TILE[state], className)}
+      className={cn("flex min-w-0 flex-col rounded-3xl bg-card p-6", className)}
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-bold tracking-tight">{state}</h2>
-        <ProjectStatusEdit project={project} className="bg-white text-foreground" />
+        <h2 className="text-xl tracking-tight">
+          <StateLabel state={state} />
+        </h2>
+        <ProjectStatusEdit project={project} />
       </div>
       <div className="mt-auto flex flex-wrap items-end justify-between gap-4 pt-6">
         <ProjectProgressEdit project={project} shown={percent}>
@@ -906,15 +899,11 @@ function ProjectProgressPanel({ project, className }: { project: Project; classN
         <span className="flex gap-1 pb-1">
           {people.slice(0, 6).map((m) => (
             <span key={m.id} title={m.name}>
-              <UserAvatar
-                id={String(m.id)}
-                name={m.name}
-                className="size-9 bg-white text-xs text-foreground"
-              />
+              <UserAvatar id={String(m.id)} name={m.name} className="size-9 text-xs" />
             </span>
           ))}
           {people.length > 6 && (
-            <span className="grid size-9 place-items-center rounded-full bg-foreground text-xs font-semibold text-white">
+            <span className="grid size-9 place-items-center rounded-full bg-muted text-xs font-semibold">
               +{people.length - 6}
             </span>
           )}
@@ -924,12 +913,12 @@ function ProjectProgressPanel({ project, className }: { project: Project; classN
       <div className="mt-3 flex justify-between gap-3 text-base font-medium">
         <span>
           {total ? `${done} of ${total} tasks done` : "No tasks yet"}
-          {late > 0 && `, ${late} late`}
+          {late > 0 && <span className="text-destructive">, {late} late</span>}
         </span>
         <span className="shrink-0">{timing}</span>
       </div>
       {elapsed !== null && (
-        <p className="mt-1 text-sm text-foreground/75">The violet line marks today.</p>
+        <p className="mt-1 text-sm text-foreground/75">The dark line marks today.</p>
       )}
     </section>
   );
@@ -972,7 +961,7 @@ function ProjectBars({ project: p }: { project: Project }) {
 export function NoAccess({ what }: { what: string }) {
   return (
     <div className="rounded-3xl bg-card p-12 text-center">
-      <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-tile-idle text-foreground">
+      <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
         <Lock className="size-7" />
       </span>
       <h2 className="mt-5 text-2xl font-bold tracking-tight">You don't have access to {what}</h2>
@@ -986,7 +975,7 @@ export function NoAccess({ what }: { what: string }) {
 export function SignInPrompt({ what = "projects" }: { what?: string }) {
   return (
     <div className="rounded-3xl bg-card p-12 text-center">
-      <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-tile-plan text-foreground">
+      <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
         <LogIn className="size-7" />
       </span>
       <h2 className="mt-5 text-2xl font-bold tracking-tight">Sign in to see your {what}</h2>
@@ -1218,7 +1207,7 @@ export function ProjectFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent side="right">
         <form onSubmit={submit} noValidate>
           <DialogHeader>
             <DialogTitle>{project ? "Edit project" : "Add project"}</DialogTitle>
@@ -1234,9 +1223,10 @@ export function ProjectFormDialog({
                 onChange={(e) => set("name", e.target.value)}
                 autoFocus
               />,
+              true,
             )}
             <div>
-              <div className="flex items-center justify-between">
+              <div className="flex h-6 items-center justify-between">
                 <Label htmlFor={addingClient ? "project-newClient" : "project-clientSlug"}>
                   {addingClient ? "New client" : "Client"}
                 </Label>

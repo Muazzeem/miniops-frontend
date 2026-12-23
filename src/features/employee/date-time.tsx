@@ -36,9 +36,9 @@ export function parseDateText(text: string) {
 }
 
 const shell =
-  "flex h-control w-full items-center gap-1 rounded-lg border border-input bg-card pl-2.5 pr-0.5 text-sm transition-colors hover:border-border-strong focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/15";
+  "flex h-control w-full items-center gap-1 rounded-xl border border-input bg-card pl-2.5 pr-0.5 text-sm transition-colors hover:border-border-strong focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/15";
 const iconBtn =
-  "grid size-10 sm:size-7 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-primary-light hover:text-primary";
+  "grid size-10 sm:size-7 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-primary";
 
 interface DateInputProps {
   value: string;
@@ -346,7 +346,7 @@ export function TimeInput({
                     setOpen(false);
                   }}
                   className={cn(
-                    "w-full rounded-lg px-3 py-2.5 sm:py-1.5 text-left text-sm transition-colors hover:bg-primary-light",
+                    "w-full rounded-lg px-3 py-2.5 sm:py-1.5 text-left text-sm transition-colors hover:bg-secondary",
                     v === value && "bg-primary text-primary-foreground hover:bg-primary",
                   )}
                 >

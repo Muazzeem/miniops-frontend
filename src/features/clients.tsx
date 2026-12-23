@@ -170,16 +170,12 @@ export function Clients() {
     return (
       <>
         <div className="mb-6 metric-grid">
-          <Metric
-            tone="lead"
-            label="Active clients"
-            value={`${totals.active} of ${clientList.length}`}
-          />
+          <Metric label="Active clients" value={`${totals.active} of ${clientList.length}`} />
           {showMoney ? (
             <>
               <Metric label="Contract revenue" value={money(totals.revenue)} />
               <Metric
-                tone={totals.profit < 0 ? "late" : "good"}
+                tone={totals.profit < 0 ? "late" : "plain"}
                 label="Profit"
                 value={money(totals.profit)}
               />
@@ -288,18 +284,12 @@ export function Clients() {
   );
 }
 
-const MARKS = ["bg-tile-plan", "bg-tile-good", "bg-tile-done", "bg-tile-wait", "bg-tile-late"];
-
-/** The client's initial on a colour that stays the same for that name. */
+/** The client's initial. */
 function ClientMark({ name }: { name: string }) {
-  const code = [...name].reduce((n, ch) => n + ch.charCodeAt(0), 0);
   return (
     <span
       aria-hidden="true"
-      className={cn(
-        "grid size-11 shrink-0 place-items-center rounded-2xl text-lg font-extrabold",
-        MARKS[code % MARKS.length],
-      )}
+      className="grid size-11 shrink-0 place-items-center rounded-2xl text-lg font-extrabold bg-secondary"
     >
       {name.charAt(0).toUpperCase()}
     </span>
@@ -453,7 +443,7 @@ function ClientsDesktopTable({ rows, showMoney }: { rows: ClientItem[]; showMone
 function EmptyClients({ canEdit }: { canEdit: boolean }) {
   return (
     <div className="rounded-3xl bg-card p-12 text-center">
-      <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-tile-plan text-foreground">
+      <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
         <Building2 className="size-7" />
       </span>
       <h2 className="mt-5 text-2xl font-bold tracking-tight">No clients yet</h2>
@@ -526,10 +516,10 @@ export function ClientDetail({ slug }: { slug: string }) {
         action={canEdit && <ClientActions client={c} />}
       />
       <div className="mb-4 grid gap-4 xl:grid-cols-12">
-        <section className="flex min-w-0 flex-col gap-5 rounded-3xl bg-lead p-6 text-white xl:col-span-4">
+        <section className="flex min-w-0 flex-col gap-5 rounded-3xl bg-card p-6 xl:col-span-4">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl font-bold tracking-tight">Contact</h2>
-            <ClientStatusEdit client={c} className="bg-white text-foreground" />
+            <ClientStatusEdit client={c} />
           </div>
           <dl className="mt-auto space-y-4">
             <ContactLine icon={<UserRound />} label="Contact">
@@ -537,7 +527,7 @@ export function ClientDetail({ slug }: { slug: string }) {
             </ContactLine>
             <ContactLine icon={<Mail />} label="Email">
               {c.email ? (
-                <a href={`mailto:${c.email}`} className="outline-white! hover:underline">
+                <a href={`mailto:${c.email}`} className="hover:underline">
                   {c.email}
                 </a>
               ) : (
@@ -546,7 +536,7 @@ export function ClientDetail({ slug }: { slug: string }) {
             </ContactLine>
             <ContactLine icon={<Phone />} label="Phone">
               {c.phone ? (
-                <a href={`tel:${c.phone}`} className="outline-white! hover:underline">
+                <a href={`tel:${c.phone}`} className="hover:underline">
                   {c.phone}
                 </a>
               ) : (
@@ -562,7 +552,7 @@ export function ClientDetail({ slug }: { slug: string }) {
                 <Metric label="Total revenue" value={money(c.revenue)} />
                 <Metric label="Total cost" value={money(c.cost)} />
                 <Metric
-                  tone={c.profit < 0 ? "late" : "good"}
+                  tone={c.profit < 0 ? "late" : "plain"}
                   label="Total profit"
                   value={money(c.profit)}
                 />
@@ -576,19 +566,10 @@ export function ClientDetail({ slug }: { slug: string }) {
       </div>
       <div className="mb-4 grid gap-4 lg:grid-cols-2">
         {showMoney && (
-          <section
-            className={cn(
-              "rounded-3xl p-6",
-              c.health === "Healthy"
-                ? "bg-tile-good"
-                : c.health === "No data"
-                  ? "bg-tile-idle"
-                  : "bg-tile-late",
-            )}
-          >
+          <section className="rounded-3xl bg-card p-6">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-xl font-bold tracking-tight">Profitability</h2>
-              <Status className="bg-white text-foreground">{c.health}</Status>
+              <Status>{c.health}</Status>
             </div>
             <p className="mt-3 text-lg font-medium">{insight}</p>
           </section>
@@ -637,11 +618,11 @@ function ContactLine({
 }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/15 [&_svg]:size-5">
+      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary [&_svg]:size-5">
         {icon}
       </span>
       <span className="min-w-0">
-        <dt className="text-sm text-lead-muted">{label}</dt>
+        <dt className="text-sm text-muted-foreground">{label}</dt>
         <dd className="truncate text-base font-semibold">{children}</dd>
       </span>
     </div>
@@ -810,7 +791,7 @@ export function ClientFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent side="right">
         <form onSubmit={submit} noValidate>
           <DialogHeader>
             <DialogTitle>{client ? "Edit client" : "Add client"}</DialogTitle>

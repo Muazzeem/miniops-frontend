@@ -13,8 +13,6 @@ import { Status } from "@/components/miniops/core";
 import { LoginDialog } from "@/features/login-dialog";
 import { cn } from "@/lib/utils";
 
-const TINTS = ["bg-tile-done", "bg-tile-good", "bg-sun"];
-
 const capabilities = [
   [
     "Project profitability",
@@ -95,34 +93,26 @@ export function Landing() {
       </header>
       <main>
         <section className="overflow-hidden px-3">
-          <div className="mx-auto grid max-w-[1500px] items-center gap-12 rounded-3xl bg-lead px-6 py-14 text-white lg:grid-cols-[minmax(0,.82fr)_minmax(560px,1.18fr)] lg:px-14 lg:py-20">
+          <div className="mx-auto grid max-w-[1500px] items-center gap-12 rounded-3xl bg-muted px-6 py-14 lg:grid-cols-[minmax(0,.82fr)_minmax(560px,1.18fr)] lg:px-14 lg:py-20">
             <div className="min-w-0">
               <h1 className="max-w-2xl text-5xl font-extrabold leading-none tracking-tight sm:text-6xl xl:text-7xl">
                 Run your agency's day in one simple workspace.
               </h1>
-              <p className="mt-6 max-w-xl text-xl text-lead-muted">
+              <p className="mt-6 max-w-xl text-xl text-muted-foreground">
                 Plan work, assign tasks, chat with your team, track time and respond to leads —
                 everything a small agency needs to run the day.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Button
-                  asChild
-                  size="lg"
-                  className="bg-sun text-foreground outline-white! hover:bg-white"
-                >
+                <Button asChild size="lg">
                   <Link to="/app">
                     Start Free <ArrowRight />
                   </Link>
                 </Button>
-                <Button
-                  asChild
-                  size="lg"
-                  className="bg-white/15 text-white outline-white! hover:bg-white/25"
-                >
+                <Button asChild size="lg" variant="outline">
                   <a href="#product">See How It Works</a>
                 </Button>
               </div>
-              <p className="mt-5 text-sm text-lead-muted">
+              <p className="mt-5 text-sm text-muted-foreground">
                 14-day trial. No payment required for this demo
               </p>
             </div>
@@ -144,8 +134,8 @@ export function Landing() {
               ["Track", "Project activity, team time, and true delivery costs."],
               ["Understand", "Profitability, client value, and capacity in context."],
               ["Improve", "Decisions, margins, and the leaks holding growth back."],
-            ].map((x, i) => (
-              <div className={cn("rounded-3xl p-7", TINTS[i])} key={x[0]}>
+            ].map((x) => (
+              <div className="rounded-3xl bg-card p-7" key={x[0]}>
                 <h3 className="text-4xl font-extrabold tracking-tight">{x[0]}</h3>
                 <p className="mt-16 max-w-xs text-lg font-medium leading-snug">{x[1]}</p>
               </div>
@@ -166,7 +156,7 @@ export function Landing() {
             <div className="mt-12 grid gap-4 md:grid-cols-3">
               {capabilities.map((x) => (
                 <div className="rounded-3xl bg-card p-7" key={x[0]}>
-                  <span className="grid size-12 place-items-center rounded-2xl bg-tile-good">
+                  <span className="grid size-12 place-items-center rounded-2xl bg-secondary">
                     <Check className="size-6" strokeWidth={3} />
                   </span>
                   <h3 className="mt-8 text-2xl font-bold tracking-tight">{x[0]}</h3>
@@ -211,13 +201,16 @@ export function Landing() {
                 ["Agency", "$79", "For established teams up to 25"],
               ].map((p, i) => (
                 <div
-                  className={cn("rounded-3xl p-7", i === 1 ? "bg-tile-plan" : "bg-card")}
+                  className={cn(
+                    "rounded-3xl bg-card p-7",
+                    i === 1 && "ring-2 ring-inset ring-primary",
+                  )}
                   key={p[0]}
                 >
                   <div className="flex items-center justify-between">
                     <h3 className="text-2xl font-bold">{p[0]}</h3>
                     {i === 1 && (
-                      <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold">
+                      <span className="rounded-full bg-secondary px-3 py-1 text-sm font-semibold">
                         Most popular
                       </span>
                     )}
@@ -255,20 +248,16 @@ export function Landing() {
           </div>
         </section>
         <section className="px-3">
-          <div className="mx-auto flex max-w-[1500px] flex-col items-start justify-between gap-8 rounded-3xl bg-sidebar px-6 py-16 text-white md:flex-row md:items-center lg:px-14">
+          <div className="mx-auto flex max-w-[1500px] flex-col items-start justify-between gap-8 rounded-3xl bg-muted px-6 py-16 md:flex-row md:items-center lg:px-14">
             <div>
               <p className="text-4xl font-extrabold tracking-tight sm:text-5xl">
                 Run a more profitable agency.
               </p>
-              <p className="mt-3 text-lg text-sidebar-foreground">
+              <p className="mt-3 text-lg text-muted-foreground">
                 See what’s working, what’s leaking, and what needs attention.
               </p>
             </div>
-            <Button
-              asChild
-              size="lg"
-              className="bg-sun text-foreground outline-white! hover:bg-white"
-            >
+            <Button asChild size="lg">
               <Link to="/app">
                 Open MiniOps <ArrowRight />
               </Link>
@@ -291,7 +280,7 @@ function DashboardPreview() {
       <div className="preview-shell overflow-hidden rounded-3xl bg-background text-foreground">
         <div className="grid h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="size-2 shrink-0 rounded-full bg-positive" />
+            <span className="size-2 shrink-0 rounded-full bg-primary" />
             <b className="truncate text-sm">Northstar Digital</b>
           </div>
           <small className="shrink-0 text-muted-foreground">September 2026</small>
@@ -320,32 +309,31 @@ function DashboardPreview() {
                 ["Total cost", "$48,200", "5.8%"],
                 ["Profit", "$36,300", "21.6%"],
                 ["Margin", "42.9%", "3.2%"],
-              ].map((x, i) => (
-                <div
-                  className={cn("rounded-2xl p-3", i === 2 ? "bg-tile-good" : "bg-card")}
-                  key={x[0]}
-                >
+              ].map((x) => (
+                <div className="rounded-2xl bg-card p-3" key={x[0]}>
                   <small className="text-muted-foreground">{x[0]}</small>
                   <b className="mt-1 block font-mono text-base sm:text-lg">{x[1]}</b>
-                  <span className="text-[10px] font-semibold text-positive">+{x[2]}</span>
+                  <span className="text-[10px] font-semibold text-muted-foreground">+{x[2]}</span>
                 </div>
               ))}
             </div>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
-              <div className="rounded-2xl bg-tile-plan p-4">
+              <div className="rounded-2xl bg-card p-4">
                 <div className="flex items-center justify-between text-sm font-semibold">
                   Utilization <Gauge className="size-4" />
                 </div>
                 <b className="mt-3 block text-4xl font-extrabold tracking-tight">81.1%</b>
-                <div className="mt-3 h-3 overflow-hidden rounded-full bg-white/70">
-                  <div className="h-full w-4/5 rounded-full bg-foreground" />
+                <div className="mt-3 h-3 overflow-hidden rounded-full bg-muted">
+                  <div className="h-full w-4/5 rounded-full bg-primary" />
                 </div>
               </div>
-              <div className="flex flex-col rounded-2xl bg-tile-late p-4">
+              <div className="flex flex-col rounded-2xl bg-card p-4">
                 <div className="flex items-center justify-between text-sm font-semibold">
                   Overdue tasks <Clock3 className="size-4" />
                 </div>
-                <b className="mt-3 block text-4xl font-extrabold tracking-tight">3</b>
+                <b className="mt-3 block text-4xl font-extrabold tracking-tight text-destructive">
+                  3
+                </b>
                 <span className="mt-auto text-sm font-medium">need attention</span>
               </div>
             </div>
@@ -369,8 +357,8 @@ function DashboardPreview() {
           </div>
         </div>
       </div>
-      <div className="absolute -bottom-12 -left-6 hidden items-center gap-3 rounded-2xl bg-sun px-4 py-3 text-foreground xl:flex">
-        <span className="grid size-9 place-items-center rounded-xl bg-white/60">
+      <div className="absolute -bottom-12 -left-6 hidden items-center gap-3 rounded-2xl bg-foreground px-4 py-3 text-white xl:flex">
+        <span className="grid size-9 place-items-center rounded-xl bg-white/15">
           <Clock3 className="size-4" />
         </span>
         <span>

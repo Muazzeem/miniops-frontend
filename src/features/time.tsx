@@ -126,7 +126,7 @@ export function TimePage() {
     if (timeList.length === 0)
       return (
         <div className="rounded-3xl bg-card p-12 text-center">
-          <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-tile-plan text-foreground">
+          <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
             <Clock3 className="size-7" />
           </span>
           <h2 className="mt-5 text-2xl font-bold tracking-tight">No time logged yet</h2>
@@ -145,8 +145,8 @@ export function TimePage() {
     return (
       <>
         <div className="mb-6 metric-grid">
-          <Metric tone="lead" label="Hours this week" value={fmtHours(sumHours(weekEntries))} />
-          <Metric tone="good" label="Billable this week" value={fmtHours(weekBillable)} />
+          <Metric label="Hours this week" value={fmtHours(sumHours(weekEntries))} />
+          <Metric label="Billable this week" value={fmtHours(weekBillable)} />
           <Metric
             label="Non-billable"
             value={fmtHours(sumHours(weekEntries.filter((e) => !e.billable)))}
@@ -354,7 +354,7 @@ export function EntriesTable({
                         className={cn(
                           "whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold",
                           e.billable
-                            ? "bg-positive-soft text-positive"
+                            ? "bg-secondary text-foreground"
                             : "bg-muted text-muted-foreground",
                         )}
                       >
@@ -650,7 +650,7 @@ export function TimeEntryDialog({
       }}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent side="right">
         <form onSubmit={submit} noValidate>
           <DialogHeader>
             <DialogTitle>{entry ? "Edit time" : "Log time"}</DialogTitle>

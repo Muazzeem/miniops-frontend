@@ -1084,7 +1084,7 @@ function FolderRow({
       visibility={showVisibility ? folder.visibility : undefined}
       onOpen={onOpen}
       preview={
-        <span className="grid size-full place-items-center bg-primary-soft text-primary">
+        <span className="grid size-full place-items-center bg-secondary">
           <Folder className="size-12" strokeWidth={1.5} />
         </span>
       }

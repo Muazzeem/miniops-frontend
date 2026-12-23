@@ -106,7 +106,7 @@ export function CreateDialog({
           <Plus /> {triggerLabel}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent side="right">
         <form onSubmit={save}>
           <DialogHeader>
             <DialogTitle>

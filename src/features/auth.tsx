@@ -46,20 +46,13 @@ export function AuthShell({
 }) {
   return (
     <div className="grid min-h-screen bg-background p-3 lg:grid-cols-2">
-      <aside className="hidden flex-col justify-between overflow-hidden rounded-3xl bg-lead p-10 text-white lg:flex xl:p-14">
-        <Link to="/" className="w-fit outline-white!">
+      <aside className="hidden flex-col justify-between overflow-hidden rounded-3xl bg-muted p-10 lg:flex xl:p-14">
+        <Link to="/" className="w-fit">
           <Brand />
         </Link>
         <p className="max-w-xl text-6xl font-extrabold leading-none tracking-tight xl:text-7xl">
           Run your agency. Manage your team. Understand your numbers.
         </p>
-        {/* Decoration: the colours projects take on inside the product. */}
-        <div aria-hidden="true" className="grid grid-cols-4 gap-3">
-          <span className="h-28 rounded-3xl bg-tile-good" />
-          <span className="h-28 rounded-3xl bg-tile-late" />
-          <span className="h-28 rounded-3xl bg-tile-done" />
-          <span className="h-28 rounded-3xl bg-sun" />
-        </div>
       </aside>
       <div className="grid place-items-center px-2 py-10 sm:px-4">
         <div className="w-full max-w-md">

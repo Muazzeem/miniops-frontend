@@ -19,10 +19,10 @@ export const formatDisplayDate=(v?:string)=>{const d=fromIso(v);return d?format(
 export const shortToDate=(s:string,year=2026)=>parseDate(`${s}, ${year}`);
 export const displayShort=(s:string)=>{const d=shortToDate(s);return d?format(d,DISPLAY_DATE):s};
 
-const shell='group flex h-control w-full items-center rounded-lg border border-input bg-card transition-[border-color,box-shadow] duration-150 hover:border-border-strong focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/15';
+const shell='group flex h-control w-full items-center rounded-xl border border-input bg-card transition-[border-color,box-shadow] duration-150 hover:border-border-strong focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/15';
 const invalidShell='border-destructive hover:border-destructive focus-within:border-destructive focus-within:ring-destructive/15';
 const field='h-full min-w-0 flex-1 bg-transparent pl-2.5 text-base outline-none placeholder:text-muted-foreground/70 focus-visible:outline-none sm:text-sm';
-const iconBtn='mr-0.5 grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-primary-soft hover:text-primary focus-visible:outline-2 sm:size-7';
+const iconBtn='mr-0.5 grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-primary focus-visible:outline-2 sm:size-7';
 const clearBtn='grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-[opacity,color] duration-150 hover:text-foreground sm:size-7 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100';
 const popover='data-[state=open]:duration-200';
 
@@ -64,7 +64,7 @@ export function DateInput({id,name,value,defaultValue,onChange,placeholder='MM/D
         <Calendar mode="single" selected={selected} defaultMonth={selected??today} captionLayout="dropdown" startMonth={new Date(today.getFullYear()-5,0)} endMonth={new Date(today.getFullYear()+5,11)} disabled={disabled}
           onSelect={d=>{if(d){commit(toIso(d));setOpen(false)}}} className="pointer-events-auto bg-card p-3 [--cell-size:2.6rem] sm:[--cell-size:2.2rem]" autoFocus/>
         {quick&&<div className="flex gap-1.5 border-t border-border/60 p-2">
-          {([['Yesterday',-1],['Today',0],['Tomorrow',1]] as const).map(([l,n])=><button key={l} type="button" onClick={()=>{commit(toIso(addDays(today,n)));setOpen(false)}} className="flex-1 rounded-lg px-2 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-primary-soft hover:text-primary focus-visible:bg-primary-soft focus-visible:text-primary sm:py-1.5">{l}</button>)}
+          {([['Yesterday',-1],['Today',0],['Tomorrow',1]] as const).map(([l,n])=><button key={l} type="button" onClick={()=>{commit(toIso(addDays(today,n)));setOpen(false)}} className="flex-1 rounded-lg px-2 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-primary focus-visible:bg-primary-soft focus-visible:text-primary sm:py-1.5">{l}</button>)}
         </div>}
       </PopoverContent>
     </Popover>
@@ -109,7 +109,7 @@ export function TimeInput({id,name,value,defaultValue,onChange,placeholder='e.g.
       <PopoverContent align="end" sideOffset={6} collisionPadding={8} onOpenAutoFocus={e=>{e.preventDefault();requestAnimationFrame(focusInitial)}} onCloseAutoFocus={e=>{e.preventDefault();inputRef.current?.focus()}} className={cn(popover,'w-[min(12rem,calc(100vw-16px))] p-1.5')}>
         <div ref={listRef} role="listbox" aria-label="Choose a time" onKeyDown={onListKey} className="max-h-72 overflow-y-auto overscroll-contain sm:max-h-64">
           {slots.map(s=><button key={s} role="option" aria-selected={s===v} type="button" data-value={s} onClick={()=>{commit(s);setOpen(false)}}
-            className={cn('flex w-full items-center rounded-lg px-3 py-2.5 text-left text-sm tabular-nums outline-none transition-colors duration-150 hover:bg-primary-soft focus-visible:bg-primary-soft focus-visible:text-primary sm:py-1.5',s===v&&'bg-primary font-medium text-primary-foreground hover:bg-primary focus-visible:bg-primary focus-visible:text-primary-foreground')}>{formatTime(s)}</button>)}
+            className={cn('flex w-full items-center rounded-lg px-3 py-2.5 text-left text-sm tabular-nums outline-none transition-colors duration-150 hover:bg-secondary focus-visible:bg-primary-soft focus-visible:text-primary sm:py-1.5',s===v&&'bg-primary font-medium text-primary-foreground hover:bg-primary focus-visible:bg-primary focus-visible:text-primary-foreground')}>{formatTime(s)}</button>)}
         </div>
       </PopoverContent>
     </Popover>
@@ -132,13 +132,13 @@ export function DateRangePicker({value,onChange,className}:{value:IsoRange;onCha
   const apply=(r?:DateRange)=>{onChange(r?.from?{from:toIso(r.from),to:toIso(r.to??r.from)}:{from:'',to:''});setOpen(false)};
   const active=!!value.from;
   return <Popover open={open} onOpenChange={setOpen}>
-    <PopoverTrigger asChild><button type="button" aria-label={`Date range: ${rangeLabel(value)}`} className={cn('inline-flex h-control max-w-full items-center gap-2 rounded-lg border border-input bg-card px-2.5 text-sm transition-colors duration-150 hover:border-border-strong',active&&'border-primary/50 bg-accent text-accent-foreground',className)}>
+    <PopoverTrigger asChild><button type="button" aria-label={`Date range: ${rangeLabel(value)}`} className={cn('inline-flex h-control max-w-full items-center gap-2 rounded-xl border border-input bg-card px-2.5 text-sm transition-colors duration-150 hover:border-border-strong',active&&'border-primary/50 bg-accent text-accent-foreground',className)}>
       <CalendarRange className="size-4 shrink-0" strokeWidth={1.75}/><span className="truncate tabular-nums">{rangeLabel(value)}</span></button></PopoverTrigger>
     <PopoverContent align="start" sideOffset={6} collisionPadding={8} className={cn(popover,'w-auto max-w-[calc(100vw-16px)] p-0')}>
       <div className="flex flex-col sm:flex-row">
         <div className="flex gap-1 overflow-x-auto border-b border-border/60 p-2 sm:w-36 sm:flex-col sm:border-b-0 sm:border-r">
-          {PRESETS.map(([l,fn])=>{const [f,t]=fn(today);return <button key={l} type="button" onClick={()=>apply({from:f,to:t})} className="shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-primary-soft hover:text-primary focus-visible:bg-primary-soft focus-visible:text-primary sm:py-1.5">{l}</button>})}
-          <button type="button" onClick={()=>apply(undefined)} className="shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-primary-soft hover:text-primary sm:py-1.5">All dates</button>
+          {PRESETS.map(([l,fn])=>{const [f,t]=fn(today);return <button key={l} type="button" onClick={()=>apply({from:f,to:t})} className="shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-primary focus-visible:bg-primary-soft focus-visible:text-primary sm:py-1.5">{l}</button>})}
+          <button type="button" onClick={()=>apply(undefined)} className="shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-primary sm:py-1.5">All dates</button>
         </div>
         <div>
           <Calendar mode="range" selected={draft} onSelect={setDraft} defaultMonth={draft?.from??today} captionLayout="dropdown" startMonth={new Date(today.getFullYear()-5,0)} endMonth={new Date(today.getFullYear()+5,11)} className="pointer-events-auto bg-card p-3 [--cell-size:2.6rem] sm:[--cell-size:2.2rem]" autoFocus/>

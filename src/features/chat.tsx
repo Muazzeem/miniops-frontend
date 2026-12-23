@@ -101,7 +101,7 @@ function Avatar({
   ) : (
     <span
       className={cn(
-        "grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-semibold text-primary",
+        "grid size-10 shrink-0 place-items-center rounded-full bg-avatar text-xs font-semibold text-avatar-foreground",
         className,
       )}
       aria-hidden
@@ -292,7 +292,7 @@ export function ChatPage({
                 onClick={() => open(c.id)}
                 className={cn(
                   "flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-colors hover:bg-accent",
-                  c.id === active?.id && "bg-tile-plan hover:bg-tile-plan",
+                  c.id === active?.id && "bg-secondary hover:bg-secondary",
                 )}
               >
                 <ConversationAvatar convo={c} {...(me ? { me } : {})} />
@@ -364,7 +364,7 @@ export function ChatPage({
             )}
           >
             <div className="px-6 text-center">
-              <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-tile-plan">
+              <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
                 <MessageSquarePlus className="size-7" />
               </span>
               <p className="mt-5 text-2xl font-bold tracking-tight">Your messages open here</p>
@@ -415,7 +415,7 @@ function EmptyPanel({
 }) {
   return (
     <div className="grid place-items-center rounded-3xl bg-card p-12 text-center">
-      <span className="grid size-16 place-items-center rounded-3xl bg-tile-plan">
+      <span className="grid size-16 place-items-center rounded-3xl bg-secondary">
         <Users className="size-7" />
       </span>
       <p className="mt-5 text-2xl font-bold tracking-tight">{title}</p>

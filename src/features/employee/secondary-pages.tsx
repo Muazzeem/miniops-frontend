@@ -315,7 +315,7 @@ export function ProfilePage() {
         </DialogContent>
       </Dialog>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
+        <DialogContent side="right">
           <DialogHeader>
             <DialogTitle>Edit profile</DialogTitle>
             <DialogDescription>Update the personal information shown in MiniOps.</DialogDescription>

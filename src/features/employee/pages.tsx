@@ -51,7 +51,6 @@ import { PAGE_SIZE, Pager } from "@/features/tasks";
 import { ProjectFiles } from "@/features/project-files";
 import { PROJECT_STATUSES, TASK_PRIORITIES, TASK_STATUSES, type TaskStatus } from "@/lib/api";
 import { fmtHours } from "@/lib/hours";
-import { STATUS_COLUMN } from "@/lib/status-column";
 import { cn } from "@/lib/utils";
 import { todayIso, useEmployee, type Activity, type MyProject } from "./store";
 import { InlineSelect } from "@/components/miniops/inline-edit";
@@ -146,7 +145,6 @@ export function HomePage() {
       />
       <div className="mb-4 metric-grid">
         <SummaryCard
-          tone="lead"
           label="Tasks due today"
           value={dueToday}
           hint={dueToday ? "Due before end of day" : "Nothing due today"}
@@ -166,7 +164,6 @@ export function HomePage() {
           onClick={() => navigate({ to: "/employee/tasks" })}
         />
         <SummaryCard
-          tone="good"
           label="Hours this week"
           value={fmtHours(hours)}
           hint={`${fmtHours(billable)} billable`}
@@ -196,7 +193,7 @@ export function HomePage() {
                 attention.map((task) => (
                   <div
                     key={task.slug}
-                    className="group flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-primary-soft"
+                    className="group flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-secondary"
                   >
                     <button
                       onClick={() => void setTaskStatus(task.slug, "In Review").catch(() => {})}
@@ -249,7 +246,7 @@ export function HomePage() {
               {projects.length ? (
                 <div className="grid gap-3 px-6 pb-6 pt-1 md:grid-cols-2 min-[1700px]:grid-cols-3">
                   {projects.slice(0, 6).map((p) => (
-                    <ProjectCard key={p.id} project={p} />
+                    <ProjectCard key={p.id} project={p} nested />
                   ))}
                 </div>
               ) : (
@@ -319,9 +316,9 @@ export function HomePage() {
                   <button
                     key={t.slug}
                     onClick={() => openTask(t.slug)}
-                    className="flex w-full items-center gap-3 rounded-xl p-3 text-left hover:bg-primary-soft"
+                    className="flex w-full items-center gap-3 rounded-xl p-3 text-left hover:bg-secondary"
                   >
-                    <span className="grid w-14 shrink-0 place-items-center rounded-2xl bg-tile-plan py-2 text-center">
+                    <span className="grid w-14 shrink-0 place-items-center rounded-2xl bg-secondary py-2 text-center">
                       <span className="text-xs font-semibold">
                         {new Date(`${t.dueDate}T12:00:00`).toLocaleDateString("en-US", {
                           month: "short",
@@ -543,19 +540,13 @@ export function ProjectsPage() {
   );
 }
 
-/** Colour by where the project stands; late when a task of mine is past its date. */
-const projectTile = (p: MyProject) =>
-  p.status === "Completed"
-    ? "bg-tile-done"
-    : p.status === "On Hold" || p.status === "Cancelled"
-      ? "bg-tile-idle"
-      : p.nextDeadline && p.nextDeadline < todayIso()
-        ? "bg-tile-late"
-        : p.status === "Planning"
-          ? "bg-tile-plan"
-          : "bg-tile-good";
+/** A task of mine in this project is past its date. */
+const isLate = (p: MyProject) =>
+  !["Completed", "On Hold", "Cancelled"].includes(p.status) &&
+  !!p.nextDeadline &&
+  p.nextDeadline < todayIso();
 
-/** Progress on a coloured tile: a big figure with its bar. */
+/** Progress as a big figure with its bar. */
 function TileProgress({ value, large = false }: { value: number; large?: boolean }) {
   return (
     <>
@@ -568,9 +559,9 @@ function TileProgress({ value, large = false }: { value: number; large?: boolean
         {value}
         <span className={large ? "text-4xl" : "text-2xl"}>%</span>
       </p>
-      <div className="mt-3 h-3.5 overflow-hidden rounded-full bg-white/70">
+      <div className="mt-3 h-3.5 overflow-hidden rounded-full bg-muted">
         <div
-          className={cn("h-full rounded-full bg-foreground", value > 0 && "min-w-3.5")}
+          className={cn("h-full rounded-full bg-primary", value > 0 && "min-w-3.5")}
           style={{ width: `${Math.min(100, value)}%` }}
         />
       </div>
@@ -578,21 +569,22 @@ function TileProgress({ value, large = false }: { value: number; large?: boolean
   );
 }
 
-function ProjectCard({ project }: { project: MyProject }) {
+/** `nested`: the card sits inside a white section. */
+function ProjectCard({ project, nested = false }: { project: MyProject; nested?: boolean }) {
   return (
     <Link
       to="/employee/projects/$id"
       params={{ id: project.id }}
       className={cn(
         "flex min-w-0 flex-col rounded-3xl p-5 transition-[translate] duration-200 hover:-translate-y-1 motion-reduce:transition-none",
-        projectTile(project),
+        nested ? "bg-surface-subtle" : "bg-card",
       )}
     >
       <span className="flex">
-        <StatusPill className="bg-white text-foreground">{project.status}</StatusPill>
+        <StatusPill>{project.status}</StatusPill>
       </span>
       <h3 className="mt-3 line-clamp-2 text-xl font-bold leading-tight">{project.name}</h3>
-      <p className="truncate text-sm text-foreground/75">{project.client}</p>
+      <p className="truncate text-sm text-muted-foreground">{project.client}</p>
       <div className="mt-auto pt-5">
         <TileProgress value={project.progress} />
       </div>
@@ -600,12 +592,12 @@ function ProjectCard({ project }: { project: MyProject }) {
         <span>
           {project.openTasks} open task{project.openTasks === 1 ? "" : "s"}
         </span>
-        <span className="truncate">
+        <span className={cn("truncate", isLate(project) && "text-destructive")}>
           {project.nextDeadline ? `Next ${formatDue(project.nextDeadline)}` : "No deadline"}
         </span>
       </div>
       {project.lastActivity && (
-        <p className="mt-1 text-xs text-foreground/75">
+        <p className="mt-1 text-xs text-muted-foreground">
           Last activity {timeAgo(project.lastActivity)}
         </p>
       )}
@@ -702,10 +694,7 @@ export function ProjectDetailPage({ id }: { id: string }) {
               </div>
             </Section>
             <div className="space-y-4">
-              <section
-                aria-label="Progress"
-                className={cn("rounded-3xl p-6", projectTile(project))}
-              >
+              <section aria-label="Progress" className="rounded-3xl bg-card p-6">
                 <h2 className="mb-5 text-xl font-bold tracking-tight">Progress</h2>
                 <TileProgress value={project.progress} large />
                 <p className="mt-3 text-base font-medium">
@@ -780,7 +769,7 @@ export function ProjectDetailPage({ id }: { id: string }) {
                       setEditingTime(e);
                       setTimeFormOpen(true);
                     }}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-primary-soft"
+                    className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-secondary"
                   >
                     <span className="w-14 text-xs text-muted-foreground">{formatDate(e.date)}</span>
                     <span className="min-w-0 flex-1">
@@ -1073,9 +1062,9 @@ function TaskTable({
                     className={cn(
                       "grid size-5 place-items-center rounded-full border disabled:opacity-40",
                       t.status === "Done"
-                        ? "border-success bg-success text-success-foreground"
+                        ? "border-primary bg-primary text-primary-foreground"
                         : t.status === "In Review"
-                          ? "border-info bg-info text-white"
+                          ? "border-primary bg-primary text-primary-foreground"
                           : "border-border",
                     )}
                     aria-label={
@@ -1180,7 +1169,7 @@ function TaskBoard({
           onDrop={(e) => drop(e, status)}
           className={cn(
             "min-h-64 min-w-0 rounded-3xl p-3 transition-shadow",
-            STATUS_COLUMN[status],
+            "bg-muted",
             over === status && "ring-4 ring-primary/50",
           )}
         >
@@ -1300,10 +1289,10 @@ function TaskCalendar({ tasks, onOpen }: { tasks: TaskItem[]; onOpen: (slug: str
                     className={cn(
                       "block w-full truncate rounded-lg px-2 py-1 text-left text-xs font-semibold",
                       t.status === "Done"
-                        ? "bg-tile-good line-through"
+                        ? "text-muted-foreground line-through"
                         : isOverdue(t) || t.priority === "Urgent" || t.priority === "High"
-                          ? "bg-tile-late"
-                          : "bg-tile-plan",
+                          ? "bg-danger-soft text-destructive"
+                          : "bg-muted",
                     )}
                   >
                     {t.title}
@@ -1352,12 +1341,11 @@ export function TimePage() {
       />
       <div className="mb-4 metric-grid">
         <SummaryCard
-          tone="lead"
           label="Hours this week"
           value={fmtHours(total)}
           hint={`of ${capacity}h capacity`}
         />
-        <SummaryCard tone="good" label="Billable hours" value={fmtHours(billable)} />
+        <SummaryCard label="Billable hours" value={fmtHours(billable)} />
         <SummaryCard label="Non-billable" value={fmtHours(total - billable)} />
         <SummaryCard
           label="Utilization"
@@ -1428,7 +1416,7 @@ export function TimePage() {
                           className={cn(
                             "whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold",
                             e.billable
-                              ? "bg-positive-soft text-positive"
+                              ? "bg-secondary text-foreground"
                               : "bg-secondary text-muted-foreground",
                           )}
                         >
@@ -1593,7 +1581,7 @@ export function ActivityList({ activities }: { activities: Activity[] }) {
             onClick={() => a.taskSlug && openTask(a.taskSlug)}
             className={cn(
               "flex w-full gap-3 px-6 py-3.5 text-left",
-              a.taskSlug && "hover:bg-primary-soft",
+              a.taskSlug && "hover:bg-secondary",
             )}
           >
             <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-2xl bg-secondary text-muted-foreground">

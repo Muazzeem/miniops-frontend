@@ -159,7 +159,7 @@ function InvitationCard({ token, invitation }: { token: string; invitation: Publ
 
   return (
     <>
-      <span className="mx-auto grid size-12 place-items-center rounded-full bg-primary-soft text-primary">
+      <span className="mx-auto grid size-12 place-items-center rounded-full bg-secondary">
         <UserRound />
       </span>
       <div className="mt-5 text-center">

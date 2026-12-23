@@ -51,7 +51,7 @@ export function UserAvatar({
   return (
     <span
       className={cn(
-        "relative inline-grid size-8 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-semibold text-accent-foreground",
+        "relative inline-grid size-8 shrink-0 place-items-center rounded-full bg-avatar text-xs font-semibold text-avatar-foreground",
         className,
       )}
     >
@@ -73,12 +73,12 @@ export function UserAvatar({
 }
 
 const typeStyle: Record<NotificationType, [typeof Bell, string]> = {
-  task: [CheckSquare, "bg-primary-soft text-primary"],
-  deadline: [CalendarClock, "bg-warning-soft text-warning"],
-  time: [Clock, "bg-info-soft text-info"],
-  expense: [Receipt, "bg-info-soft text-info"],
-  project: [FolderKanban, "bg-info-soft text-info"],
-  team: [Users, "bg-positive-soft text-positive"],
+  task: [CheckSquare, "bg-secondary text-secondary-foreground"],
+  deadline: [CalendarClock, "bg-secondary text-secondary-foreground"],
+  time: [Clock, "bg-secondary text-secondary-foreground"],
+  expense: [Receipt, "bg-secondary text-secondary-foreground"],
+  project: [FolderKanban, "bg-secondary text-secondary-foreground"],
+  team: [Users, "bg-secondary text-secondary-foreground"],
 };
 
 export function NotificationCenter() {
@@ -177,7 +177,7 @@ export function NotificationCenter() {
             })
           ) : (
             <div className="px-6 py-12 text-center">
-              <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-tile-good">
+              <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-secondary">
                 <Check className="size-5" />
               </span>
               <p className="mt-3 text-lg font-bold">You're all caught up</p>

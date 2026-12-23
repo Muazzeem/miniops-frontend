@@ -143,8 +143,8 @@ function WorkspaceSwitcher() {
     .slice(0, 2)
     .toUpperCase();
   const badge = (
-    <span className="flex w-full items-center gap-2.5 rounded-2xl bg-white/10 p-2 text-left text-white">
-      <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white text-sm font-bold text-primary">
+    <span className="flex w-full items-center gap-2.5 rounded-2xl bg-secondary p-2 text-left">
+      <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-card text-sm font-bold">
         {initials}
       </span>
       <span className="min-w-0 flex-1">
@@ -217,12 +217,12 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
               wide ? "justify-between px-2" : "justify-center",
             )}
           >
-            <Brand compact={!wide} className="text-white" />
+            <Brand compact={!wide} />
             {wide && (
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-8 text-sidebar-foreground outline-white! hover:bg-white/10 hover:text-white"
+                className="size-8 text-sidebar-foreground hover:bg-secondary hover:text-foreground"
                 onClick={() => setCollapsed(true)}
                 aria-label="Collapse sidebar"
               >
@@ -234,7 +234,7 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
             <Button
               variant="ghost"
               size="icon"
-              className="mx-auto mb-2 size-8 text-sidebar-foreground outline-white! hover:bg-white/10 hover:text-white"
+              className="mx-auto mb-2 size-8 text-sidebar-foreground hover:bg-secondary hover:text-foreground"
               onClick={() => setCollapsed(false)}
               aria-label="Expand sidebar"
             >
@@ -322,13 +322,10 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
           </div>
         </main>
         <Sheet open={navOpen} onOpenChange={setNavOpen}>
-          <SheetContent
-            side="left"
-            className="flex w-72 flex-col border-0 bg-sidebar p-0 text-white"
-          >
+          <SheetContent side="left" className="flex w-72 flex-col border-0 bg-sidebar p-0">
             <SheetHeader className="p-5 text-left">
               <SheetTitle>
-                <Brand className="text-white" />
+                <Brand />
               </SheetTitle>
               <SheetDescription>{signedIn ? activeWorkspace.name : "MiniOps"}</SheetDescription>
             </SheetHeader>
@@ -439,7 +436,7 @@ function NotificationMenu() {
                 <button
                   key={n.id}
                   onClick={() => openItem(n)}
-                  className="flex w-full gap-3 rounded-xl p-2.5 text-left transition-colors hover:bg-primary-soft"
+                  className="flex w-full gap-3 rounded-xl p-2.5 text-left transition-colors hover:bg-secondary"
                 >
                   <span
                     className={cn(
@@ -448,7 +445,7 @@ function NotificationMenu() {
                         ? "bg-secondary text-muted-foreground"
                         : n.kind === "deadline"
                           ? "bg-danger-muted text-danger"
-                          : "bg-primary-light text-primary",
+                          : "bg-secondary text-secondary-foreground",
                     )}
                   >
                     <Icon className="size-4" />
@@ -481,7 +478,7 @@ function NotificationMenu() {
             setOpen(false);
             navigate({ to: "/employee/notifications" });
           }}
-          className="block w-full border-t px-4 py-2.5 text-center text-xs font-medium text-primary hover:bg-primary-soft"
+          className="block w-full border-t px-4 py-2.5 text-center text-xs font-medium text-primary hover:bg-secondary"
         >
           View all notifications
         </button>
@@ -657,7 +654,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex min-h-56 flex-col items-center justify-center px-6 text-center">
-      <span className="mb-4 grid size-14 place-items-center rounded-3xl bg-tile-plan">
+      <span className="mb-4 grid size-14 place-items-center rounded-3xl bg-secondary">
         <Icon className="size-6" />
       </span>
       <h3 className="text-xl font-bold tracking-tight">{title}</h3>
@@ -994,9 +991,6 @@ const keepOnFieldEscape = (e: KeyboardEvent) => {
   const t = e.target as HTMLElement | null;
   if (t?.getAttribute?.("aria-invalid") === "true") e.preventDefault();
 };
-const formDialog = "max-h-[92dvh] w-[calc(100vw-1rem)] overflow-y-auto p-4 sm:p-6";
-const formFooter =
-  "sticky -bottom-4 sm:-bottom-6 -mx-4 sm:-mx-6 border-t bg-card px-4 py-3 sm:px-6 gap-2 [&>button]:h-control";
 const NO_PROJECT = "__none__";
 
 /** The main task of a sub-task, read-only: its details and who works on its sub-tasks. */
@@ -1013,7 +1007,7 @@ function ParentTaskDialog({
   const parent = taskList.find((t) => t.slug === slug);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent side="right">
         {parent ? (
           <>
             <DialogHeader className="text-left">
@@ -1153,7 +1147,7 @@ function TaskForm() {
   };
   return (
     <Dialog open={taskFormOpen} onOpenChange={setTaskFormOpen}>
-      <DialogContent className={formDialog} onEscapeKeyDown={keepOnFieldEscape}>
+      <DialogContent side="right" onEscapeKeyDown={keepOnFieldEscape}>
         <DialogHeader>
           <DialogTitle>{editing ? "Edit task" : "New task"}</DialogTitle>
           <DialogDescription>
@@ -1257,7 +1251,7 @@ function TaskForm() {
             />
           </Field>
         </div>
-        <DialogFooter className={formFooter}>
+        <DialogFooter>
           <Button variant="outline" onClick={() => setTaskFormOpen(false)}>
             Cancel
           </Button>
@@ -1357,7 +1351,7 @@ function TimeForm() {
         if (!open) setEditingTime(null);
       }}
     >
-      <DialogContent className={formDialog} onEscapeKeyDown={keepOnFieldEscape}>
+      <DialogContent side="right" onEscapeKeyDown={keepOnFieldEscape}>
         <DialogHeader>
           <DialogTitle>{editingTime ? "Edit time entry" : "Log time"}</DialogTitle>
           <DialogDescription>Track the time you spent on your work.</DialogDescription>
@@ -1452,7 +1446,7 @@ function TimeForm() {
             </Select>
           </Field>
         </div>
-        <DialogFooter className={formFooter}>
+        <DialogFooter>
           <Button variant="outline" onClick={() => setTimeFormOpen(false)}>
             Cancel
           </Button>

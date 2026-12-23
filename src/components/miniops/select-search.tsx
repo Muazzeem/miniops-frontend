@@ -118,7 +118,7 @@ export function SearchableSelect({
                     set(o.value);
                     setOpen(false);
                   }}
-                  className="gap-2 rounded-xl px-3 py-2.5 data-[selected=true]:bg-primary-soft sm:py-2"
+                  className="gap-2 rounded-xl px-3 py-2.5 data-[selected=true]:bg-secondary sm:py-2"
                 >
                   <span className="min-w-0 flex-1 truncate">
                     {o.label}
@@ -220,7 +220,7 @@ export function SearchableMultiSelect({
                   key={o.value}
                   value={`${o.label} ${o.value}`}
                   onSelect={() => toggle(o.value)}
-                  className="gap-2 rounded-xl px-3 py-2.5 data-[selected=true]:bg-primary-soft sm:py-2"
+                  className="gap-2 rounded-xl px-3 py-2.5 data-[selected=true]:bg-secondary sm:py-2"
                 >
                   <span className="min-w-0 flex-1 truncate">
                     {o.label}

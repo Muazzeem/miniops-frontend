@@ -88,13 +88,7 @@ const SETTINGS_LINK: NavEntry = { to: "/settings", label: "Settings", icon: Sett
 
 function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link
-      to="/app"
-      className={cn(
-        "flex h-full items-center text-white outline-white!",
-        compact && "justify-center",
-      )}
-    >
+    <Link to="/app" className={cn("flex h-full items-center", compact && "justify-center")}>
       <Brand compact={compact} />
     </Link>
   );
@@ -123,12 +117,12 @@ function WorkspacePicker({ compact = false }: { compact?: boolean }) {
           <button
             type="button"
             className={cn(
-              "mb-3 flex w-full items-center gap-2.5 rounded-2xl bg-white/10 p-2 text-left text-white outline-white! transition-colors hover:bg-white/15",
+              "mb-3 flex w-full items-center gap-2.5 rounded-2xl bg-secondary p-2 text-left transition-colors hover:bg-muted",
               compact && "mx-auto size-11 justify-center p-0",
             )}
             title="Switch workspace"
           >
-            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white text-sm font-bold text-primary">
+            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-card text-sm font-bold">
               {activeWorkspace.name.charAt(0)}
             </span>
             {!compact && (
@@ -173,7 +167,7 @@ function WorkspacePicker({ compact = false }: { compact?: boolean }) {
         </DropdownMenuContent>
       </DropdownMenu>
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent side="right">
           <form onSubmit={submit}>
             <DialogHeader>
               <DialogTitle>Create workspace</DialogTitle>
@@ -302,7 +296,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Button
             variant="ghost"
             size="icon"
-            className="w-full text-sidebar-foreground outline-white! hover:bg-white/10 hover:text-white"
+            className="w-full text-sidebar-foreground hover:bg-secondary hover:text-foreground"
             onClick={() => setCollapsed(!collapsed)}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
@@ -326,10 +320,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <Menu />
                 </Button>
               </SheetTrigger>
-              <SheetContent
-                side="left"
-                className="flex w-72 flex-col border-0 bg-sidebar p-4 text-white"
-              >
+              <SheetContent side="left" className="flex w-72 flex-col border-0 bg-sidebar p-4">
                 <SheetTitle className="mb-2 h-10">
                   <Logo />
                 </SheetTitle>

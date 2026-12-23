@@ -244,16 +244,12 @@ function ExpensesTab({ canEdit }: { canEdit: boolean }) {
   return (
     <>
       <div className="mb-6 metric-grid">
-        <Metric tone="lead" label="Approved spend" value={money(sum(approved))} />
+        <Metric label="Approved spend" value={money(sum(approved))} />
         <Metric label="Project expenses" value={money(sum(approved.filter((e) => e.project)))} />
         <Metric label="Agency overhead" value={money(sum(approved.filter((e) => !e.project)))} />
         <Metric label="Recurring" value={`${money(monthlyRecurring)}/mo`} />
         {canReviewExpenses && pending.length > 0 && (
-          <Metric
-            tone="wait"
-            label={`Awaiting approval (${pending.length})`}
-            value={money(sum(pending))}
-          />
+          <Metric label={`Awaiting approval (${pending.length})`} value={money(sum(pending))} />
         )}
       </div>
       <div className="toolbar">
@@ -469,7 +465,7 @@ function ExpenseSheet({ expense, onClose }: { expense: ExpenseItem | null; onClo
             <div className="mt-5 flex flex-wrap items-center gap-2">
               <Status>{expense.status}</Status>
               {expense.isRecurring && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-xs text-primary">
+                <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
                   <Repeat className="size-3" /> {expense.subscriptionName} renewal
                 </span>
               )}
@@ -708,7 +704,7 @@ export function ExpenseFormDialog({
       }}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent side="right">
         <form onSubmit={submit} noValidate>
           <DialogHeader>
             <DialogTitle>{expense ? "Edit expense" : "Add expense"}</DialogTitle>
@@ -882,17 +878,19 @@ function SubscriptionsTab({ canEdit }: { canEdit: boolean }) {
               key={s.slug}
               className={cn(
                 "flex min-h-48 min-w-0 cursor-pointer flex-col rounded-3xl p-5 text-left transition-[translate] duration-200 hover:-translate-y-1 motion-reduce:transition-none",
-                !active ? "bg-tile-idle" : soon ? "bg-tile-wait" : "bg-card",
+                active ? "bg-card" : "bg-muted",
               )}
             >
               <span className="flex w-full items-start justify-between gap-2">
-                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-foreground text-lg font-extrabold text-white">
+                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-lg font-extrabold">
                   {s.name.charAt(0).toUpperCase()}
                 </span>
-                {!active && <Status>{s.status}</Status>}
+                {(!active || soon) && (
+                  <Status className="text-foreground">{active ? "Due soon" : s.status}</Status>
+                )}
               </span>
               <b className="mt-3 block w-full truncate text-lg font-bold">{s.name}</b>
-              <span className="block w-full text-sm text-foreground/75">
+              <span className="block w-full text-sm text-muted-foreground">
                 {!active
                   ? s.vendor || s.category
                   : isOneTime(s)
@@ -905,7 +903,7 @@ function SubscriptionsTab({ canEdit }: { canEdit: boolean }) {
               </span>
               <strong className="mt-auto block pt-4 text-3xl font-extrabold tracking-tight">
                 {cash(s.amount)}
-                <span className="text-base font-medium text-foreground/75">
+                <span className="text-base font-medium text-muted-foreground">
                   {CYCLE_SUFFIX[s.billingCycle]}
                 </span>
               </strong>
@@ -995,7 +993,7 @@ function SubscriptionSheet({
                   : `on ${formatDisplayDate(s.nextRenewal)}, recorded as an expense.`}
               </div>
             ) : s.status === "Active" ? (
-              <div className="mt-6 flex items-center gap-3 rounded-lg bg-warning-soft p-4 text-warning">
+              <div className="mt-6 flex items-center gap-3 rounded-2xl bg-secondary p-4">
                 <AlertCircle className="size-4 shrink-0" />
                 <b className="text-sm">
                   Renews on {formatDisplayDate(s.nextRenewal)}
@@ -1256,7 +1254,7 @@ function SubscriptionFormDialog({
       }}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent side="right">
         <form onSubmit={submit} noValidate>
           <DialogHeader>
             <DialogTitle>{subscription ? "Edit subscription" : "Add subscription"}</DialogTitle>
@@ -1571,7 +1569,7 @@ function Empty({
 }) {
   return (
     <div className="rounded-3xl bg-card p-12 text-center">
-      <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-tile-plan text-foreground [&_svg]:size-7">
+      <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary [&_svg]:size-7">
         {icon}
       </span>
       <h2 className="mt-5 text-2xl font-bold tracking-tight">{title}</h2>

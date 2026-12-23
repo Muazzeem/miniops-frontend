@@ -782,25 +782,28 @@ function BillingPanel() {
       title="Billing"
       subtitle="Payments are not connected in this demo — no charges are made."
     >
-      <div className="mb-4 flex items-center justify-between rounded-3xl bg-lead p-6 text-white">
+      <div className="mb-4 flex items-center justify-between rounded-3xl bg-secondary p-6">
         <span className="flex items-center gap-3">
-          <span className="grid size-12 place-items-center rounded-2xl bg-white/15">
+          <span className="grid size-12 place-items-center rounded-2xl bg-card">
             <CreditCard className="size-5" />
           </span>
           <span>
-            <small className="text-sm text-lead-muted">Current plan</small>
+            <small className="text-sm text-muted-foreground">Current plan</small>
             <b className="block text-2xl font-extrabold tracking-tight">Growth · Monthly</b>
           </span>
         </span>
-        <Status className="bg-white text-foreground">Active</Status>
+        <Status className="bg-card">Active</Status>
       </div>
       <div className="grid gap-4 md:grid-cols-3">
         {plans.map((p, i) => (
           <div
-            className={cn("rounded-3xl p-5", i === 1 ? "bg-tile-plan" : "bg-surface-subtle")}
+            className={cn(
+              "rounded-3xl p-5",
+              i === 1 ? "bg-card ring-2 ring-inset ring-primary" : "bg-surface-subtle",
+            )}
             key={p[0]}
           >
-            <div className="flex justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-1">
               <h3 className="text-xl font-bold">{p[0]}</h3>
               {i === 1 && <Status>Current</Status>}
             </div>

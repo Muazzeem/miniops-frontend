@@ -100,11 +100,6 @@ function assignableRoles(myRole: WorkspaceRole): WorkspaceRole[] {
   return myRole === "employer" ? WORKSPACE_ROLES : [];
 }
 
-const TINTS = ["bg-tile-plan", "bg-tile-good", "bg-tile-done", "bg-tile-wait", "bg-tile-late"];
-/** A background that stays the same for a name, so people are easy to spot. */
-const tint = (name: string) =>
-  `${TINTS[[...name].reduce((n, ch) => n + ch.charCodeAt(0), 0) % TINTS.length]} text-foreground`;
-
 function Avatar({
   member,
   className,
@@ -128,7 +123,7 @@ function Avatar({
   ) : (
     <span
       className={cn(
-        "grid size-9 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-semibold text-primary",
+        "grid size-9 shrink-0 place-items-center rounded-full bg-avatar text-xs font-semibold text-avatar-foreground",
         className,
       )}
     >
@@ -151,7 +146,7 @@ function AccessSummary({
     <span className="text-sm text-muted-foreground">
       {edit.length ? `Edits ${edit.join(", ")}` : "View only"}
       {member.customized && (
-        <span className="ml-2 rounded-full bg-tile-wait px-2 py-0.5 text-xs font-semibold text-foreground">
+        <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-foreground">
           Custom
         </span>
       )}
@@ -182,7 +177,7 @@ export function Team() {
     return (
       <>
         <div className="mb-6 metric-grid">
-          <Metric tone="lead" label="Team members" value={String(members.length)} />
+          <Metric label="Team members" value={String(members.length)} />
           <Metric
             label="Employers"
             value={String(members.filter((m) => FULL_ACCESS.includes(toRole(m.role))).length)}
@@ -267,7 +262,7 @@ function WeekHours({ hours, capacity }: { hours: number; capacity: number }) {
           {capacity ? `of ${capacity}h${over ? ", over capacity" : ""}` : "this week"}
         </span>
       </div>
-      <div className="mt-3 h-3.5 overflow-hidden rounded-full bg-foreground/10">
+      <div className="mt-3 h-3.5 overflow-hidden rounded-full bg-muted">
         <span
           className={cn(
             "block h-full rounded-full",
@@ -294,7 +289,7 @@ function MemberCard({
   return (
     <li className="relative flex min-w-0 flex-col rounded-3xl bg-card p-5 transition-[translate] duration-200 hover:-translate-y-1 motion-reduce:transition-none">
       <div className="flex items-start gap-3">
-        <Avatar member={m} className={cn("size-14 text-lg", tint(m.name))} />
+        <Avatar member={m} className={"size-14 text-lg"} />
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-lg font-bold leading-tight">
             <Link
@@ -502,7 +497,7 @@ function PermissionEditor({
   return (
     <div className="divide-y">
       {full && (
-        <p className="flex items-center gap-2 mb-2 rounded-2xl bg-tile-plan p-4 text-sm font-medium">
+        <p className="flex items-center gap-2 mb-2 rounded-2xl bg-secondary p-4 text-sm font-medium">
           <ShieldCheck className="size-4 text-primary" />
           {ROLE_INFO[role].label}s always have full access to everything.
         </p>
@@ -518,7 +513,7 @@ function PermissionEditor({
             <span className="min-w-0">
               <b className="text-sm">{m.label}</b>
               {changed && (
-                <span className="ml-2 rounded-full bg-tile-wait px-2 py-0.5 text-xs font-semibold text-foreground">
+                <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-foreground">
                   Changed
                 </span>
               )}
@@ -662,7 +657,7 @@ function InviteDialog({ children }: { children: ReactNode }) {
       }}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent side="right">
         {sent ? (
           <>
             <DialogHeader>
@@ -858,12 +853,12 @@ export function MemberDetail({ slug }: { slug: string }) {
       />
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_2fr]">
         <div className="grid min-w-0 gap-4">
-          <section className="rounded-3xl bg-lead p-6 text-white">
+          <section className="rounded-3xl bg-card p-6">
             <div className="flex items-center gap-4">
-              <Avatar member={member} className={cn("size-16 text-xl", tint(member.name))} />
+              <Avatar member={member} className={"size-16 text-xl"} />
               <div className="min-w-0">
                 <h2 className="truncate text-xl font-bold">{member.name}</h2>
-                <p className="text-lead-muted">{ROLE_INFO[targetRole].label}</p>
+                <p className="text-muted-foreground">{ROLE_INFO[targetRole].label}</p>
               </div>
             </div>
             <dl className="mt-6 grid gap-4">
@@ -873,7 +868,7 @@ export function MemberDetail({ slug }: { slug: string }) {
                 ["Invited by", member.invitedByName || "—"],
               ].map(([k, v]) => (
                 <div key={k} className="min-w-0">
-                  <dt className="text-sm text-lead-muted">{k}</dt>
+                  <dt className="text-sm text-muted-foreground">{k}</dt>
                   <dd className="truncate text-base font-semibold">{v}</dd>
                 </div>
               ))}

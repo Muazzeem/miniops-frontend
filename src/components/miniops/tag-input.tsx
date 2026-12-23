@@ -18,7 +18,7 @@ export function TagList({ tags, className }: { tags: string[]; className?: strin
       {tags.map((t) => (
         <span
           key={t}
-          className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-medium leading-4 text-primary"
+          className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium leading-4 text-secondary-foreground"
         >
           {t}
         </span>
@@ -72,7 +72,7 @@ export function TagInput({
         {value.map((t) => (
           <span
             key={t}
-            className="inline-flex items-center gap-1 rounded-full bg-primary-soft py-0.5 pl-2 pr-1 text-xs font-medium text-primary"
+            className="inline-flex items-center gap-1 rounded-full bg-secondary py-0.5 pl-2 pr-1 text-xs font-medium text-secondary-foreground"
           >
             {t}
             <button
@@ -121,7 +121,7 @@ export function TagInput({
                   e.preventDefault();
                   add(s);
                 }}
-                className="w-full rounded-lg px-2.5 py-2 text-left text-sm hover:bg-primary-soft"
+                className="w-full rounded-lg px-2.5 py-2 text-left text-sm hover:bg-secondary"
               >
                 {s}
               </button>

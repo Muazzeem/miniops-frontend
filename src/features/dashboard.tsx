@@ -15,7 +15,6 @@ import {
   projectCard,
   ProjectTile,
   STATE_RANK,
-  STATE_TILE,
   type ProjectCard,
   type ProjectState,
 } from "./project-tile";
@@ -144,19 +143,19 @@ function ProjectBoard({ cards, members }: { cards: ProjectCard[]; members: Membe
 
   return (
     <section aria-label="Projects" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-      <div className="flex flex-col rounded-3xl bg-lead p-6 text-white md:col-span-2 xl:col-span-1 xl:row-span-2">
+      <div className="flex flex-col rounded-3xl bg-card p-6 md:col-span-2 xl:col-span-1 xl:row-span-2">
         <h2 className="text-xl font-bold">All projects</h2>
         <p className="mt-4 text-7xl font-extrabold leading-none tracking-tighter xl:mt-auto xl:text-8xl">
           {average}
           <span className="text-4xl xl:text-5xl">%</span>
         </p>
-        <p className="mt-2 text-base text-lead-muted">
+        <p className="mt-2 text-base text-muted-foreground">
           {running.length
             ? `Average progress of ${plural(running.length, "running project")}`
             : "No running projects"}
         </p>
         {cards.some((c) => c.elapsed !== null) && (
-          <p className="mt-1 text-sm text-lead-muted">The violet line on a card marks today.</p>
+          <p className="mt-1 text-sm text-muted-foreground">The dark line on a card marks today.</p>
         )}
         {counts.length > 0 && (
           <div
@@ -171,13 +170,19 @@ function ProjectBoard({ cards, members }: { cards: ProjectCard[]; members: Membe
                 aria-pressed={active === state}
                 onClick={() => setFilter(active === state ? null : state)}
                 className={cn(
-                  "flex h-11 items-center gap-2.5 rounded-2xl px-3.5 text-base font-semibold outline-white! transition-colors",
-                  active === state ? "bg-white text-foreground" : "bg-white/12 hover:bg-white/20",
+                  "flex h-11 items-center gap-2.5 rounded-2xl px-3.5 text-base font-semibold transition-colors",
+                  active === state ? "bg-foreground text-white" : "bg-secondary hover:bg-muted",
                 )}
               >
-                <span className={cn("size-3 rounded-full", STATE_TILE[state])} />
                 {state}
-                <span className="ml-auto pl-1">{count}</span>
+                <span
+                  className={cn(
+                    "ml-auto pl-1",
+                    state === "Behind" && active !== state && "text-destructive",
+                  )}
+                >
+                  {count}
+                </span>
               </button>
             ))}
           </div>
@@ -354,8 +359,8 @@ function shortDue(date: string | null, today: string) {
 /** Darker means more hours; the number is always printed too. */
 function hourTone(hours: number) {
   if (!hours) return "bg-secondary text-transparent";
-  if (hours < 3) return "bg-[#d9d2ff] text-foreground";
-  if (hours < 6) return "bg-[#a898ff] text-foreground";
+  if (hours < 3) return "bg-primary/15 text-foreground";
+  if (hours < 6) return "bg-primary/40 text-foreground";
   if (hours <= 9) return "bg-primary text-white";
   return "bg-foreground text-white";
 }

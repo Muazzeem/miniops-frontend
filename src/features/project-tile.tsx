@@ -11,13 +11,6 @@ const DAY = 86_400_000;
 /** Order on a page: what needs attention first. */
 export const STATE_RANK = ["Behind", "On track", "Not started", "Paused", "Finished"] as const;
 export type ProjectState = (typeof STATE_RANK)[number];
-export const STATE_TILE: Record<ProjectState, string> = {
-  Behind: "bg-tile-late",
-  "On track": "bg-tile-good",
-  "Not started": "bg-tile-plan",
-  Paused: "bg-tile-idle",
-  Finished: "bg-tile-done",
-};
 export type ProjectCard = {
   project: Project;
   state: ProjectState;
@@ -87,7 +80,16 @@ export function projectCard(project: Project, tasks: TaskItem[], today: string):
   };
 }
 
-/** Progress as a filled bar, with a violet line at today when the dates are known. */
+/** How a project is doing, in words. Only "Behind" is coloured. */
+export function StateLabel({ state, className }: { state: ProjectState; className?: string }) {
+  return (
+    <span className={cn("font-semibold", state === "Behind" && "text-destructive", className)}>
+      {state}
+    </span>
+  );
+}
+
+/** Progress as a filled bar, with a dark line at today when the dates are known. */
 export function ProjectProgressBar({
   percent,
   elapsed,
@@ -98,15 +100,15 @@ export function ProjectProgressBar({
   className?: string;
 }) {
   return (
-    <div className={cn("relative h-3.5 rounded-full bg-white/70", className)}>
+    <div className={cn("relative h-3.5 rounded-full bg-muted", className)}>
       <span
-        className={cn("block h-full rounded-full bg-foreground", percent > 0 && "min-w-3.5")}
+        className={cn("block h-full rounded-full bg-primary", percent > 0 && "min-w-3.5")}
         style={{ width: `${percent}%` }}
       />
       {elapsed !== null && (
         <span
           title={`${elapsed}% of the planned time has passed`}
-          className="absolute -inset-y-1 w-1 -translate-x-1/2 rounded-full bg-primary ring-2 ring-white"
+          className="absolute -inset-y-1 w-1 -translate-x-1/2 rounded-full bg-foreground ring-2 ring-card"
           style={{ left: `${elapsed}%` }}
         />
       )}
@@ -127,16 +129,11 @@ export function ProjectTile({
   const { project: p, state, percent, elapsed, done, total, late, timing } = card;
   const people = members.filter((m) => p.team?.includes(m.id));
   return (
-    <article
-      className={cn(
-        "relative flex min-w-0 flex-col rounded-3xl p-5 transition-[translate] duration-200 hover:-translate-y-1 motion-reduce:transition-none",
-        STATE_TILE[state],
-      )}
-    >
+    <article className="relative flex min-w-0 flex-col rounded-3xl bg-card p-5 transition-[translate] duration-200 hover:-translate-y-1 motion-reduce:transition-none">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-semibold">{state}</span>
+        <StateLabel state={state} className="text-sm" />
         <span className="relative z-10 flex">
-          <ProjectStatusEdit project={p} className="bg-white text-foreground" />
+          <ProjectStatusEdit project={p} />
         </span>
       </div>
       <h3 className="mt-3 line-clamp-2 text-xl font-bold leading-tight">
@@ -148,7 +145,7 @@ export function ProjectTile({
           {p.name}
         </Link>
       </h3>
-      {p.client && <p className="truncate text-sm text-foreground/75">{p.client}</p>}
+      {p.client && <p className="truncate text-sm text-muted-foreground">{p.client}</p>}
 
       <div className="mt-auto flex items-end justify-between gap-3 pt-5">
         <span className="relative z-10 flex">
@@ -162,15 +159,11 @@ export function ProjectTile({
         <span className="flex gap-1 pb-0.5">
           {people.slice(0, 3).map((m) => (
             <span key={m.id} title={m.name}>
-              <UserAvatar
-                id={String(m.id)}
-                name={m.name}
-                className="size-8 bg-white text-xs text-foreground"
-              />
+              <UserAvatar id={String(m.id)} name={m.name} className="size-8 text-xs" />
             </span>
           ))}
           {people.length > 3 && (
-            <span className="grid size-8 place-items-center rounded-full bg-foreground text-xs font-semibold text-white">
+            <span className="grid size-8 place-items-center rounded-full bg-muted text-xs font-semibold">
               +{people.length - 3}
             </span>
           )}
@@ -180,7 +173,7 @@ export function ProjectTile({
       <div className="mt-2.5 flex justify-between gap-3 text-sm font-medium">
         <span className="truncate">
           {total ? `${done} of ${total} done` : "No tasks yet"}
-          {late > 0 && `, ${late} late`}
+          {late > 0 && <span className="text-destructive">, {late} late</span>}
         </span>
         <span className="shrink-0">{timing}</span>
       </div>

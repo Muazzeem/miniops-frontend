@@ -237,7 +237,7 @@ export function SettingsPage() {
                         level === "edit"
                           ? "bg-success-muted text-success"
                           : level === "view"
-                            ? "bg-primary-light text-primary-dark"
+                            ? "bg-secondary text-secondary-foreground"
                             : "bg-secondary text-muted-foreground",
                       )}
                     >
@@ -252,7 +252,7 @@ export function SettingsPage() {
         <TabsContent value="account">
           <Section title="Account" caption="How you sign in to MiniOps">
             <div className="grid gap-4 px-6 pb-5">
-              <div className="rounded-2xl bg-tile-plan p-4 text-base">
+              <div className="rounded-2xl bg-secondary p-4 text-base">
                 <p className="font-medium">{me.email}</p>
                 <p className="mt-1 text-muted-foreground">
                   {user?.auth_provider === "google"

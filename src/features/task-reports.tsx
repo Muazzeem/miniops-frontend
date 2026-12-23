@@ -280,8 +280,8 @@ function ReportBody({ report }: { report: ApiTaskReport }) {
   return (
     <>
       <div className="metric-grid">
-        <Metric tone="lead" label="Tasks" value={String(totals.total)} />
-        <Metric tone="good" label="Done" value={String(totals.done)} />
+        <Metric label="Tasks" value={String(totals.total)} />
+        <Metric label="Done" value={String(totals.done)} />
         <Metric
           tone={totals.overdue ? "late" : "plain"}
           label="Overdue"

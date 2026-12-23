@@ -47,12 +47,12 @@ import {
 } from "@/lib/push";
 
 const KIND_STYLE: Record<NotificationDisplayKind, [typeof Bell, string]> = {
-  task: [CheckSquare, "bg-primary-soft text-primary"],
-  deadline: [CalendarClock, "bg-warning-soft text-warning"],
-  time: [Clock, "bg-info-soft text-info"],
-  expense: [Receipt, "bg-info-soft text-info"],
-  project: [FolderKanban, "bg-info-soft text-info"],
-  team: [Users, "bg-positive-soft text-positive"],
+  task: [CheckSquare, "bg-secondary text-secondary-foreground"],
+  deadline: [CalendarClock, "bg-secondary text-secondary-foreground"],
+  time: [Clock, "bg-secondary text-secondary-foreground"],
+  expense: [Receipt, "bg-secondary text-secondary-foreground"],
+  project: [FolderKanban, "bg-secondary text-secondary-foreground"],
+  team: [Users, "bg-secondary text-secondary-foreground"],
 };
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong.");
@@ -366,7 +366,7 @@ export function NotificationFeed({
         </ul>
       ) : (
         <div className="px-6 py-14 text-center">
-          <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-tile-plan">
+          <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
             <Bell className="size-7" />
           </span>
           <p className="mt-5 text-2xl font-bold tracking-tight">

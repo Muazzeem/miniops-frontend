@@ -96,7 +96,6 @@ import {
   type TaskPriority,
   type TaskStatus,
 } from "@/lib/api";
-import { STATUS_COLUMN } from "@/lib/status-column";
 import { cn } from "@/lib/utils";
 import { ErrorState, NoAccess, SignInPrompt } from "./projects";
 import { useMiniOps, useTaskTags, type TaskInput, type TaskItem } from "./store";
@@ -689,7 +688,7 @@ function TaskBoard({ rows, canEdit }: { rows: TaskItem[]; canEdit: boolean }) {
             key={status}
             className={cn(
               "min-w-0 rounded-3xl p-3 transition-shadow",
-              STATUS_COLUMN[status],
+              "bg-muted",
               over === status && "ring-4 ring-primary/50",
             )}
             onDragOver={(e) => {
@@ -848,10 +847,10 @@ function TaskCalendar({ rows }: { rows: TaskItem[] }) {
                       className={cn(
                         "block truncate rounded-lg px-2 py-1 font-semibold hover:ring-2 hover:ring-primary/40",
                         t.status === "Done"
-                          ? "bg-tile-good line-through"
+                          ? "text-muted-foreground line-through"
                           : t.isOverdue
-                            ? "bg-tile-late"
-                            : "bg-tile-plan",
+                            ? "bg-danger-soft text-destructive"
+                            : "bg-muted",
                       )}
                     >
                       {t.title}
@@ -875,7 +874,7 @@ function TaskCalendar({ rows }: { rows: TaskItem[] }) {
 function EmptyTasks({ canEdit }: { canEdit: boolean }) {
   return (
     <div className="rounded-3xl bg-card p-12 text-center">
-      <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-tile-plan text-foreground">
+      <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
         <ClipboardList className="size-7" />
       </span>
       <h2 className="mt-5 text-2xl font-bold tracking-tight">No tasks yet</h2>
@@ -1344,7 +1343,7 @@ export function TaskFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {children && <DialogTrigger asChild>{children}</DialogTrigger>}
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent side="right">
         <form onSubmit={submit} noValidate>
           <DialogHeader>
             <DialogTitle>
