@@ -289,7 +289,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-background">
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-30 hidden overflow-hidden border-r bg-sidebar py-2 transition-[width] duration-200 ease-out lg:flex lg:flex-col",
+          "fixed inset-y-0 left-0 z-30 hidden overflow-hidden bg-sidebar py-3 transition-[width] duration-200 ease-out lg:flex lg:flex-col",
           collapsed ? "w-[72px] px-2" : "w-60 px-3",
         )}
       >
@@ -318,7 +318,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           collapsed ? "lg:pl-[72px]" : "lg:pl-60",
         )}
       >
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b bg-card px-4 md:px-6">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between bg-background/90 px-4 backdrop-blur md:px-6">
           <div className="lg:hidden">
             <Sheet open={navOpen} onOpenChange={setNavOpen}>
               <SheetTrigger asChild>
@@ -338,7 +338,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Button
             onClick={() => setSearch(true)}
             variant="outline"
-            className="hidden w-80 justify-start gap-2 font-normal text-muted-foreground md:flex"
+            className="hidden w-80 justify-start gap-2 border-transparent font-normal text-muted-foreground md:flex"
           >
             <Search className="size-4" />
             Search MiniOps <kbd className="ml-auto">⌘K</kbd>
@@ -358,7 +358,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <ProfileMenu />
           </div>
         </header>
-        <main className="mx-auto max-w-[1500px] p-4 md:p-6">{children}</main>
+        <main className="mx-auto max-w-[1500px] p-4 md:px-6 md:pb-8 md:pt-4">{children}</main>
       </div>
       <CommandSearch open={search} setOpen={setSearch} />
     </div>

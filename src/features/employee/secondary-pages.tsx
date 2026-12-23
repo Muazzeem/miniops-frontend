@@ -85,7 +85,7 @@ export function ActivityPage() {
               <Button
                 key={k}
                 size="sm"
-                variant={tab === k ? "secondary" : "ghost"}
+                variant={tab === k ? "selected" : "ghost"}
                 onClick={() => setTab(k)}
               >
                 {KIND_LABEL[k]}

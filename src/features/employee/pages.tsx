@@ -445,10 +445,10 @@ export function ProjectsPage() {
             <SelectItem value="progress">Progress</SelectItem>
           </SelectContent>
         </Select>
-        <div className="flex rounded-md border border-border p-0.5">
+        <div className="flex rounded-lg border bg-card p-0.5">
           <Button
             size="icon"
-            variant={view === "grid" ? "secondary" : "ghost"}
+            variant={view === "grid" ? "selected" : "ghost"}
             onClick={() => setView("grid")}
             aria-label="Grid view"
           >
@@ -456,7 +456,7 @@ export function ProjectsPage() {
           </Button>
           <Button
             size="icon"
-            variant={view === "list" ? "secondary" : "ghost"}
+            variant={view === "list" ? "selected" : "ghost"}
             onClick={() => setView("list")}
             aria-label="List view"
           >
@@ -907,11 +907,11 @@ export function TasksPage() {
         }
       />
       <div className="mb-5 flex flex-wrap gap-2">
-        <div className="flex overflow-x-auto rounded-md border border-border p-0.5">
+        <div className="flex overflow-x-auto rounded-lg border bg-card p-0.5">
           {RANGES.map((v) => (
             <Button
               key={v}
-              variant={range === v ? "secondary" : "ghost"}
+              variant={range === v ? "selected" : "ghost"}
               size="sm"
               onClick={() => setRange(v)}
             >
@@ -923,10 +923,10 @@ export function TasksPage() {
             </Button>
           ))}
         </div>
-        <div className="ml-auto flex rounded-md border border-border p-0.5">
+        <div className="ml-auto flex rounded-lg border bg-card p-0.5">
           <Button
             size="sm"
-            variant={view === "list" ? "secondary" : "ghost"}
+            variant={view === "list" ? "selected" : "ghost"}
             onClick={() => setView("list")}
           >
             <LayoutList />
@@ -934,7 +934,7 @@ export function TasksPage() {
           </Button>
           <Button
             size="sm"
-            variant={view === "board" ? "secondary" : "ghost"}
+            variant={view === "board" ? "selected" : "ghost"}
             onClick={() => setView("board")}
           >
             <Grid2X2 />
@@ -942,7 +942,7 @@ export function TasksPage() {
           </Button>
           <Button
             size="sm"
-            variant={view === "calendar" ? "secondary" : "ghost"}
+            variant={view === "calendar" ? "selected" : "ghost"}
             onClick={() => setView("calendar")}
           >
             <CalendarDays />
@@ -1398,17 +1398,17 @@ export function TimePage() {
         title="Time log"
         caption={scope === "week" ? "Your entries this week" : "All your entries"}
         action={
-          <div className="flex rounded-md border border-border p-0.5">
+          <div className="flex rounded-lg border bg-card p-0.5">
             <Button
               size="sm"
-              variant={scope === "week" ? "secondary" : "ghost"}
+              variant={scope === "week" ? "selected" : "ghost"}
               onClick={() => setScope("week")}
             >
               This week
             </Button>
             <Button
               size="sm"
-              variant={scope === "all" ? "secondary" : "ghost"}
+              variant={scope === "all" ? "selected" : "ghost"}
               onClick={() => setScope("all")}
             >
               All

@@ -22,12 +22,21 @@ const toneOf = (label: string): Tone =>
   ) ?? "neutral";
 
 /** A status, priority, role or health label. The same word has the same color everywhere. */
-export function StatusPill({ children, className }: { children: ReactNode; className?: string }) {
+export function StatusPill({
+  label,
+  children = label,
+  className,
+}: {
+  /** The word that picks the color; only needed when `children` holds more than that word. */
+  label?: string;
+  children?: ReactNode;
+  className?: string;
+}) {
   return (
     <span
       className={cn(
         "inline-flex items-center whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium",
-        TONES[toneOf(String(children))],
+        TONES[toneOf(label ?? String(children))],
         className,
       )}
     >

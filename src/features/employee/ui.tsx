@@ -224,7 +224,7 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
       <div className="min-h-screen overflow-x-hidden bg-app">
         <aside
           className={cn(
-            "fixed inset-y-0 left-0 z-30 hidden flex-col border-r bg-sidebar px-3 pb-2 transition-[width] duration-200 md:flex",
+            "fixed inset-y-0 left-0 z-30 hidden flex-col bg-sidebar px-3 pb-2 transition-[width] duration-200 md:flex",
             wide ? "w-60" : "w-[72px]",
           )}
         >
@@ -263,7 +263,7 @@ export function EmployeeShell({ children }: { children: ReactNode }) {
         </aside>
         <header
           className={cn(
-            "fixed inset-x-0 top-0 z-20 flex h-14 items-center gap-2 border-b bg-card px-4 transition-[padding] duration-200 md:pr-6",
+            "fixed inset-x-0 top-0 z-20 flex h-14 items-center gap-2 bg-app/90 px-4 backdrop-blur transition-[padding] duration-200 md:pr-6",
             headerOffset,
           )}
         >

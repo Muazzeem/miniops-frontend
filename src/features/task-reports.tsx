@@ -189,7 +189,7 @@ function GroupToggle({
         <Button
           key={key}
           type="button"
-          variant={value === key ? "secondary" : "ghost"}
+          variant={value === key ? "selected" : "ghost"}
           onClick={() => onChange(key)}
           aria-pressed={value === key}
         >

@@ -31,10 +31,10 @@ function NavItem({
       aria-label={badge ? `${label}, ${badge} unread` : label}
       activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground" }}
       inactiveProps={{
-        className: "text-secondary-foreground hover:bg-secondary hover:text-foreground",
+        className: "text-secondary-foreground hover:bg-card/70 hover:text-foreground",
       }}
       className={cn(
-        "relative flex h-control items-center gap-2.5 rounded-md text-sm font-medium transition-colors",
+        "relative flex h-control items-center gap-2.5 rounded-lg text-sm font-medium transition-colors",
         compact ? "mx-auto w-10 justify-center" : "px-2",
       )}
     >

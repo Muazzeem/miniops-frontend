@@ -5,12 +5,13 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  /* Shape: 6px badges and menu rows, 8px controls, 12px cards and dialogs. */
+  /* Shape: 8px badges and menu rows, 10px controls, 20px cards, 28px (3xl) lead panels. */
   --radius-sm: 6px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 8px;
-  --radius-2xl: 12px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
+  --radius-3xl: 28px;
   /* Type: 13px body text in tables and forms, 22px page titles, 24px headline figures. */
   --text-sm: .8125rem;
   --text-sm--line-height: 1.25rem;
@@ -20,9 +21,9 @@
   --text-stat--line-height: 2rem;
   /* Height of buttons, inputs and filters: h-control, size-control (44px on touch screens). */
   --spacing-control: var(--control);
-  --font-sans: "Geist", ui-sans-serif, sans-serif;
-  --font-display: "Geist", ui-sans-serif, sans-serif;
-  --font-mono: "Geist", ui-sans-serif, sans-serif;
+  --font-sans: "Onest", ui-sans-serif, sans-serif;
+  --font-display: "Onest", ui-sans-serif, sans-serif;
+  --font-mono: "Onest", ui-sans-serif, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -71,6 +72,11 @@
   --color-avatar: var(--avatar);
   --color-avatar-foreground: var(--avatar-foreground);
   --color-app: var(--app);
+  --color-lead: var(--lead);
+  --color-lead-muted: var(--lead-muted);
+  --color-lead-cost: var(--lead-cost);
+  --color-lead-loss: var(--lead-loss);
+  --color-notice: var(--notice);
   --color-chart-1: var(--chart-revenue);
   --color-chart-2: var(--chart-cost);
   /* Cards are flat: a hairline border. Only menus and dialogs cast a shadow. */
@@ -81,34 +87,34 @@
 }
 
 :root {
-  --background: #f7f7fb;
-  --foreground: #171a2b;
+  --background: #ecebf4;
+  --foreground: #1a1533;
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
   --popover-foreground: var(--foreground);
-  --primary: #5240e8;
+  --primary: #5433eb;
   --primary-foreground: #ffffff;
-  --primary-dark: #3f2fc4;
+  --primary-dark: #4322d1;
   --primary-soft: #eeecfd;
-  --secondary: #eeeff5;
-  --secondary-foreground: #3e435a;
-  --muted: #ecedf4;
-  --muted-foreground: #5c6178;
+  --secondary: #efeef6;
+  --secondary-foreground: #423d5c;
+  --muted: #e9e8f2;
+  --muted-foreground: #5f5a78;
   --accent: #f3f2fd;
   --accent-foreground: #3f2fc4;
   --destructive: #b3261e;
   --destructive-foreground: oklch(.99 0 0);
-  --border: #e4e5ee;
-  --border-strong: #c9cbda;
+  --border: #e3e1ed;
+  --border-strong: #c8c4da;
   --input: #d5d7e3;
   --control: 2rem;
-  --ring: #5240e8;
-  --sidebar: oklch(1 0 0);
+  --ring: #5433eb;
+  --sidebar: var(--background);
   --sidebar-foreground: var(--foreground);
-  --sidebar-accent: #eeecfd;
-  --sidebar-accent-foreground: #3f2fc4;
-  --surface-subtle: #f7f7fb;
+  --sidebar-accent: var(--foreground);
+  --sidebar-accent-foreground: #ffffff;
+  --surface-subtle: #f7f6fb;
   --positive: #17663a;
   --positive-soft: #e6f6ea;
   --warning: #7a4b00;
@@ -117,7 +123,7 @@
   --info: #1257a8;
   --info-soft: #e5f1fe;
   --cost-soft: oklch(.97 .025 80);
-  --chart-revenue: #5240e8;
+  --chart-revenue: #5433eb;
   --chart-cost: #2a9bf0;
   --chart-profit: oklch(.55 .17 145);
   --chart-warning: oklch(.68 .16 72);
@@ -129,9 +135,15 @@
   --danger: var(--destructive);
   --danger-muted: var(--danger-soft);
   --info-muted: var(--primary-soft);
-  --avatar: var(--sidebar-accent);
+  --avatar: var(--primary-soft);
   --avatar-foreground: var(--primary-dark);
   --app: var(--background);
+  /* Lead panel: the one saturated surface on a page. */
+  --lead: #4527d6;
+  --lead-muted: #d5ccff;
+  --lead-cost: #8f7bff;
+  --lead-loss: #ffb08f;
+  --notice: #ffdcc9;
   --shadow-soft: 0 0 0 1px var(--border);
 }
 

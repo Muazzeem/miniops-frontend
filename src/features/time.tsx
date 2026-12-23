@@ -159,14 +159,14 @@ export function TimePage() {
         <div className="toolbar justify-between">
           <div className="flex flex-wrap gap-2">
             <Button
-              variant={view === "entries" ? "secondary" : "ghost"}
+              variant={view === "entries" ? "selected" : "ghost"}
               onClick={() => setView("entries")}
               aria-pressed={view === "entries"}
             >
               <List /> Entries
             </Button>
             <Button
-              variant={view === "people" ? "secondary" : "ghost"}
+              variant={view === "people" ? "selected" : "ghost"}
               onClick={() => setView("people")}
               aria-pressed={view === "people"}
             >

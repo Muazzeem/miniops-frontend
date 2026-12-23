@@ -283,7 +283,7 @@ export function Projects() {
               <div className="flex rounded-md border border-border p-0.5">
                 <Button
                   size="icon"
-                  variant={view === "grid" ? "secondary" : "ghost"}
+                  variant={view === "grid" ? "selected" : "ghost"}
                   onClick={() => setView("grid")}
                   aria-label="Grid view"
                 >
@@ -291,7 +291,7 @@ export function Projects() {
                 </Button>
                 <Button
                   size="icon"
-                  variant={view === "list" ? "secondary" : "ghost"}
+                  variant={view === "list" ? "selected" : "ghost"}
                   onClick={() => setView("list")}
                   aria-label="List view"
                 >

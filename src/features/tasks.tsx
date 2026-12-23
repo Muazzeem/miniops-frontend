@@ -70,6 +70,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  TaskDueDate,
+  TaskPriority as TaskPriorityPill,
+  TaskStatus as TaskStatusPill,
+} from "@/components/miniops/inline-edit";
 import { MobileCard, MobileField, PageHeader, Status } from "@/components/miniops/core";
 import { Section } from "@/components/miniops/forms";
 import { RichText, RichTextEditor } from "@/components/miniops/rich-text";
@@ -109,19 +114,27 @@ function byUrgency(a: TaskItem, b: TaskItem) {
 }
 
 function DueDate({ task, className }: { task: TaskItem; className?: string }) {
-  if (!task.dueDate) return <span className="text-muted-foreground">—</span>;
   return (
-    <span className={cn(task.isOverdue && "font-medium text-destructive", className)}>
-      {formatDisplayDate(task.dueDate)}
-      {task.isOverdue && " · Overdue"}
-    </span>
+    <TaskDueDate task={task}>
+      {task.dueDate ? (
+        <span className={cn(task.isOverdue && "font-medium text-destructive", className)}>
+          {formatDisplayDate(task.dueDate)}
+          {task.isOverdue && " · Overdue"}
+        </span>
+      ) : (
+        <span className="text-muted-foreground">—</span>
+      )}
+    </TaskDueDate>
   );
 }
 
 export function Tasks() {
   const { taskList, tasksState, projects, members, can, authStatus } = useMiniOps();
   const canEdit = can("tasks", "edit");
-  const [view, setView] = useListState<"list" | "board" | "calendar" | "report">("Tasks.view", "list");
+  const [view, setView] = useListState<"list" | "board" | "calendar" | "report">(
+    "Tasks.view",
+    "list",
+  );
   const [q, setQ] = useListState("Tasks.q", "");
   const [project, setProject] = useListState("Tasks.project", "");
   const [assignee, setAssignee] = useListState("Tasks.assignee", "");
@@ -148,11 +161,7 @@ export function Tasks() {
             : assigneeIds(t).includes(Number(assignee))),
       )
       .filter((t) =>
-        status === "all"
-          ? true
-          : status === OVERDUE
-            ? t.isOverdue
-            : t.status === status,
+        status === "all" ? true : status === OVERDUE ? t.isOverdue : t.status === status,
       )
       .filter((t) => !tag || t.tags.includes(tag))
       .filter((t) => priority === "all" || t.priority === priority)
@@ -222,7 +231,7 @@ export function Tasks() {
             ).map(([key, label, icon]) => (
               <Button
                 key={key}
-                variant={view === key ? "secondary" : "ghost"}
+                variant={view === key ? "selected" : "ghost"}
                 onClick={() => setView(key)}
                 aria-pressed={view === key}
               >
@@ -511,10 +520,10 @@ export function TaskTable({
                 <DueDate task={task} />
               </MobileField>
               <MobileField label="Priority">
-                <Status>{task.priority}</Status>
+                <TaskPriorityPill task={task} />
               </MobileField>
               <MobileField label="Status">
-                <Status>{task.status}</Status>
+                <TaskStatusPill task={task} />
               </MobileField>
             </dl>
           </MobileCard>
@@ -526,7 +535,10 @@ export function TaskTable({
 
 function TaskDesktopTable({ rows, showProject }: { rows: TaskItem[]; showProject: boolean }) {
   const { taskList } = useMiniOps();
-  const [expanded, setExpanded] = useListState<Set<string>>("TaskDesktopTable.expanded", () => new Set());
+  const [expanded, setExpanded] = useListState<Set<string>>(
+    "TaskDesktopTable.expanded",
+    () => new Set(),
+  );
   const toggle = (slug: string) =>
     setExpanded((cur) => {
       const next = new Set(cur);
@@ -537,7 +549,10 @@ function TaskDesktopTable({ rows, showProject }: { rows: TaskItem[]; showProject
   const subtasksOf = (t: TaskItem) =>
     t.subtasks.flatMap((s) => taskList.find((x) => x.slug === s.slug) ?? []);
 
-  const [dueDateOrder, setDueDateOrder] = useListState<DueDateOrder>("TaskDesktopTable.dueDateOrder", "ascending");
+  const [dueDateOrder, setDueDateOrder] = useListState<DueDateOrder>(
+    "TaskDesktopTable.dueDateOrder",
+    "ascending",
+  );
   const sortedRows = sortByDueDate(rows, dueDateOrder);
 
   function toggleDueDateOrder() {
@@ -591,13 +606,13 @@ function TaskDesktopTable({ rows, showProject }: { rows: TaskItem[]; showProject
         <Assignees task={t} />
       </TableCell>
       <TableCell>
-        <Status>{t.priority}</Status>
+        <TaskPriorityPill task={t} />
       </TableCell>
       <TableCell className="whitespace-nowrap">
         <DueDate task={t} />
       </TableCell>
       <TableCell>
-        <Status>{t.status}</Status>
+        <TaskStatusPill task={t} />
       </TableCell>
       <TableCell className="text-right">
         <TaskRowActions task={t} />
@@ -710,7 +725,7 @@ function TaskBoard({ rows, canEdit }: { rows: TaskItem[]; canEdit: boolean }) {
                       ` · ${t.subtasks.filter((s) => s.status === "Done").length}/${t.subtasks.length} sub-tasks done`}
                   </p>
                   <div className="mt-3 flex items-center justify-between text-xs">
-                    <Status>{t.priority}</Status>
+                    <TaskPriorityPill task={t} />
                     <DueDate task={t} />
                   </div>
                 </div>
@@ -865,7 +880,7 @@ function EmptyTasks({ canEdit }: { canEdit: boolean }) {
 }
 
 export function TaskDetail({ slug }: { slug: string }) {
-  const { taskList, tasksState, can, authStatus, saveTask } = useMiniOps();
+  const { taskList, tasksState, can, authStatus } = useMiniOps();
   const canEdit = can("tasks", "edit");
   const task = taskList.find((t) => t.slug === slug);
 
@@ -893,16 +908,6 @@ export function TaskDetail({ slug }: { slug: string }) {
       </div>
     );
 
-  async function changeStatus(status: string) {
-    if (!task || status === task.status) return;
-    try {
-      await saveTask({ ...toInput(task), status: status as TaskStatus }, task.slug);
-      toast.success(`Marked as ${status}`);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Couldn't update the task.");
-    }
-  }
-
   return (
     <>
       <PageHeader
@@ -927,25 +932,10 @@ export function TaskDetail({ slug }: { slug: string }) {
         <Section title="Details">
           <dl className="divide-y text-sm">
             <Detail label="Status">
-              {task.canEdit && !task.subtasks.length ? (
-                <Select value={task.status} onValueChange={(v) => void changeStatus(v)}>
-                  <SelectTrigger className="h-8 w-36" aria-label="Change status">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {TASK_STATUSES.map((s) => (
-                      <SelectItem key={s} value={s}>
-                        {s}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              ) : (
-                <Status>{task.status}</Status>
-              )}
+              <TaskStatusPill task={task} />
             </Detail>
             <Detail label="Priority">
-              <Status>{task.priority}</Status>
+              <TaskPriorityPill task={task} />
             </Detail>
             <Detail label="Due date">
               <DueDate task={task} />

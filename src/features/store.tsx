@@ -136,6 +136,7 @@ export type TaskItem = {
   canEdit: boolean;
   canDelete: boolean;
 };
+export type TaskPatch = Partial<Pick<TaskItem, "status" | "priority" | "dueDate">>;
 export type Subtask = {
   slug: string;
   title: string;
@@ -342,6 +343,8 @@ type Store = WorkspaceData & {
   uploadTaskImage: (image: File) => Promise<string>;
   deleteTask: (slug: string) => Promise<void>;
   moveTask: (slug: string, status: TaskStatus) => Promise<void>;
+  /** Change single fields in place; shown at once and rolled back if the save fails. */
+  patchTask: (slug: string, change: TaskPatch) => Promise<void>;
   rescheduleTask: (slug: string, dueDate: string) => Promise<void>;
   notificationList: AppNotification[];
   readNotification: (id: string) => void;
@@ -1395,24 +1398,30 @@ export function MiniOpsProvider({ children }: { children: ReactNode }) {
     );
     void queryClient.invalidateQueries({ queryKey: ["time", apiWid] });
   }
-  /** Board drag-and-drop: show the new status immediately, roll back if the save fails. */
-  async function moveTask(slug: string, status: TaskStatus) {
+  async function patchTask(slug: string, change: TaskPatch) {
     if (apiWid === null) throw notSignedIn();
     const key = ["tasks", apiWid];
-    const before = queryClient.getQueryData<ApiTask[]>(key);
-    queryClient.setQueryData<ApiTask[]>(key, (l) =>
-      l?.map((t) => (t.slug === slug ? { ...t, status } : t)),
-    );
+    const { dueDate, ...rest } = change;
+    const input = { ...rest, ...(dueDate !== undefined && { due_date: dueDate }) };
+    // A refetch already on its way would put the old value back.
+    await queryClient.cancelQueries({ queryKey: key, exact: true });
+    const before = queryClient.getQueryData<ApiTask[]>(key)?.find((t) => t.slug === slug);
+    const replace = (task: (t: ApiTask) => ApiTask) =>
+      queryClient.setQueryData<ApiTask[]>(key, (l) =>
+        l?.map((t) => (t.slug === slug ? task(t) : t)),
+      );
+    replace((t) => ({ ...t, ...input }));
     try {
-      const saved = await tasksApi.update(apiWid, slug, { status });
-      queryClient.setQueryData<ApiTask[]>(key, (l) => l?.map((t) => (t.slug === slug ? saved : t)));
+      const saved = await tasksApi.update(apiWid, slug, input);
+      replace(() => saved);
       // The shared task's status follows its sub-tasks.
       if (saved.parent) void queryClient.invalidateQueries({ queryKey: key });
     } catch (e) {
-      queryClient.setQueryData(key, before);
+      if (before) replace(() => before);
       throw e;
     }
   }
+  const moveTask = (slug: string, status: TaskStatus) => patchTask(slug, { status });
   /** Change one task's due date, e.g. one person's part of a shared task. */
   async function rescheduleTask(slug: string, dueDate: string) {
     if (apiWid === null) throw notSignedIn();
@@ -1531,6 +1540,7 @@ export function MiniOpsProvider({ children }: { children: ReactNode }) {
         uploadTaskImage,
         deleteTask,
         moveTask,
+        patchTask,
         rescheduleTask,
         clientList,
         clientsState,

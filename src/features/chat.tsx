@@ -184,7 +184,7 @@ function fileSize(bytes: number) {
  */
 export function ChatPage({
   initial,
-  className = "-m-4 md:-m-6",
+  className = "-m-4 md:-mx-6 md:-mb-8",
 }: {
   initial?: string | undefined;
   /** Negative margins that cancel the surrounding page padding. */
