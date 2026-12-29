@@ -109,7 +109,7 @@ export function NotificationCenter() {
         className="w-[calc(100vw-16px)] overflow-hidden rounded-3xl border-0 p-0 shadow-modal sm:w-[400px]"
       >
         <div className="flex items-center justify-between px-5 pb-2 pt-4">
-          <h2 className="text-xl font-bold tracking-tight">Notifications</h2>
+          <h2 className="text-xl font-semibold tracking-tight">Notifications</h2>
           <button
             onClick={markRead}
             disabled={!notifications}
@@ -180,7 +180,7 @@ export function NotificationCenter() {
               <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-secondary">
                 <Check className="size-5" />
               </span>
-              <p className="mt-3 text-lg font-bold">You're all caught up</p>
+              <p className="mt-3 text-lg font-semibold">You're all caught up</p>
               <p className="text-xs text-muted-foreground">New activity will appear here.</p>
             </div>
           )}

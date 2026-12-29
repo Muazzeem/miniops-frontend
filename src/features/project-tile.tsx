@@ -146,7 +146,7 @@ export function ProjectTile({
           <ProjectStatusEdit project={p} />
         </span>
       </div>
-      <h3 className="mt-3 line-clamp-2 text-xl font-bold leading-tight">
+      <h3 className="mt-3 line-clamp-2 text-xl font-semibold leading-tight">
         <Link
           to="/projects/$projectSlug"
           params={{ projectSlug: p.id }}

@@ -43,7 +43,7 @@ const DialogContent = React.forwardRef<
       className={cn(
         "fixed z-50 bg-card shadow-modal duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out",
         side === "right"
-          ? "side-panel inset-y-0 right-0 w-full sm:w-[min(calc(100%-3rem),max(40rem,56vw))] sm:max-w-5xl sm:rounded-l-3xl data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right"
+          ? "side-panel inset-y-0 right-0 w-full sm:w-[min(calc(100%-3rem),max(30rem,35vw))] sm:max-w-none sm:rounded-l-3xl data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right"
           : "left-[50%] top-[50%] grid w-[calc(100%-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-5 rounded-3xl p-6 data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
         className,
       )}
@@ -89,7 +89,7 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("pr-10 text-2xl font-bold leading-tight tracking-tight", className)}
+    className={cn("pr-10 text-2xl font-semibold leading-tight tracking-tight", className)}
     {...props}
   />
 ));

@@ -293,7 +293,7 @@ function ClientMark({ name }: { name: string }) {
   return (
     <span
       aria-hidden="true"
-      className="grid size-11 shrink-0 place-items-center rounded-2xl text-lg font-extrabold bg-secondary"
+      className="grid size-11 shrink-0 place-items-center rounded-2xl text-lg font-semibold bg-secondary"
     >
       {name.charAt(0).toUpperCase()}
     </span>
@@ -450,7 +450,7 @@ function EmptyClients({ canEdit }: { canEdit: boolean }) {
       <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
         <Building2 className="size-7" />
       </span>
-      <h2 className="mt-5 text-2xl font-bold tracking-tight">No clients yet</h2>
+      <h2 className="mt-5 text-2xl font-semibold tracking-tight">No clients yet</h2>
       <p className="mx-auto mt-2 max-w-md text-base text-muted-foreground">
         Add a client, or create a project with a new client name and it will appear here.
       </p>
@@ -490,7 +490,7 @@ export function ClientDetail({ slug }: { slug: string }) {
   if (!c)
     return (
       <div className="rounded-3xl bg-card p-12 text-center">
-        <h1 className="text-2xl font-bold tracking-tight">Client not found</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Client not found</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           It may have been deleted, or it belongs to another workspace.
         </p>
@@ -522,7 +522,7 @@ export function ClientDetail({ slug }: { slug: string }) {
       <div className="mb-4 grid gap-4 xl:grid-cols-12">
         <section className="flex min-w-0 flex-col gap-5 rounded-3xl bg-primary-soft p-6 xl:col-span-4">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xl font-bold tracking-tight">Contact</h2>
+            <h2 className="text-xl font-semibold tracking-tight">Contact</h2>
             <ClientStatusEdit client={c} />
           </div>
           <dl className="mt-auto space-y-4">
@@ -572,7 +572,7 @@ export function ClientDetail({ slug }: { slug: string }) {
         {showMoney && (
           <section className="rounded-3xl bg-card p-6">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-xl font-bold tracking-tight">Profitability</h2>
+              <h2 className="text-xl font-semibold tracking-tight">Profitability</h2>
               <Status>{c.health}</Status>
             </div>
             <p className="mt-3 text-lg font-medium">{insight}</p>
@@ -586,7 +586,7 @@ export function ClientDetail({ slug }: { slug: string }) {
       </div>
       <section aria-label="Projects">
         <div className="mb-3 mt-6 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-2xl font-bold tracking-tight">Projects</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Projects</h2>
           {canAddProject && (
             <ProjectFormDialog client={c.slug}>
               <Button size="sm">

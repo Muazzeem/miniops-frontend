@@ -587,7 +587,7 @@ function EmptyState({ canEdit }: { canEdit: boolean }) {
       <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
         <FolderKanban className="size-7" />
       </span>
-      <h2 className="mt-5 text-2xl font-bold tracking-tight">No projects yet</h2>
+      <h2 className="mt-5 text-2xl font-semibold tracking-tight">No projects yet</h2>
       <p className="mx-auto mt-2 max-w-md text-base text-muted-foreground">
         Add your first project to start tracking budget burn, profit and margin.
       </p>
@@ -637,7 +637,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
   if (!p)
     return (
       <div className="rounded-3xl bg-card p-12 text-center">
-        <h1 className="text-2xl font-bold tracking-tight">Project not found</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Project not found</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           It may have been deleted, or it belongs to another workspace.
         </p>
@@ -712,7 +712,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
               {showMoney && (
                 <section className="rounded-3xl bg-card p-6">
                   <div className="flex items-center justify-between gap-3">
-                    <h2 className="text-xl font-bold tracking-tight">Profitability</h2>
+                    <h2 className="text-xl font-semibold tracking-tight">Profitability</h2>
                     <Status>{p.health}</Status>
                   </div>
                   <p className="mt-3 text-lg font-medium">{insight}</p>
@@ -964,7 +964,9 @@ export function NoAccess({ what }: { what: string }) {
       <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
         <Lock className="size-7" />
       </span>
-      <h2 className="mt-5 text-2xl font-bold tracking-tight">You don't have access to {what}</h2>
+      <h2 className="mt-5 text-2xl font-semibold tracking-tight">
+        You don't have access to {what}
+      </h2>
       <p className="mx-auto mt-2 max-w-md text-base text-muted-foreground">
         Ask a workspace owner or admin to change your permissions on the Team page.
       </p>
@@ -978,7 +980,7 @@ export function SignInPrompt({ what = "projects" }: { what?: string }) {
       <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
         <LogIn className="size-7" />
       </span>
-      <h2 className="mt-5 text-2xl font-bold tracking-tight">Sign in to see your {what}</h2>
+      <h2 className="mt-5 text-2xl font-semibold tracking-tight">Sign in to see your {what}</h2>
       <p className="mx-auto mb-6 mt-2 max-w-md text-base text-muted-foreground">
         Your {what} are saved to your workspace, so you need to be signed in to view and manage
         them.

@@ -88,7 +88,7 @@ export function TeamPage() {
               <span className="flex w-full items-start gap-3">
                 <Avatar initials={initialsOf(p.name)} photo={p.avatarUrl} size="md" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-lg font-bold leading-tight">
+                  <span className="block truncate text-lg font-semibold leading-tight">
                     {p.name}
                     {p.isMe && <span className="font-medium text-muted-foreground"> (you)</span>}
                   </span>
@@ -115,7 +115,7 @@ export function TeamPage() {
               </SheetHeader>
               <div className="mt-2 flex flex-col items-center text-center">
                 <Avatar initials={initialsOf(open.name)} photo={open.avatarUrl} size="lg" />
-                <h2 className="mt-4 text-2xl font-bold tracking-tight">{open.name}</h2>
+                <h2 className="mt-4 text-2xl font-semibold tracking-tight">{open.name}</h2>
                 <p className="text-sm text-muted-foreground">{open.title || "No job title"}</p>
                 <div className="mt-3">
                   <StatusBadge status={open.role} />

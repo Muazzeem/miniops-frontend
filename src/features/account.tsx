@@ -789,7 +789,7 @@ function BillingPanel() {
           </span>
           <span>
             <small className="text-sm text-muted-foreground">Current plan</small>
-            <b className="block text-2xl font-extrabold tracking-tight">Growth · Monthly</b>
+            <b className="block text-2xl font-semibold tracking-tight">Growth · Monthly</b>
           </span>
         </span>
         <Status className="bg-card">Active</Status>
@@ -804,7 +804,7 @@ function BillingPanel() {
             key={p[0]}
           >
             <div className="flex flex-wrap items-center justify-between gap-1">
-              <h3 className="text-xl font-bold">{p[0]}</h3>
+              <h3 className="text-xl font-semibold">{p[0]}</h3>
               {i === 1 && <Status>Current</Status>}
             </div>
             <p className="mt-4">
