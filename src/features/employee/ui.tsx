@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ActivityIcon,
@@ -1105,8 +1105,12 @@ function TaskForm() {
   });
   const [errs, setErrs] = useState<{ title?: string }>({});
   const [saving, setSaving] = useState(false);
+  // Fill the form only when it opens. Lists refresh in the background while it's open, and that
+  // must not reset what's been typed.
+  const projectSet = useRef(false);
   useEffect(() => {
     setErrs({});
+    projectSet.current = !!editingTask;
     if (!taskFormOpen) return;
     setDraft(
       editingTask
@@ -1123,7 +1127,7 @@ function TaskForm() {
         : {
             title: "",
             description: "",
-            project: myProjects[0]?.id ?? "",
+            project: "",
             assignee: String(me.userId),
             tags: [],
             priority: "Medium",
@@ -1131,7 +1135,14 @@ function TaskForm() {
             dueDate: todayIso(),
           },
     );
-  }, [taskFormOpen, editingTask, myProjects, me.userId]);
+  }, [taskFormOpen, editingTask, me.userId]);
+  // New tasks start in your first project, which may load after the form opens.
+  const defaultProject = myProjects[0]?.id;
+  useEffect(() => {
+    if (!taskFormOpen || projectSet.current || !defaultProject) return;
+    projectSet.current = true;
+    setDraft((d) => ({ ...d, project: defaultProject }));
+  }, [taskFormOpen, editingTask, defaultProject]);
   const submit = async () => {
     if (!draft.title.trim()) {
       setErrs({ title: "Add a task title." });
@@ -1179,8 +1190,9 @@ function TaskForm() {
               </span>
             )}
           </Field>
-          <Field label="Description">
+          <Field label="Description" group>
             <RichTextEditor
+              label="Description"
               value={draft.description}
               onChange={(html) => setDraft((d) => ({ ...d, description: html }))}
               placeholder="Details, links or acceptance criteria"
@@ -1191,7 +1203,10 @@ function TaskForm() {
             <Field label="Project">
               <Select
                 value={draft.project || NO_PROJECT}
-                onValueChange={(v) => setDraft({ ...draft, project: v === NO_PROJECT ? "" : v })}
+                onValueChange={(v) => {
+                  projectSet.current = true;
+                  setDraft({ ...draft, project: v === NO_PROJECT ? "" : v });
+                }}
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -1248,8 +1263,9 @@ function TaskForm() {
               </Select>
             </Field>
           </div>
-          <Field label="Tags">
+          <Field label="Tags" group>
             <TagInput
+              label="Tags"
               value={draft.tags}
               onChange={(tags) => setDraft((d) => ({ ...d, tags }))}
               suggestions={tagSuggestions}
@@ -1503,16 +1519,24 @@ export function Field({
   label,
   children,
   className,
+  group = false,
 }: {
   label: string;
   children: ReactNode;
   className?: string;
+  /**
+   * For controls that contain their own buttons, like the rich-text editor and the tag
+   * input. A `<label>` passes clicks on to the first button inside it, which takes focus away from
+   * the text or removes a tag.
+   */
+  group?: boolean;
 }) {
+  const Wrapper = group ? "div" : "label";
   return (
-    <label className={cn("flex min-w-0 flex-col gap-1.5 text-sm font-medium", className)}>
+    <Wrapper className={cn("flex min-w-0 flex-col gap-1.5 text-sm font-medium", className)}>
       {label}
       {children}
-    </label>
+    </Wrapper>
   );
 }
 

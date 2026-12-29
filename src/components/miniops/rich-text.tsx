@@ -73,15 +73,20 @@ export function RichText({
  * Description editor: headings, bold/italic and friends, lists and checklists, links and images.
  * `value`/`onChange` are HTML ("" when empty). Images are uploaded with `onUploadImage`, which
  * returns the URL to embed; they can also be pasted or dropped in.
+ *
+ * Don't wrap it in a `<label>`: the browser would hand every click in the text to the first
+ * toolbar button. Pass `label` to name it for screen readers instead.
  */
 export function RichTextEditor({
   id,
+  label,
   value,
   onChange,
   placeholder,
   onUploadImage,
 }: {
   id?: string;
+  label?: string;
   value: string;
   onChange: (html: string) => void;
   placeholder?: string;
@@ -130,6 +135,7 @@ export function RichTextEditor({
     editorProps: {
       attributes: {
         ...(id ? { id } : {}),
+        ...(label ? { "aria-label": label } : {}),
         class: "rich-text min-h-32 px-3 py-2.5 focus:outline-none",
       },
       handlePaste: (view, event) => {

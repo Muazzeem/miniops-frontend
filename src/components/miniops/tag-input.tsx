@@ -30,12 +30,15 @@ export function TagList({ tags, className }: { tags: string[]; className?: strin
 /** Type a tag and press Enter or comma to add it; `suggestions` are tags already in use. */
 export function TagInput({
   id,
+  label,
   value,
   onChange,
   suggestions = [],
   placeholder = "Add a tag…",
 }: {
   id?: string;
+  /** Names the input for screen readers when no `<label htmlFor>` points at it. */
+  label?: string;
   value: string[];
   onChange: (tags: string[]) => void;
   suggestions?: string[];
@@ -87,6 +90,7 @@ export function TagInput({
         ))}
         <input
           id={id}
+          aria-label={label}
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={onKeyDown}
