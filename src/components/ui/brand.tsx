@@ -9,7 +9,7 @@ export function Brand({ compact = false, className }: { compact?: boolean; class
         alt={compact ? "MiniOps" : ""}
         className="size-9 shrink-0 rounded-xl"
       />
-      {!compact && <span className="text-2xl font-extrabold tracking-tight">MiniOps</span>}
+      {!compact && <span className="text-2xl font-semibold tracking-tight">MiniOps</span>}
     </span>
   );
 }

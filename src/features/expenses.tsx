@@ -882,14 +882,14 @@ function SubscriptionsTab({ canEdit }: { canEdit: boolean }) {
               )}
             >
               <span className="flex w-full items-start justify-between gap-2">
-                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-lg font-extrabold">
+                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-lg font-semibold">
                   {s.name.charAt(0).toUpperCase()}
                 </span>
                 {(!active || soon) && (
                   <Status className="text-foreground">{active ? "Due soon" : s.status}</Status>
                 )}
               </span>
-              <b className="mt-3 block w-full truncate text-lg font-bold">{s.name}</b>
+              <b className="mt-3 block w-full truncate text-lg font-semibold">{s.name}</b>
               <span className="block w-full text-sm text-muted-foreground">
                 {!active
                   ? s.vendor || s.category
@@ -1572,7 +1572,7 @@ function Empty({
       <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary [&_svg]:size-7">
         {icon}
       </span>
-      <h2 className="mt-5 text-2xl font-bold tracking-tight">{title}</h2>
+      <h2 className="mt-5 text-2xl font-semibold tracking-tight">{title}</h2>
       <p className="mx-auto mt-2 max-w-md text-base text-muted-foreground">{text}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>

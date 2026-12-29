@@ -763,7 +763,7 @@ function TaskBoard({ rows, canEdit }: { rows: TaskItem[]; canEdit: boolean }) {
             onDragLeave={() => setOver((s) => (s === status ? null : s))}
             onDrop={(e) => void drop(e, status)}
           >
-            <h2 className="mb-3 flex items-center justify-between px-2 pt-1 text-lg font-bold">
+            <h2 className="mb-3 flex items-center justify-between px-2 pt-1 text-lg font-semibold">
               {status}
               <span className="text-3xl figure leading-none">{column.length}</span>
             </h2>
@@ -843,7 +843,7 @@ function TaskCalendar({ rows }: { rows: TaskItem[] }) {
   return (
     <div className="overflow-hidden rounded-3xl bg-card p-4 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
-        <b className="text-2xl font-bold tracking-tight">
+        <b className="text-2xl font-semibold tracking-tight">
           {month.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
         </b>
         <div className="flex items-center gap-2">
@@ -939,7 +939,7 @@ function EmptyTasks({ canEdit }: { canEdit: boolean }) {
       <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
         <ClipboardList className="size-7" />
       </span>
-      <h2 className="mt-5 text-2xl font-bold tracking-tight">No tasks yet</h2>
+      <h2 className="mt-5 text-2xl font-semibold tracking-tight">No tasks yet</h2>
       <p className="mx-auto mt-2 max-w-md text-base text-muted-foreground">
         Add a task, assign it to someone, and give it a due date to keep work moving.
       </p>
@@ -973,7 +973,7 @@ export function TaskDetail({ slug }: { slug: string }) {
   if (!task)
     return (
       <div className="rounded-3xl bg-card p-12 text-center">
-        <h1 className="text-2xl font-bold tracking-tight">Task not found</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Task not found</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           It may have been deleted, or it belongs to another workspace.
         </p>

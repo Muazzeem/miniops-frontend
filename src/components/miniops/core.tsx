@@ -128,7 +128,7 @@ function WorkspacePicker({ compact = false }: { compact?: boolean }) {
             )}
             title="Switch workspace"
           >
-            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white text-sm font-bold text-sidebar">
+            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white text-sm font-semibold text-sidebar">
               {activeWorkspace.name.charAt(0)}
             </span>
             {!compact && (

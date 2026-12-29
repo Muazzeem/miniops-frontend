@@ -144,7 +144,7 @@ function WorkspaceSwitcher() {
     .toUpperCase();
   const badge = (
     <span className="flex w-full items-center gap-2.5 rounded-2xl bg-white/10 p-2 text-left text-white">
-      <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white text-sm font-bold text-sidebar">
+      <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white text-sm font-semibold text-sidebar">
         {initials}
       </span>
       <span className="min-w-0 flex-1">
@@ -408,7 +408,7 @@ function NotificationMenu() {
         className="w-[min(380px,calc(100vw-1.5rem))] rounded-3xl border-0 p-0"
       >
         <div className="flex items-center justify-between px-5 pt-4">
-          <h2 className="text-xl font-bold tracking-tight">Notifications</h2>
+          <h2 className="text-xl font-semibold tracking-tight">Notifications</h2>
           {unread > 0 && (
             <button
               onClick={markAllNotifications}
@@ -663,7 +663,7 @@ export function EmptyState({
       <span className="mb-4 grid size-14 place-items-center rounded-3xl bg-secondary">
         <Icon className="size-6" />
       </span>
-      <h3 className="text-xl font-bold tracking-tight">{title}</h3>
+      <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
       <p className="mt-1.5 max-w-md text-base text-muted-foreground">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>

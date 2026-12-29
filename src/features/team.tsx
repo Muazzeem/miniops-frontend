@@ -289,7 +289,7 @@ function MemberCard({
       <div className="flex items-start gap-3">
         <Avatar member={m} className={"size-14 text-lg"} />
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-lg font-bold leading-tight">
+          <h3 className="truncate text-lg font-semibold leading-tight">
             <Link
               to="/team/$memberSlug"
               params={{ memberSlug: m.slug }}
@@ -827,7 +827,7 @@ export function MemberDetail({ slug }: { slug: string }) {
   if (!member)
     return (
       <div className="rounded-3xl bg-card p-12 text-center">
-        <h1 className="text-2xl font-bold tracking-tight">Member not found</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Member not found</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           They may have left or been removed from this workspace.
         </p>
@@ -855,7 +855,7 @@ export function MemberDetail({ slug }: { slug: string }) {
             <div className="flex items-center gap-4">
               <Avatar member={member} className={"size-16 text-xl"} />
               <div className="min-w-0">
-                <h2 className="truncate text-xl font-bold">{member.name}</h2>
+                <h2 className="truncate text-xl font-semibold">{member.name}</h2>
                 <p className="text-muted-foreground">{ROLE_INFO[targetRole].label}</p>
               </div>
             </div>

@@ -369,7 +369,7 @@ export function NotificationFeed({
           <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
             <Bell className="size-7" />
           </span>
-          <p className="mt-5 text-2xl font-bold tracking-tight">
+          <p className="mt-5 text-2xl font-semibold tracking-tight">
             {filter === "all" ? "No notifications yet" : "Nothing here"}
           </p>
           <p className="mt-2 text-base text-muted-foreground">

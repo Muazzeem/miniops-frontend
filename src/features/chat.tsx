@@ -258,7 +258,7 @@ export function ChatPage({
           )}
         >
           <div className="flex items-center justify-between gap-2 px-5 pb-4 pt-6">
-            <h1 className="text-4xl font-extrabold leading-none tracking-tight">Chat</h1>
+            <h1 className="text-4xl font-medium leading-none tracking-tight">Chat</h1>
             <div className="flex gap-1.5">
               <Button
                 size="icon"
@@ -367,7 +367,7 @@ export function ChatPage({
               <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
                 <MessageSquarePlus className="size-7" />
               </span>
-              <p className="mt-5 text-2xl font-bold tracking-tight">Your messages open here</p>
+              <p className="mt-5 text-2xl font-semibold tracking-tight">Your messages open here</p>
               <p className="mt-2 text-base text-muted-foreground">
                 Pick a conversation or start a new one.
               </p>
@@ -418,7 +418,7 @@ function EmptyPanel({
       <span className="grid size-16 place-items-center rounded-3xl bg-secondary">
         <Users className="size-7" />
       </span>
-      <p className="mt-5 text-2xl font-bold tracking-tight">{title}</p>
+      <p className="mt-5 text-2xl font-semibold tracking-tight">{title}</p>
       <p className="mt-2 max-w-md text-base text-muted-foreground">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -612,7 +612,7 @@ function Thread({
         </Button>
         <ConversationAvatar convo={convo} {...(me ? { me } : {})} />
         <div className="min-w-0 flex-1">
-          <b className="block truncate text-lg font-bold leading-tight">{convo.name}</b>
+          <b className="block truncate text-lg font-semibold leading-tight">{convo.name}</b>
           <small className="block truncate text-xs text-muted-foreground">{subtitle}</small>
         </div>
         {convo.can_manage && (

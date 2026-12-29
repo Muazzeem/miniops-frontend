@@ -129,7 +129,7 @@ export function TimePage() {
           <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-secondary">
             <Clock3 className="size-7" />
           </span>
-          <h2 className="mt-5 text-2xl font-bold tracking-tight">No time logged yet</h2>
+          <h2 className="mt-5 text-2xl font-semibold tracking-tight">No time logged yet</h2>
           <p className="mx-auto mt-2 max-w-md text-base text-muted-foreground">
             Log hours against projects and tasks to see where effort — and cost — goes.
           </p>
@@ -296,10 +296,13 @@ export function EntriesTable({
             {days.map(([date, entries]) => (
               <Fragment key={date}>
                 <TableRow className="border-0 bg-surface-subtle">
-                  <TableCell colSpan={showProject ? 3 : 2} className="py-2.5 text-base font-bold">
+                  <TableCell
+                    colSpan={showProject ? 3 : 2}
+                    className="py-2.5 text-base font-semibold"
+                  >
                     {formatDisplayDate(date)}
                   </TableCell>
-                  <TableCell className="num py-2.5 text-base font-bold">
+                  <TableCell className="num py-2.5 text-base font-semibold">
                     {fmtHours(sumHours(entries))}
                   </TableCell>
                   <TableCell colSpan={showMoney ? 3 : 2} />
@@ -375,7 +378,7 @@ export function EntriesTable({
       <div className="mobile-list space-y-5">
         {days.map(([date, entries]) => (
           <div key={date}>
-            <div className="mb-2 flex justify-between px-2 text-base font-bold">
+            <div className="mb-2 flex justify-between px-2 text-base font-semibold">
               <span>{formatDisplayDate(date)}</span>
               <span>{fmtHours(sumHours(entries))}</span>
             </div>

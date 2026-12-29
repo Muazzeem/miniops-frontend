@@ -97,7 +97,7 @@ export function Landing() {
         <section className="overflow-hidden px-3">
           <div className="mx-auto grid max-w-[1500px] items-center gap-12 rounded-3xl bg-primary-soft px-6 py-14 lg:grid-cols-[minmax(0,.82fr)_minmax(560px,1.18fr)] lg:px-14 lg:py-20">
             <div className="min-w-0">
-              <h1 className="max-w-2xl text-5xl font-extrabold leading-none tracking-tight sm:text-6xl xl:text-7xl">
+              <h1 className="max-w-2xl text-5xl font-medium leading-none tracking-tight sm:text-6xl xl:text-7xl">
                 Run your agency's day in one simple workspace.
               </h1>
               <p className="mt-6 max-w-xl text-xl text-muted-foreground">
@@ -138,7 +138,7 @@ export function Landing() {
               ["Improve", "Decisions, margins, and the leaks holding growth back."],
             ].map((x) => (
               <div className="rounded-3xl bg-card p-7" key={x[0]}>
-                <h3 className="text-4xl font-extrabold tracking-tight">{x[0]}</h3>
+                <h3 className="text-4xl font-medium tracking-tight">{x[0]}</h3>
                 <p className="mt-16 max-w-xs text-lg font-medium leading-snug">{x[1]}</p>
               </div>
             ))}
@@ -161,7 +161,7 @@ export function Landing() {
                   <span className="grid size-12 place-items-center rounded-2xl bg-secondary">
                     <Check className="size-6" />
                   </span>
-                  <h3 className="mt-8 text-2xl font-bold tracking-tight">{x[0]}</h3>
+                  <h3 className="mt-8 text-2xl font-semibold tracking-tight">{x[0]}</h3>
                   <p className="mt-2 max-w-md text-lg text-muted-foreground">{x[1]}</p>
                 </div>
               ))}
@@ -186,7 +186,7 @@ export function Landing() {
                 "Marketing teams",
                 "Software consultancies",
               ].map((x) => (
-                <p className="py-6 text-2xl font-bold tracking-tight" key={x}>
+                <p className="py-6 text-2xl font-semibold tracking-tight" key={x}>
                   {x}
                 </p>
               ))}
@@ -210,7 +210,7 @@ export function Landing() {
                   key={p[0]}
                 >
                   <div className="flex items-center justify-between">
-                    <h3 className="text-2xl font-bold">{p[0]}</h3>
+                    <h3 className="text-2xl font-semibold">{p[0]}</h3>
                     {i === 1 && (
                       <span className="rounded-full bg-secondary px-3 py-1 text-sm font-semibold">
                         Most popular
@@ -252,7 +252,7 @@ export function Landing() {
         <section className="px-3">
           <div className="mx-auto flex max-w-[1500px] flex-col items-start justify-between gap-8 rounded-3xl bg-primary-soft px-6 py-16 md:flex-row md:items-center lg:px-14">
             <div>
-              <p className="text-4xl font-extrabold tracking-tight sm:text-5xl">
+              <p className="text-4xl font-medium tracking-tight sm:text-5xl">
                 Run a more profitable agency.
               </p>
               <p className="mt-3 text-lg text-muted-foreground">

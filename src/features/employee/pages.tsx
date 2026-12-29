@@ -584,7 +584,7 @@ function ProjectCard({ project, nested = false }: { project: MyProject; nested?:
       <span className="flex">
         <StatusPill>{project.status}</StatusPill>
       </span>
-      <h3 className="mt-3 line-clamp-2 text-xl font-bold leading-tight">{project.name}</h3>
+      <h3 className="mt-3 line-clamp-2 text-xl font-semibold leading-tight">{project.name}</h3>
       <p className="truncate text-sm text-muted-foreground">{project.client}</p>
       <div className="mt-auto pt-5">
         <TileProgress value={project.progress} />
@@ -662,7 +662,7 @@ export function ProjectDetailPage({ id }: { id: string }) {
                 {project.type}
               </span>
             </div>
-            <h1 className="text-4xl font-extrabold leading-none tracking-tight md:text-5xl">
+            <h1 className="text-4xl font-medium leading-none tracking-tight md:text-5xl">
               {project.name}
             </h1>
             <p className="mt-3 text-lg text-muted-foreground">{project.client}</p>
@@ -696,7 +696,7 @@ export function ProjectDetailPage({ id }: { id: string }) {
             </Section>
             <div className="space-y-4">
               <section aria-label="Progress" className="rounded-3xl bg-card p-6">
-                <h2 className="mb-5 text-xl font-bold tracking-tight">Progress</h2>
+                <h2 className="mb-5 text-xl font-semibold tracking-tight">Progress</h2>
                 <TileProgress value={project.progress} large />
                 <p className="mt-3 text-base font-medium">
                   My next deadline:{" "}
@@ -1175,7 +1175,7 @@ function TaskBoard({
           )}
         >
           <div className="mb-3 flex items-center justify-between px-2 pt-1">
-            <h2 className="text-lg font-bold">{status}</h2>
+            <h2 className="text-lg font-semibold">{status}</h2>
             <span className="text-3xl figure leading-none">
               {tasks.filter((t) => t.status === status).length}
             </span>

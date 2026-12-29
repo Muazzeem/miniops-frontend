@@ -94,9 +94,7 @@ export function Dashboard() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4 pt-2">
         <div>
-          <h1 className="text-4xl font-extrabold leading-none tracking-tight md:text-5xl">
-            {title}
-          </h1>
+          <h1 className="text-4xl font-medium leading-none tracking-tight md:text-5xl">{title}</h1>
           <p className="mt-3 text-lg text-muted-foreground">
             {summary.join(" ") || "Nothing is late today."}
           </p>
@@ -167,7 +165,7 @@ function ProjectBoard({
   return (
     <section aria-label="Projects" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       <div className="flex flex-col rounded-3xl bg-primary-soft p-6 md:col-span-2 xl:col-span-1 xl:row-span-2">
-        <h2 className="text-xl font-bold">All projects</h2>
+        <h2 className="text-xl font-semibold">All projects</h2>
         <p className="mt-4 text-7xl figure leading-none xl:mt-auto xl:text-8xl">
           {average}
           <span className="text-4xl xl:text-5xl">%</span>
@@ -249,7 +247,7 @@ const CARD = "min-w-0 rounded-3xl bg-card";
 function CardHeader({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-      <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
+      <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
       {children}
     </div>
   );
@@ -436,7 +434,7 @@ function TeamWeek({
                 <th
                   key={d}
                   scope="col"
-                  className={cn("pb-1 font-medium", d === today && "font-bold text-primary")}
+                  className={cn("pb-1 font-medium", d === today && "font-semibold text-primary")}
                 >
                   {fromIso(d)?.toLocaleDateString("en-US", { weekday: "short" }).slice(0, 2)}
                 </th>
@@ -541,7 +539,7 @@ function TeamActivity({ tasks, entries }: { tasks: TaskItem[]; entries: TimeItem
 function DashboardSkeleton({ title }: { title: string }) {
   return (
     <div aria-busy="true" aria-label="Loading your overview">
-      <h1 className="pb-6 pt-2 text-4xl font-extrabold leading-none tracking-tight md:text-5xl">
+      <h1 className="pb-6 pt-2 text-4xl font-medium leading-none tracking-tight md:text-5xl">
         {title}
       </h1>
       <div className="grid gap-4 xl:grid-cols-12">
